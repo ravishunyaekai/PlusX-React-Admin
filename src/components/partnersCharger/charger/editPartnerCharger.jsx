@@ -37,6 +37,17 @@ const connectorTypeOptions = [
     { value: 'CHAdeMO',         label: 'CHAdeMO' },
     { value: 'GB/T',            label: 'GB/T' },
     { value: 'Type 1',          label: 'Type 1' },
+    { value: 'NACS',            label: 'NACS' },
+];
+
+const chargingTypeOptions = [
+    { value: 'Free', label: 'Free' },
+    { value: 'Paid', label: 'Paid' },
+];
+
+const chargingModeOptions = [
+    { value: 'auto',   label: 'Automatic' },
+    { value: 'manual', label: 'Manual' },
 ];
 
 const inputSupplyOption = [
@@ -91,13 +102,16 @@ const EditPartnerCharger = () => {
     const [loading, setLoading] = useState(false);
     const [detailsLoading, setDetailsLoading] = useState(true);
 
-    const [chargerName, setChargerName]               = useState('');
+    const [chargerId, setChargerId]                   = useState(routeChargerId || '');
+    const [ratedPower, setRatedPower]                 = useState('');
+    const [chargingType, setChargingType]             = useState(null);
+    const [unitPrice, setUnitPrice]                   = useState('');
+    const [chargingMode, setChargingMode]             = useState(null);
     const [station, setStation]                       = useState(null);
     const [manufacturer, setManufacturer]             = useState('');
     const [model, setModel]                           = useState('');
     const [serialNumber, setSerialNumber]             = useState('');
     const [chargerType, setChargerType]               = useState(null);
-    const [ratedPower, setRatedPower]                 = useState('');
     const [connectorType, setConnectorType]           = useState(null);
     const [noOfConnector, setNoOfConnector]           = useState('');
     const [inputSupply, setInputSupply]               = useState(null);
@@ -106,7 +120,6 @@ const EditPartnerCharger = () => {
     const [adminStatus, setAdminStatus]               = useState(null);
     const [sim, setSim]                               = useState('');
     const [imei, setImei]                             = useState('');
-    const [note, setNote]                             = useState('');
     const [stationOptions, setStationOptions]         = useState([]);
     const [chargerDetailsCache, setChargerDetailsCache] = useState(null);
 
@@ -124,22 +137,27 @@ const EditPartnerCharger = () => {
 
     const hydrateForm = (data = {}) => {
         const fields = readPartnerChargerDetails(data);
-        setChargerName(fields.chargerName);
+        const statusValue = String(fields.adminStatus ?? '').trim().toLowerCase() === 'connection pending'
+            ? 'Pending Connection'
+            : fields.adminStatus;
+        setChargerId(fields.chargerId || routeChargerId || '');
+        setRatedPower(fields.ratedPower !== '' && fields.ratedPower != null ? String(fields.ratedPower) : '');
+        setChargingType(findSelectOption(chargingTypeOptions, fields.chargingType));
+        setUnitPrice(fields.unitPrice !== '' && fields.unitPrice != null ? String(fields.unitPrice) : '');
+        setChargingMode(findSelectOption(chargingModeOptions, fields.chargingMode));
         setStation(stationSelectOption(fields.stationId, fields.stationName, stationOptions));
         setManufacturer(fields.manufacturer);
         setModel(fields.model);
         setSerialNumber(fields.serialNumber);
         setChargerType(findSelectOption(chargerTypeOptions, fields.chargerType));
-        setRatedPower(fields.ratedPower !== '' && fields.ratedPower != null ? String(fields.ratedPower) : '');
         setConnectorType(findSelectOption(connectorTypeOptions, fields.connectorType));
         setNoOfConnector(fields.noOfConnector !== '' && fields.noOfConnector != null ? String(fields.noOfConnector) : '');
         setInputSupply(findSelectOption(inputSupplyOption, fields.inputSupply));
         setOutputVoltage(fields.outputVoltage !== '' && fields.outputVoltage != null ? String(fields.outputVoltage) : '');
         setInstallationDate(installationDateFromApi(fields.installationDate));
-        setAdminStatus(findSelectOption(initialAdministrativeStatusOption, fields.adminStatus));
+        setAdminStatus(findSelectOption(initialAdministrativeStatusOption, statusValue));
         setSim(fields.sim);
         setImei(fields.imei);
-        setNote(fields.note);
     };
 
     const fetchChargerDetails = () => {
@@ -171,22 +189,27 @@ const EditPartnerCharger = () => {
     
     const validateForm = () => {
         // const mobileNo = getLocalMobile();
+        const isPaid = String(chargingType?.value || '').toLowerCase() === 'paid';
         const fields = [
-            { name: "chargerName",         value: chargerName,          errorMessage: "charger Name is required." },
+            { name: "chargerId",           value: chargerId,            errorMessage: "Charger ID is required." },
+            { name: "ratedPower",          value: ratedPower,           errorMessage: "Rated Power is required." },
+            { name: "chargingType",        value: chargingType,         errorMessage: "Charging Type is required." },
+            { name: "chargingMode",        value: chargingMode,         errorMessage: "Charging Mode is required." },
             { name: "station",             value: station,              errorMessage: "Station is required." },
             { name: "manufacturer",        value: manufacturer,         errorMessage: "Manufacturer is required." },
             { name: "model",               value: model,                errorMessage: "Model is required." },
             { name: "serialNumber",        value: serialNumber,         errorMessage: "Serial Number is required." },
             { name: "chargerType",         value: chargerType,          errorMessage: "Charger Type is required." },
-            { name: "ratedPower",          value: ratedPower,           errorMessage: "Rated Power is required." },
             { name: "connectorType",       value: connectorType,        errorMessage: "Connector Type is required." },
-            { name: "noOfConnector",       value: noOfConnector,        errorMessage: "Number Of Connector is required." },
+            { name: "noOfConnector",       value: noOfConnector,        errorMessage: "Number of Connectors is required." },
             { name: "inputSupply",         value: inputSupply,          errorMessage: "Input Supply is required." },
-            { name: "outputVoltage",       value: outputVoltage,        errorMessage: "Output Voltage is required." },
+            { name: "outputVoltage",       value: outputVoltage,        errorMessage: "Maximum Output Voltage is required." },
             { name: "installationDate",    value: installationDate,     errorMessage: "Installation Date is required." },
-            { name: "adminStatus",         value: adminStatus,          errorMessage: "Initial Administrative Status is required." },
-            { name: "note",                value: note,                 errorMessage: "Installation Notes is required." },
+            { name: "adminStatus",         value: adminStatus,          errorMessage: "Charger Status is required." },
         ];
+        if (isPaid) {
+            fields.push({ name: "unitPrice", value: unitPrice, errorMessage: "Unit Price is required." });
+        }
 
         const newErrors = fields.reduce((errors, { name, value, errorMessage, isEmail, isMobile, isPasswordMatch, isArray }) => {
             if (!value) {
@@ -215,14 +238,16 @@ const EditPartnerCharger = () => {
         setLoading(true);
         if (validateForm()) {
             const obj = buildPartnerChargerPayload({
-                chargerId: routeChargerId,
-                chargerName,
+                chargerId: chargerId || routeChargerId,
+                ratedPower,
+                chargingType,
+                unitPrice,
+                chargingMode,
                 station,
                 manufacturer,
                 model,
                 serialNumber,
                 chargerType,
-                ratedPower,
                 connectorType,
                 noOfConnector,
                 inputSupply,
@@ -231,7 +256,6 @@ const EditPartnerCharger = () => {
                 adminStatus,
                 sim,
                 imei,
-                note,
             }, userDetails);
 
             postRequestWithToken('partner-charger-edit', obj, async (response) => {
@@ -318,18 +342,125 @@ const EditPartnerCharger = () => {
                         <div className={styles.formSectionHeading}>General Information</div>
                         <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="chargerName">Charger Name</label>
+                                <label className={styles.addShopLabel} htmlFor="chargerId">Charger ID</label>
                                 <input
                                     type="text"
                                     autoComplete="off"
-                                    id="chargerName"
-                                    placeholder="Charger Name"
+                                    id="chargerId"
+                                    placeholder="Charger ID"
                                     className={styles.inputField}
-                                    value={chargerName}
-                                    onChange={(e) => setChargerName(e.target.value)}
+                                    value={chargerId}
+                                    onChange={(e) => {
+                                        setChargerId(e.target.value);
+                                        setErrors((prev) => ({ ...prev, chargerId: '' }));
+                                    }}
                                 />
-                                {errors.chargerName && chargerName === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerName}</p>}
+                                {errors.chargerId && chargerId === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerId}</p>}
                             </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="ratedPower">Rated Power (kW)</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="ratedPower"
+                                    placeholder="Rated Power (kW)"
+                                    className={styles.inputField}
+                                    value={ratedPower}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^\d*\.?\d*$/.test(value)) {
+                                            setRatedPower(value);
+                                        }
+                                    }}
+                                />
+                                {errors.ratedPower && ratedPower === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.ratedPower}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Charging Type</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={chargingTypeOptions}
+                                    value={chargingType}
+                                    onChange={(selectedOption) => {
+                                        setChargingType(selectedOption);
+                                        if (selectedOption?.value !== 'Paid') {
+                                            setUnitPrice('');
+                                        }
+                                        setErrors((prev) => ({ ...prev, chargingType: '', unitPrice: '' }));
+                                    }}
+                                    placeholder="Select Charging Type"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.chargingType && !chargingType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingType}</p>}
+                            </div>
+                            {chargingType?.value === 'Paid' ? (
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel} htmlFor="unitPrice">Unit Price</label>
+                                    <input
+                                        type="text"
+                                        autoComplete="off"
+                                        id="unitPrice"
+                                        placeholder="Unit Price"
+                                        className={styles.inputField}
+                                        value={unitPrice}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (/^\d*\.?\d*$/.test(value)) {
+                                                setUnitPrice(value);
+                                            }
+                                        }}
+                                    />
+                                    {errors.unitPrice && unitPrice === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.unitPrice}</p>}
+                                </div>
+                            ) : (
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel}>Charging Mode</label>
+                                    <Select
+                                        className={styles.addShopSelect}
+                                        options={chargingModeOptions}
+                                        value={chargingMode}
+                                        onChange={(selectedOption) => {
+                                            setChargingMode(selectedOption);
+                                            setErrors((prev) => ({ ...prev, chargingMode: '' }));
+                                        }}
+                                        placeholder="Select Charging Mode"
+                                        isClearable={true}
+                                        menuPortalTarget={document.body}
+                                        menuPosition="fixed"
+                                        styles={selectMenuStyles}
+                                    />
+                                    {errors.chargingMode && !chargingMode && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingMode}</p>}
+                                </div>
+                            )}
+                        </div>
+                        {chargingType?.value === 'Paid' && (
+                            <div className={styles.row}>
+                                <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                                    <label className={styles.addShopLabel}>Charging Mode</label>
+                                    <Select
+                                        className={styles.addShopSelect}
+                                        options={chargingModeOptions}
+                                        value={chargingMode}
+                                        onChange={(selectedOption) => {
+                                            setChargingMode(selectedOption);
+                                            setErrors((prev) => ({ ...prev, chargingMode: '' }));
+                                        }}
+                                        placeholder="Select Charging Mode"
+                                        isClearable={true}
+                                        menuPortalTarget={document.body}
+                                        menuPosition="fixed"
+                                        styles={selectMenuStyles}
+                                    />
+                                    {errors.chargingMode && !chargingMode && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingMode}</p>}
+                                </div>
+                            </div>
+                        )}
+                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Station</label>
                                 <Select
@@ -348,8 +479,6 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.station && !station && <p className={styles.error} style={{ color: 'red' }}>{errors.station}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="manufacturer">Manufacturer</label>
                                 <input
@@ -377,7 +506,7 @@ const EditPartnerCharger = () => {
                             </div>
                         </div>
                         <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                            <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="serialNumber">Serial Number</label>
                                 <input
                                     type="text"
@@ -390,13 +519,6 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.serialNumber && serialNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.serialNumber}</p>}
                             </div>
-                        </div>
-                    </div>
-
-                    <div className={styles.formSectionBlock}>
-                        <div className={styles.formSectionHeading}>Charger Configuration</div>
-                        
-                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Charger Type</label>
                                 <Select
@@ -414,24 +536,6 @@ const EditPartnerCharger = () => {
                                     styles={selectMenuStyles}
                                 />
                                 {errors.chargerType && !chargerType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerType}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="ratedPower">Rated Power (kW)</label>
-                                <input
-                                    type="text"
-                                    autoComplete="off"
-                                    id="ratedPower"
-                                    placeholder="Rated Power (kW)"
-                                    className={styles.inputField}
-                                    value={ratedPower}
-                                    onChange={(e) => {
-                                    const value = e.target.value;
-                                        if (/^\d*\.?\d*$/.test(value)) {
-                                            setRatedPower(value);
-                                        }
-                                    }}
-                                />
-                                {errors.ratedPower && ratedPower === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.ratedPower}</p>}
                             </div>
                         </div>
                         <div className={styles.row}>
@@ -510,10 +614,6 @@ const EditPartnerCharger = () => {
                                 {errors.outputVoltage && outputVoltage === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.outputVoltage}</p>}
                             </div>
                         </div>
-                    </div>
-
-                    <div className={styles.formSectionBlock}>
-                        <div className={styles.formSectionHeading}>Installation & Status</div>
                         <div className={styles.row}>
                             <div className={styles.inputGroup}>
                                 <label className={styles.label}>Installation Date</label>
@@ -546,7 +646,7 @@ const EditPartnerCharger = () => {
                                 {errors.installationDate && installationDate ==='' && <p className="error">{errors.installationDate}</p>}
                             </div>
                             <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel}>Initial Administrative Status</label>
+                                <label className={styles.addShopLabel}>Charger Status</label>
                                 <Select
                                     className={styles.addShopSelect}
                                     options={initialAdministrativeStatusOption}
@@ -555,7 +655,7 @@ const EditPartnerCharger = () => {
                                         setAdminStatus(selectedOption);
                                         setErrors((prev) => ({ ...prev, adminStatus: '' }));
                                     }}
-                                    placeholder="Select Input Supply"
+                                    placeholder="Select Charger Status"
                                     isClearable={true}
                                     menuPortalTarget={document.body}
                                     menuPosition="fixed"
@@ -592,25 +692,10 @@ const EditPartnerCharger = () => {
                                 {errors.imei && imei === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.imei}</p>}
                             </div>
                         </div>
-                        
-                        <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="note">Installation Notes</label>
-                                <textarea
-                                    id="note"
-                                    placeholder="Enter Installation Notes"
-                                    className={styles.inputField}
-                                    rows="4"
-                                    value={note}
-                                    onChange={(e) => setNote(e.target.value)}
-                                />
-                                {errors.note && note === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.note}</p>}
-                            </div>
-                        </div>
                     </div>
 
                     <div className={styles.editButton}>
-                        <button className={styles.editCancelBtn} onClick={() => handleCancel()}>Cancel</button>
+                        <button type="button" className={styles.editCancelBtn} onClick={() => handleCancel()}>Cancel</button>
                         <button disabled={loading} type="submit" className={styles.editSubmitBtn}>
                           {loading ? (
                             <>

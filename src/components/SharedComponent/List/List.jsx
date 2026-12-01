@@ -152,6 +152,9 @@ const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteS
         'Chargers' : {
             edit_url : '/partners/edit-charger', detail_url : '/partners/charger-details', detail_id : 'charger_id'
         },
+        'Customers' : {
+            edit_url : '/partners/edit-customer', detail_url : '/partners/customer-details', detail_id : 'customer_id'
+        },
     }
     const pageConfig = detailsObject[pageHeading] || { edit_url : '', detail_url : '', detail_id : '' };
 

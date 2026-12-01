@@ -25,12 +25,11 @@ const formatStationStatus = (status) => {
 
 const normalizePartnerStationRow = (row = {}) => ({
     ...row,
-    station_id   : row.station_id ?? row.id ?? '',
-    station_name : row.station_name ?? '',
-    city         : row.city ?? '',
-    contact_no   : row.contact_no ?? row.contact_number ?? '',
+    station_id    : row.station_id ?? row.id ?? '',
+    station_name  : row.station_name ?? '',
+    contact_no    : row.contact_no ?? row.contact_number ?? row.manager_contact_no ?? '',
     charger_count : row.charger_count ?? row.chargers ?? row.number_of_chargers ?? '',
-    status       : row.admin_status ?? formatStationStatus(row.status),
+    status        : row.station_status ?? formatStationStatus(row.status),
 });
 
 const StationList = () => {
@@ -150,22 +149,21 @@ const StationList = () => {
             {loading ? <Loader /> :
                 stationList.length === 0 ? (
                     <EmptyList
-                        tableHeaders={["Station ID", "Station Name", "City", "Contact Number", "Chargers", "Status", "Action"]}
+                        tableHeaders={["Station ID", "Station Name", "Contact Number", "Chargers", "Status", "Action"]}
                         message="No data available"
                     />
                 ) : ( 
                 <>
                     <List 
-                        tableHeaders={["Station ID", "Station Name", "City", "Contact Number", "Chargers", "Status", "Action"]}
+                        tableHeaders={["Station ID", "Station Name", "Contact Number", "Chargers", "Status", "Action"]}
                         pageHeading = "Stations"
                         listData = {stationList}
                         keyMapping = {[
                             { key: 'station_id',        label: 'Station ID' },
                             { key: 'station_name',      label: 'Station Name' },
-                            { key: 'city',              label: 'City' },
                             { key: 'contact_no',        label: 'Contact Number' },
                             { key: 'charger_count',     label: 'Chargers' },
-                            { key: 'status',            label: 'Status' },                  
+                            { key: 'status',            label: 'Status' },
                         ]}
                     />
                     <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />

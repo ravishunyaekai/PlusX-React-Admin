@@ -51,67 +51,52 @@ const StationDetails = () => {
         station_id     : 'Station ID',
         station_name   : 'Station Name',
         station_type   : 'Station Type',
-        admin_status   : 'Administrative Status',
-        operator_name  : 'Operator Name',
-        no_of_chargers : 'Number of Chargers',
     };
 
     const content = {
         station_id     : display(fields.station_id),
         station_name   : display(fields.station_name),
         station_type   : display(fields.station_type),
-        admin_status   : display(fields.admin_status),
-        operator_name  : display(fields.operator_name),
-        no_of_chargers : display(fields.no_of_chargers),
     };
 
     const sectionTitles1 = {
+        emirate : 'Emirates',
         address : 'Address',
-        city    : 'City',
-        emirate : 'Emirate',
     };
 
     const sectionContent1 = {
-        address : display(fields.address),
-        city    : display(fields.city),
         emirate : display(fields.emirate),
+        address : display(fields.address),
     };
 
     const sectionTitles2 = {
-        country     : 'Country',
-        postal_code : 'Postal Code',
-        lat         : 'Latitude',
-        long        : 'Longitude',
+        lat  : 'Latitude',
+        long : 'Longitude',
     };
 
     const sectionContent2 = {
-        country     : display(fields.country),
-        postal_code : display(fields.postal_code),
-        lat         : display(fields.lat),
-        long        : display(fields.long),
+        lat  : display(fields.lat),
+        long : display(fields.long),
     };
 
     const sectionTitles3 = {
-        contact_person : 'Contact Person',
-        contact_number : 'Contact Number',
+        contact_person : 'Manager Name',
+        master_email   : 'Email ID',
+        contact_number : 'Contact No',
         operation_hour : 'Operating Hours',
-        master_email   : 'Master Email',
+        admin_status   : 'Station Status',
     };
 
     const sectionContent3 = {
         contact_person : display(fields.contact_person),
+        master_email   : display(fields.master_email),
         contact_number : display(fields.contact_number),
         operation_hour : display(fields.operation_hour),
-        master_email   : display(fields.master_email),
+        admin_status   : display(fields.admin_status),
     };
 
-    const sectionTitles4 = {
-        description : 'Station Description',
-    };
-
-    const sectionContent4 = {
-        description : display(fields.description),
-    };
+    const sectionTitles4 = {};
+    const sectionContent4 = {};
 
     return (
         <div className="main-container">

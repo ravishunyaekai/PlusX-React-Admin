@@ -752,6 +752,35 @@
   color: #000000 !important;
 }
 
+.chargerMultiSelect :global(.item-renderer) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  cursor: pointer;
+}
+.chargerMultiSelect :global(.item-renderer input[type="checkbox"]) {
+  order: 0;
+  margin: 0;
+  accent-color: #00ffc3;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+.chargerMultiSelect :global(.item-renderer span) {
+  order: 1;
+}
+.chargerMultiSelect :global(.rmsc) {
+  --rmsc-main: #00ffc3;
+  --rmsc-hover: #333333;
+  --rmsc-selected: #242424;
+  --rmsc-border: #3a3a3a;
+  --rmsc-gray: #ffffff;
+  --rmsc-bg: #242424;
+  width: 100%;
+}
 .vehicleSpecField {
   display: flex;
   width: 100%;

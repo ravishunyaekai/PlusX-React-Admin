@@ -62,6 +62,7 @@ export const menuItems = {
         { id: "sessionsList",        label: "Sessions",     path: "/partners/sessions-list" },
         { id: "stationsList",        label: "Stations",     path: "/partners/stations-list" },
         { id: "partnersChargerList", label: "Chargers",     path: "/partners/charger-list" },
+        { id: "partnersCustomerList", label: "Customers",   path: "/partners/customer-list" },
         { id: "alertList",           label: "Alerts",       path: "/partners/alert-list" },
     ],
 };

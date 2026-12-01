@@ -92,12 +92,11 @@ const ChargerList = () => {
                 setChargerList(rows.map((row) => ({
                     ...row,
                     charger_id   : row.charger_id ?? row.id ?? '',
-                    charger_name : row.charger_name ?? '',
                     station      : row.station_name ?? row.station_id ?? row.station ?? '',
                     type         : row.charger_type ?? row.type ?? '',
                     rated_power  : row.rated_power_kw ?? row.rated_power ?? '',
                     connectors   : row.connector_count ?? row.no_of_connector ?? row.number_of_connectors ?? row.connectors ?? '',
-                    status       : row.admin_status ?? row.status ?? '',
+                    status       : row.charger_status ?? '',
                 })));
                 setTotalPages(response?.total_page || response?.total_pages || 1);
                 setTotalCount(response?.total ?? response?.total_count ?? rows.length);
@@ -144,23 +143,22 @@ const ChargerList = () => {
             {loading ? <Loader /> :
                 chargerList.length === 0 ? (
                     <EmptyList
-                        tableHeaders={["Charger ID", "Charger Name", "Station", "Type", "Rated Power", "Connectors", "Status", "Action"]}
+                        tableHeaders={["Charger ID", "Station", "Type", "Rated Power", "Connectors", "Status", "Action"]}
                         message="No data available"
                     />
                 ) : ( 
                 <>
                     <List 
-                        tableHeaders={["Charger ID", "Charger Name", "Station", "Type", "Rated Power", "Connectors", "Status", "Action"]}
+                        tableHeaders={["Charger ID", "Station", "Type", "Rated Power", "Connectors", "Status", "Action"]}
                         pageHeading = "Chargers"
                         listData = {chargerList}
                         keyMapping = {[
                             { key: 'charger_id',        label: 'Charger ID' },
-                            { key: 'charger_name',      label: 'Charger Name' },
                             { key: 'station',           label: 'Station' },
                             { key: 'type',              label: 'Type' },
                             { key: 'rated_power',       label: 'Rated Power' },
                             { key: 'connectors',        label: 'Connectors' },
-                            { key: 'status',            label: 'Status' },                  
+                            { key: 'status',            label: 'Status' },
                         ]}
                     />
                     <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />

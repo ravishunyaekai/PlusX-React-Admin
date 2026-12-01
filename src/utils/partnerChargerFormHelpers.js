@@ -31,31 +31,32 @@ export const installationDateFromApi = (value) => {
 };
 
 export const buildPartnerChargerPayload = (form, userDetails) => {
-    const payload = {
-    userId               : userDetails?.user_id,
-    email                : userDetails?.email,
-    charger_name         : String(form.chargerName).trim(),
-    station_id           : form.station?.value || '',
-    manufacturer         : String(form.manufacturer).trim(),
-    model                : String(form.model).trim(),
-    serial_number        : String(form.serialNumber).trim(),
-    charger_type         : form.chargerType?.value || '',
-    rated_power_kw       : form.ratedPower === '' ? null : Number(form.ratedPower),
-    connector_type       : form.connectorType?.value || '',
-    connector_count      : form.noOfConnector === '' ? null : Number(form.noOfConnector),
-    input_supply         : form.inputSupply?.value || '',
-    max_output_voltage_v : form.outputVoltage === '' ? null : Number(form.outputVoltage),
-    installation_date    : installationDateToApi(form.installationDate),
-    admin_status         : form.adminStatus?.value || '',
-    sim_iccid            : String(form.sim).trim() || null,
-    imei                 : String(form.imei).trim() || null,
-    installation_notes   : String(form.note).trim(),
+    const chargingType = form.chargingType?.value || '';
+    const isPaid = chargingType.toLowerCase() === 'paid';
+    const status = form.adminStatus?.value || '';
+    return {
+        userId               : userDetails?.user_id,
+        email                : userDetails?.email,
+        charger_id           : String(form.chargerId ?? '').trim(),
+        rated_power_kw       : form.ratedPower === '' ? null : Number(form.ratedPower),
+        charging_type        : chargingType,
+        unit_price           : isPaid && form.unitPrice !== '' ? Number(form.unitPrice) : null,
+        charging_mode        : form.chargingMode?.value || '',
+        station_id           : form.station?.value || '',
+        manufacturer         : String(form.manufacturer).trim(),
+        model                : String(form.model).trim(),
+        serial_number        : String(form.serialNumber).trim(),
+        charger_type         : form.chargerType?.value || '',
+        connector_type       : form.connectorType?.value || '',
+        connector_count      : form.noOfConnector === '' ? null : Number(form.noOfConnector),
+        input_supply         : form.inputSupply?.value || '',
+        max_output_voltage_v : form.outputVoltage === '' ? null : Number(form.outputVoltage),
+        installation_date    : installationDateToApi(form.installationDate),
+        admin_status         : status,
+        charger_status       : status,
+        sim_iccid            : String(form.sim ?? '').trim() || null,
+        imei                 : String(form.imei ?? '').trim() || null,
     };
-    const chargerId = String(form.chargerId ?? '').trim();
-    if (chargerId) {
-        payload.charger_id = chargerId;
-    }
-    return payload;
 };
 
 export const mapStationListToOptions = (rows = []) =>
@@ -77,12 +78,15 @@ export const readPartnerChargerDetails = (data = {}) => ({
     serialNumber       : data.serial_number ?? '',
     chargerType        : data.charger_type ?? '',
     ratedPower         : data.rated_power_kw ?? data.rated_power ?? '',
+    chargingType       : data.charging_type ?? '',
+    unitPrice          : data.unit_price ?? '',
+    chargingMode       : data.charging_mode ?? '',
     connectorType      : data.connector_type ?? '',
     noOfConnector      : data.connector_count ?? data.no_of_connector ?? data.number_of_connectors ?? '',
     inputSupply        : data.input_supply ?? '',
     outputVoltage      : data.max_output_voltage_v ?? data.output_voltage ?? '',
     installationDate   : data.installation_date ?? '',
-    adminStatus        : data.admin_status ?? '',
+    adminStatus        : data.charger_status ?? data.admin_status ?? '',
     sim                : data.sim_iccid ?? '',
     imei               : data.imei ?? data.imei_number ?? '',
     note               : data.installation_notes ?? data.installation_note ?? '',
@@ -95,17 +99,23 @@ export const buildPartnerChargerSessionHistoryRequest = (userDetails, chargerId,
     search_text  : String(chargerId ?? '').trim(),
 });
 
+const formatChargingModeLabel = (value) => {
+    const key = String(value ?? '').trim().toLowerCase();
+    if (key === 'auto' || key === 'automatic') return 'Automatic';
+    if (key === 'manual') return 'Manual';
+    return value ?? '';
+};
+
 export const mapPartnerChargerDetailsHeaderContent = (fields, display) => ({
     charger_id         : display(fields.chargerId),
-    charger_name       : display(fields.chargerName),
     station            : display(fields.stationName || fields.stationId),
     admin_status       : display(fields.adminStatus),
-    input_supply       : display(fields.inputSupply),
+    charging_type      : display(fields.chargingType),
+    unit_price         : display(fields.unitPrice),
+    charging_mode      : display(formatChargingModeLabel(fields.chargingMode)),
     max_output_voltage : fields.outputVoltage !== '' && fields.outputVoltage != null
         ? `${fields.outputVoltage} V`
         : '—',
-    sim_iccid          : display(fields.sim),
-    imei               : display(fields.imei),
 });
 
 /** Session history rows on charger details */
@@ -356,13 +366,39 @@ export const normalizePartnerAlertListRow = (row = {}) => {
     };
 };
 
+const isAlwaysOpenFlag = (value) => value === true || value === 1 || value === '1' || value === 'true';
+
+const formatPartnerOperatingHours = (data = {}) => {
+    const hours = data.operating_hours;
+    const hoursObject = hours && typeof hours === 'object' ? hours : null;
+    const hoursText = typeof hours === 'string' ? hours.trim() : '';
+    const alwaysOpen = isAlwaysOpenFlag(hoursObject?.always_open)
+        || isAlwaysOpenFlag(data.always_open)
+        || hoursText.toLowerCase() === 'always open'
+        || hoursText.toLowerCase() === '24 x 7';
+    if (alwaysOpen) return 'Always Open';
+
+    const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const schedule = hoursObject?.schedule;
+    const parts = days.flatMap((day) => {
+        const entry = schedule?.[day];
+        const open = entry?.open ?? data[`${day}_open_time`] ?? data[`${day}_open`];
+        const close = entry?.close ?? data[`${day}_close_time`] ?? data[`${day}_close`];
+        if (!open || !close || entry?.closed) return [];
+        const label = day.charAt(0).toUpperCase() + day.slice(1);
+        return [`${label} ${open}-${close}`];
+    });
+    if (parts.length) return parts.join(', ');
+    return hoursText;
+};
+
 /** Normalize partner-station-details API `data` for display */
 export const readPartnerStationDetails = (data = {}) => ({
     station_id       : data.station_id ?? '',
     station_name     : data.station_name ?? '',
     station_type     : data.station_type ?? '',
     operator_name    : data.operator_name ?? '',
-    admin_status     : data.admin_status ?? '',
+    admin_status     : data.admin_status ?? data.station_status ?? '',
     no_of_chargers   : data.number_of_chargers ?? data.charger_count ?? data.no_of_chargers ?? '',
     address          : data.address ?? '',
     city             : data.city ?? '',
@@ -371,10 +407,10 @@ export const readPartnerStationDetails = (data = {}) => ({
     postal_code      : data.postal_code ?? '',
     lat              : data.latitude ?? data.lat ?? '',
     long             : data.longitude ?? data.long ?? '',
-    contact_person   : data.contact_person ?? '',
-    contact_number   : data.contact_number ?? '',
-    operation_hour   : data.operating_hours ?? data.operating_hour ?? '',
-    master_email     : data.master_email ?? '',
+    contact_person   : data.manager_name ?? data.contact_person ?? '',
+    contact_number   : data.manager_contact_no ?? data.contact_number ?? '',
+    operation_hour   : formatPartnerOperatingHours(data),
+    master_email     : data.manager_email ?? data.master_email ?? '',
     description      : data.description ?? '',
     created_at       : data.created_at ?? '',
     updated_at       : data.updated_at ?? '',

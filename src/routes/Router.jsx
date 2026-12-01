@@ -249,6 +249,10 @@ import PartnerChargerDetails  from "../components/partnersCharger/charger/charge
 import PartnerAddCharger from "../components/partnersCharger/charger/addPartnerCharger.jsx";
 import PartnerEditCharger from "../components/partnersCharger/charger/editPartnerCharger.jsx";
 
+import PartnerCustomerList from "../components/partnersCharger/customers/customerList.jsx";
+import PartnerCustomerDetails from "../components/partnersCharger/customers/customerDetails.jsx";
+import PartnerCustomerForm from "../components/partnersCharger/customers/customerForm.jsx";
+
 import AlertList from "../components/partnersCharger/alert/alertList.jsx";
  
 const router = createBrowserRouter([ 
@@ -774,7 +778,23 @@ const router = createBrowserRouter([
                     {
                         path: "edit-charger/:chargerId",
                         element: <PartnerEditCharger />,
-                    }, 
+                    },
+                    {
+                        path: "customer-list",
+                        element: <PartnerCustomerList />,
+                    },
+                    {
+                        path: "customer-details/:customerId",
+                        element: <PartnerCustomerDetails />,
+                    },
+                    {
+                        path: "add-customer",
+                        element: <PartnerCustomerForm mode="add" />,
+                    },
+                    {
+                        path: "edit-customer/:customerId",
+                        element: <PartnerCustomerForm mode="edit" />,
+                    },
                     {
                         path: "alert-list",
                         element: <AlertList />,
