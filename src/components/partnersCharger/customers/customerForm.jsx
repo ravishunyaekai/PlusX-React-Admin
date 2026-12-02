@@ -567,7 +567,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                             </div>
                         </div>
                         <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${isEdit ? styles.fieldHalfWidth : ''}`}>
+                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
                                 <label className={styles.addShopLabel}>Select Chargers</label>
                                 <div className={styles.chargerMultiSelect}>
                                     <MultiSelect
