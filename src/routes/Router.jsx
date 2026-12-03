@@ -252,6 +252,9 @@ import PartnerEditCharger from "../components/partnersCharger/charger/editPartne
 import PartnerCustomerList from "../components/partnersCharger/customers/customerList.jsx";
 import PartnerCustomerDetails from "../components/partnersCharger/customers/customerDetails.jsx";
 import PartnerCustomerForm from "../components/partnersCharger/customers/customerForm.jsx";
+import PartnerInvoiceList from "../components/partnersCharger/invoices/invoiceList.jsx";
+import PartnerCreateInvoice from "../components/partnersCharger/invoices/createInvoice.jsx";
+import PartnerInvoiceDetails from "../components/partnersCharger/invoices/invoiceDetails.jsx";
 
 import AlertList from "../components/partnersCharger/alert/alertList.jsx";
  
@@ -794,6 +797,18 @@ const router = createBrowserRouter([
                     {
                         path: "edit-customer/:customerId",
                         element: <PartnerCustomerForm mode="edit" />,
+                    },
+                    {
+                        path: "invoice-list",
+                        element: <PartnerInvoiceList />,
+                    },
+                    {
+                        path: "create-invoice",
+                        element: <PartnerCreateInvoice />,
+                    },
+                    {
+                        path: "invoice-details/:invoiceId",
+                        element: <PartnerInvoiceDetails />,
                     },
                     {
                         path: "alert-list",

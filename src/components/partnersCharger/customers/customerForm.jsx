@@ -329,7 +329,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
             customer_name              : String(customerName).trim(),
             mobile_number              : getLocalMobile(),
             country_code               : phoneCountry?.dialCode ? `+${phoneCountry.dialCode}` : '+971',
-            email                      : String(email).trim(),
+            customer_email             : String(email).trim(),
             emirates                   : emirates?.value || '',
             address                    : String(address).trim(),
             station_id                 : station?.value || '',
@@ -582,7 +582,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                         ItemRenderer={ChargerOption}
                                         overrideStrings={{
                                             allItemsAreSelected : 'All chargers selected',
-                                            selectSomeItems     : station ? 'Select Chargers' : 'Select a station first',
+                                            selectSomeItems     : station ? 'Select Chargers' : 'Select a Station First',
                                             selectAll           : 'Select All',
                                             search              : 'Search',
                                             noOptions           : 'No chargers for this station',
