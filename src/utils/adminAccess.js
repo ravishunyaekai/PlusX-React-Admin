@@ -83,16 +83,16 @@ export function mergeAdminAccessIntoUserDetails(userDetails, adminAccess) {
 /** Read session user; migrate pre-RBAC sessions to super-admin so behavior is unchanged. */
 export function ensureSessionUserDetails() {
     try {
-      const raw = sessionStorage.getItem('userDetails');
-      if (!raw) return null;
-      const u = JSON.parse(raw);
-      if (u?.access_token && u.adminAccess == null) {
-        const migrated = mergeAdminAccessIntoUserDetails(u, { isSuperAdmin: true, modules: [] });
-        sessionStorage.setItem('userDetails', JSON.stringify(migrated));
-        return migrated;
-      }
-      return u;
+        const raw = sessionStorage.getItem('userDetails');
+        if (!raw) return null;
+        const u = JSON.parse(raw);
+        if (u?.access_token && u.adminAccess == null) {
+            const migrated = mergeAdminAccessIntoUserDetails(u, { isSuperAdmin: true, modules: [] });
+            sessionStorage.setItem('userDetails', JSON.stringify(migrated));
+            return migrated;
+        }
+        return u;
     } catch {
-      return null;
+        return null;
     }
 }

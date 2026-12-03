@@ -4,7 +4,7 @@ import { ensureSessionUserDetails, getDefaultLandingPath } from '../../utils/adm
 import { isPathAllowedForUser } from '../../utils/moduleRouteAccess';
 
 function readSessionUser() {
-    return ensureSessionUserDetails();
+  return ensureSessionUserDetails();
 }
 
 /**

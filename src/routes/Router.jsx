@@ -9,6 +9,7 @@ import AppSignupList from "../components/AppSignUp/AppSignupList.js";
 import AppSignupDetails from "../components/AppSignUp/AppSignupDetails.jsx";
 import EmergencyTeam from "../components/Riders/EmergencyDetails/Details.jsx";
 import Layout from "../components/SharedComponent/Layout.jsx";
+import ModuleRouteGuard from "../components/SharedComponent/ModuleRouteGuard.jsx";
 import ChargerList from "../components/PortableCharger/ChargerList/ChargerList.jsx";
 import Login from "../components/Login/index.jsx";
 import ChargerBookingList from "../components/PortableCharger/ChargerBooking/ChargerBookingList.js";
@@ -230,6 +231,32 @@ import RsaVanList from "../components/RsaVan/RsaVanList.jsx";
 import AddRsaVan from "../components/RsaVan/AddRsaVan.jsx";
 import EditRsaVan from "../components/RsaVan/EditRsaVan.jsx";
 import RsaVanDetails  from "../components/RsaVan/RsaVanDetails.jsx";
+
+// Partner Charger Management
+import Partner from "../components/partnersCharger/index.jsx";
+import PartnerDashboard from "../components/partnersCharger/dashboard/index.jsx";
+
+import SessionsList from "../components/partnersCharger/sessions/sessionsList.jsx";
+import SessionDetails  from "../components/partnersCharger/sessions/sessionsDetails.jsx";
+
+import PartnerStationList from "../components/partnersCharger/stations/stationList.jsx";
+import ParnterStationDetails  from "../components/partnersCharger/stations/stationDetails.jsx";
+import PartnerAddStation from "../components/partnersCharger/stations/addPartnerStation.jsx";
+import PartnerEditStation from "../components/partnersCharger/stations/editPartnerStation.jsx";
+
+import PartnerChargerList from "../components/partnersCharger/charger/chargerList.jsx";
+import PartnerChargerDetails  from "../components/partnersCharger/charger/chargerDetails.jsx";
+import PartnerAddCharger from "../components/partnersCharger/charger/addPartnerCharger.jsx";
+import PartnerEditCharger from "../components/partnersCharger/charger/editPartnerCharger.jsx";
+
+import PartnerCustomerList from "../components/partnersCharger/customers/customerList.jsx";
+import PartnerCustomerDetails from "../components/partnersCharger/customers/customerDetails.jsx";
+import PartnerCustomerForm from "../components/partnersCharger/customers/customerForm.jsx";
+import PartnerInvoiceList from "../components/partnersCharger/invoices/invoiceList.jsx";
+import PartnerCreateInvoice from "../components/partnersCharger/invoices/createInvoice.jsx";
+import PartnerInvoiceDetails from "../components/partnersCharger/invoices/invoiceDetails.jsx";
+
+import AlertList from "../components/partnersCharger/alert/alertList.jsx";
  
 // Partner Charger Management
 import Partner from "../components/partnersCharger/index.jsx";
@@ -264,8 +291,11 @@ const router = createBrowserRouter([
     },
     {
         path     : "/",
-        element  : <Layout />,
+        element  : <ModuleRouteGuard />,
         children : [
+            {
+                element: <Layout />,
+                children: [
             {
                 index   : true,
                 element : <Dashboard />,
@@ -743,6 +773,89 @@ const router = createBrowserRouter([
                     },
                 ],
             },
+            // partner charger management
+            {
+                path: "/partners",
+                element: <Partner />,
+                children: [
+                    {
+                        path: "dashboard",
+                        element: <PartnerDashboard />,
+                    },
+                    {
+                        path: "sessions-list",
+                        element: <SessionsList />,
+                    }, 
+                    {
+                        path: "sessions-details/:chargerId/:sessionId",
+                        element: <SessionDetails />,
+                    }, 
+                    {
+                        path: "stations-list",
+                        element: <PartnerStationList />,
+                    }, 
+                    {
+                        path: "stations-details/:stationId",
+                        element: <ParnterStationDetails />,
+                    }, 
+                    {
+                        path: "add-station",
+                        element: <PartnerAddStation />,
+                    }, 
+                    {
+                        path: "edit-station/:stationId",
+                        element: <PartnerEditStation />,
+                    }, 
+                    {
+                        path: "charger-list",
+                        element: <PartnerChargerList />,
+                    }, 
+                    {
+                        path: "charger-details/:chargerId",
+                        element: <PartnerChargerDetails />,
+                    },
+                    {
+                        path: "add-charger",
+                        element: <PartnerAddCharger />,
+                    }, 
+                    {
+                        path: "edit-charger/:chargerId",
+                        element: <PartnerEditCharger />,
+                    },
+                    {
+                        path: "customer-list",
+                        element: <PartnerCustomerList />,
+                    },
+                    {
+                        path: "customer-details/:customerId",
+                        element: <PartnerCustomerDetails />,
+                    },
+                    {
+                        path: "add-customer",
+                        element: <PartnerCustomerForm mode="add" />,
+                    },
+                    {
+                        path: "edit-customer/:customerId",
+                        element: <PartnerCustomerForm mode="edit" />,
+                    },
+                    {
+                        path: "invoice-list",
+                        element: <PartnerInvoiceList />,
+                    },
+                    {
+                        path: "create-invoice",
+                        element: <PartnerCreateInvoice />,
+                    },
+                    {
+                        path: "invoice-details/:invoiceId",
+                        element: <PartnerInvoiceDetails />,
+                    },
+                    {
+                        path: "alert-list",
+                        element: <AlertList />,
+                    },
+                ],
+            },
             {
                 path: "/ev-battery-swipe",
                 element: <EVBatterySwipe/>,
@@ -1125,6 +1238,8 @@ const router = createBrowserRouter([
                         path: "customer-edit/:customerId",
                         element: <EditCustomer />,
                     }, 
+                ],
+            },
                 ],
             },
         ],

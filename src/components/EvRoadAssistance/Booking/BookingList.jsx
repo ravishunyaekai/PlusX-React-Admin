@@ -62,6 +62,9 @@ const RoadAssistanceBookingList = () => {
     const navigate                                    = useNavigate();
     const [chargerBookingList, setChargerBookingList] = useState([]);
     const [rsaList, setRsaList]                       = useState([])
+    const [vanList, setVanList]                       = useState([])
+    const [isVanModalOpen, setIsVanModalOpen]         = useState(false);
+    const [selectedVanId, setSelectedVanId]           = useState(null);
     const [currentPage, setCurrentPage]               = useState(1);
     const [totalCount, setTotalCount]                 = useState(0);
     const [totalPages, setTotalPages]                 = useState(1);
@@ -182,6 +185,26 @@ const RoadAssistanceBookingList = () => {
         setIsModalOpen(false);
         setSelectedBookingId(null);
     };
+    const openVanModal = (bookingId) => {
+        const vanObj = {
+            userId : userDetails?.user_id,
+            email  : userDetails?.email,
+        };
+        postRequestWithToken('ev-road-assistance-van-list', vanObj, async (response) => {
+            if (response.code === 200) {
+                setVanList(response?.data ?? []);
+            } else {
+                console.log('error in ev-road-assistance-van-list api', response);
+            }
+        });
+        setSelectedBookingId(bookingId);
+        setIsVanModalOpen(true);
+    };
+    const closeVanModal = () => {
+        setIsVanModalOpen(false);
+        setSelectedBookingId(null);
+        setSelectedVanId(null);
+    };
     const handleDriverSelect = (driver) => {
         setSelectedDriverId(driver);
     };
@@ -199,7 +222,7 @@ const RoadAssistanceBookingList = () => {
                 toast(response.message[0], {type:'success'})
                 setIsModalOpen(false);
                 setTimeout(() => {
-                    fetchList(currentPage, filters);
+                    fetchList(currentPage, filters, rowSelected);
                 }, 2000);
             } else {
                 toast(response.message[0], {type:'error'})
@@ -208,13 +231,39 @@ const RoadAssistanceBookingList = () => {
             }
         })
     }
+    const handleVanSelect = (vanId) => {
+        setSelectedVanId(vanId);
+    };
+    const assignVan = () => {
+        const obj = {
+            userId     : userDetails?.user_id,
+            email      : userDetails?.email,
+            pod_id     : selectedVanId,
+            booking_id : selectedBookingId,
+        };
+        postRequestWithToken('ev-road-assistance-assign-van', obj, async (response) => {
+            if (response.code === 200) {
+                const message = Array.isArray(response.message) ? response.message[0] : response.message;
+                toast(message, { type: 'success' });
+                setIsVanModalOpen(false);
+                setSelectedVanId(null);
+                setTimeout(() => {
+                    fetchList(currentPage, filters, rowSelected);
+                }, 2000);
+            } else {
+                const message = Array.isArray(response.message) ? response.message[0] : response.message;
+                toast(message, { type: 'error' });
+                console.log('error in ev-road-assistance-assign-van', response);
+            }
+        });
+    };
     const handleRowperPagePage = (limit) => {
         setARowSelected(limit);
     };
     return (
         <div className='main-container'>
             <SubHeader
-                heading="Ev Road Assitance Booking List"
+                heading="EV Road Assitance Booking List"
                 fetchFilteredData    = {fetchFilteredData}
                 dynamicFilters       = {dynamicFilters}
                 filterValues         = {filters}
@@ -229,13 +278,13 @@ const RoadAssistanceBookingList = () => {
             {loading ? <Loader /> :          
                 chargerBookingList.length === 0 ? (
                     <EmptyList
-                        tableHeaders={["Booking Date", "Booking ID", "Customer Name", "Price", "Status", "Driver Name", "Driver Assign", "Action",""]}
+                        tableHeaders={["Booking Date", "Booking ID", "Customer Name", "Price", "Status", "Driver Assign", "Van Assign", "Action",""]}
                         message="No data available"
                     />
                 ) : (
                 <>
                     <List
-                        tableHeaders={["Booking Date", "Booking ID", "Customer Name", "Price", "Status", "Driver Name", "Driver Assign", "Action",""]}
+                        tableHeaders={["Booking Date", "Booking ID", "Customer Name", "Price", "Status", "Driver Assign", "Van Assign", "Action",""]}
                         listData={chargerBookingList}
                         keyMapping={[
                             { key: 'created_at', label: 'Date & Time', format: (date) => moment(date).format('DD MMM YYYY hh:mm A') },
@@ -243,20 +292,46 @@ const RoadAssistanceBookingList = () => {
                             { key: 'name', label: 'Customer Name' },
                             { key: 'price', label: 'Price', format: (price) => (price ? `AED ${price.toFixed(2)}` : '0') },
                             { key: 'order_status', label: 'Status', format: (status) => statusMapping[status] || status },
-                            { key: 'rsa_name', label: 'Driver Name' }, 
                             {
                                 key         : 'driver_assign',
                                 label       : 'Driver Assign',
-                                relatedKeys : ['order_status'], 
+                                relatedKeys : ['order_status', 'rsa_name'],
                                 format      : (data, key, relatedKeys) => {
-                                    const isBookingConfirmed = ['CNF', 'A'].includes(data[relatedKeys[0]]);
-                                    
+                                    const isBookingConfirmed = ['CNF', 'A'].includes(data.order_status);
+                                    const driverName = data.rsa_name;
+
+                                    if (driverName) {
+                                        return <span>{driverName}</span>;
+                                    }
+
                                     return isBookingConfirmed && userDetails.departmentId == 1 ? (
-                                        <img 
-                                            src={AddDriver} 
-                                            className={"logo"} 
-                                            onClick={() => openModal(data.request_id)} 
-                                            alt="Assign Driver" 
+                                        <img
+                                            src={AddDriver}
+                                            className={"logo"}
+                                            onClick={() => openModal(data.request_id)}
+                                            alt="Assign Driver"
+                                        />
+                                    ) : null;
+                                }
+                            },
+                            {
+                                key         : 'van_assign',
+                                label       : 'Van Assign',
+                                relatedKeys : ['order_status', 'van_id'],
+                                format      : (data, key, relatedKeys) => {
+                                    const isBookingConfirmed = ['CNF', 'A'].includes(data.order_status);
+                                    const vanId = data.van_id ?? data.pod_id;
+
+                                    if (vanId) {
+                                        return <span>{vanId}</span>;
+                                    }
+
+                                    return isBookingConfirmed && userDetails.departmentId == 1 ? (
+                                        <img
+                                            src={AddDriver}
+                                            className="logo"
+                                            onClick={() => openVanModal(data.request_id)}
+                                            alt="Assign Van"
                                         />
                                     ) : null;
                                 }
@@ -308,6 +383,17 @@ const RoadAssistanceBookingList = () => {
                 bookingId = {selectedBookingId}
                 onSelectDriver={handleDriverSelect}
                 onAssignDriver={assignDriver}
+            />
+            <Custommodal
+                isOpen={isVanModalOpen}
+                onClose={closeVanModal}
+                itemList={vanList}
+                bookingId={selectedBookingId}
+                selectTitle="Select Van"
+                idKey="value"
+                nameKey="label"
+                onSelectItem={handleVanSelect}
+                onAssign={assignVan}
             />
 
             {showPopup && (
