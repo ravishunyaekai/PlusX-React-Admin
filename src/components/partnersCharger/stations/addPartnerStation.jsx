@@ -10,6 +10,9 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import 'react-phone-input-2/lib/style.css';
 import ReactInputMask from "react-input-mask";
 import { applyBackendFieldErrors, getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields';
+import UploadIcon from '../../../assets/images/uploadicon.svg';
+import PdfIcon from "../../../assets/images/PdfIcon.svg";
+import { AiOutlineClose } from 'react-icons/ai';
 
 const emiratesOptions = [
     { value: 'Abu Dhabi',      label: 'Abu Dhabi' },
@@ -24,6 +27,11 @@ const emiratesOptions = [
 const stationTypeOptions = [
     { value: 'Public Station',  label: 'Public Station' },
     { value: 'Private Stations', label: 'Private Stations' },
+];
+
+const investedByOptions = [
+    { value: 'Client',          label: 'Client' },
+    { value: 'PlusX Electric',  label: 'PlusX Electric' },
 ];
 
 const stationStatusOptions = [
@@ -98,6 +106,12 @@ const AddPartnerStation = () => {
 
     const [stationName, setStationName]                     = useState('');
     const [stationType, setStationType]                     = useState(null);
+    const [investedBy, setInvestedBy]                       = useState(null);
+    const [name, setName]                                   = useState('');
+    const [remarks, setRemarks]                             = useState('');
+    const [agreementDocs, setAgreementDocs]                 = useState('');
+    const [plusxRevenue, setPlusxRevenue]                   = useState('');
+    const [custRevenue, setCustRevenue]                     = useState('');
     const [address, setAddress]                             = useState('');
     const [emirates, setEmirates]                           = useState(null);
     const [latitude, setLatitude]                           = useState('');
@@ -165,6 +179,11 @@ const AddPartnerStation = () => {
         const fields = [
             { name: "stationName",         value: stationName,          errorMessage: "Station Name is required." },
             { name: "stationType",         value: stationType,          errorMessage: "Station Type is required." },
+            { name: "investedBy",          value: investedBy,           errorMessage: "Invested By is required." },
+            { name: "name",                value: name,                 errorMessage: "Name is required." },
+            { name: "remarks",             value: remarks,              errorMessage: "Remarks is required." },
+            { name: "plusxRevenue",        value: plusxRevenue,         errorMessage: "Plusx Revenue is required." },
+            { name: "custRevenue",         value: custRevenue,          errorMessage: "Customer Revenue is required." },
             { name: "emirates",            value: emirates,             errorMessage: "Emirates is required." },
             { name: "address",             value: address,              errorMessage: "Address is required." },
             { name: "latitude",            value: latitude,             errorMessage: "Latitude is required." },
@@ -304,6 +323,17 @@ const AddPartnerStation = () => {
         });
     };
 
+    const handleAgreementDocs = (event) => {
+        const selectedFile = event.target.files[0];
+        if (selectedFile && selectedFile.type.startsWith('application/')) {  //application/pdf
+            setAgreementDocs(selectedFile);
+            setErrors((prev) => ({ ...prev, agreementDocs: "" }));
+        } else {
+            toast('Please upload a valid pdf file.', {type:'error'})
+        }
+    };
+    const handleRemoveAgreementDocs = () => setAgreementDocs(null);
+
     return (
         <div className={styles.addShopContainer}>
             <div className={styles.addHeading}>Add Station</div>
@@ -343,6 +373,125 @@ const AddPartnerStation = () => {
                                     styles={selectMenuStyles}
                                 />
                                 {errors.stationType && !stationType && <p className={styles.error} style={{ color: 'red' }}>{errors.stationType}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Invested By</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={investedByOptions}
+                                    value={investedBy}
+                                    onChange={(selectedOption) => {
+                                        setInvestedBy(selectedOption);
+                                        setErrors((prev) => ({ ...prev, investedBy: '' }));
+                                    }}
+                                    placeholder="Select Invested By"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.investedBy && !investedBy && <p className={styles.error} style={{ color: 'red' }}>{errors.investedBy}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                {investedBy && (<>
+                                    <label className={styles.addShopLabel} htmlFor="name">Name</label>
+                                    <input
+                                        type="text"
+                                        autoComplete="off"
+                                        id="name"
+                                        placeholder="Name"
+                                        className={styles.inputField}
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                    />
+                                    {errors.name && name === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.name}</p>}
+                                    </>
+                                )}
+                                
+                            </div>
+                        </div>
+
+                        {investedBy && (
+                            <>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="remarks">Remarks</label>
+                                        <textarea
+                                            id="remarks"
+                                            placeholder="Enter Remarks"
+                                            className={styles.inputField}
+                                            rows="2"
+                                            value={remarks}
+                                            onChange={(e) => setRemarks(e.target.value)}
+                                        />
+                                        {errors.remarks && remarks === '' && <p classremarks={styles.error} style={{ color: 'red' }}>{errors.remarks}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <div className={styles.fileUpload}>
+                                            <label className={styles.fileLabel}>Upload Agreement Document</label>
+                                            <div className={styles.fileDropZone}>
+                                                <input
+                                                    type="file"
+                                                    id="agreementDocs"
+                                                    accept=".pdf"
+                                                    onChange={handleAgreementDocs}
+                                                    style={{ display: 'none' }}
+                                                />
+                                                {!agreementDocs ? (
+                                                    <label htmlFor="agreementDocs" className={styles.fileUploadLabel}>
+                                                        <img src={UploadIcon} alt="Upload Icon" className={styles.uploadIcon} />
+                                                        <p>Select File to Upload <br /> or Drag & Drop, Copy & Paste Files</p>
+                                                    </label>
+                                                ) : (
+                                                    <div className={styles.imageContainer}>
+                                                        <img src={PdfIcon} alt="Preview" className={styles.previewImage} 
+                                                        style={{ height : '100px' }}/>
+                                                        <button type="button" className={styles.removeButton} onClick={handleRemoveAgreementDocs}>
+                                                            <AiOutlineClose size={15} style={{ padding: '2px' }} />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                        
+                    </div>
+
+                    <div className={styles.formSectionBlock}>
+                        <div className={styles.formSectionHeading}>Revenue model</div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="plusxRevenue">PlusX Electric Revenue Share</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="plusxRevenue"
+                                    placeholder="PlusX Electric Revenue Share"
+                                    className={styles.inputField}
+                                    value={plusxRevenue}
+                                    onChange={(e) => setPlusxRevenue(e.target.value)}
+                                />
+                                {errors.plusxRevenue && plusxRevenue === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.plusxRevenue}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="custRevenue">Customer Revenue Share</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="custRevenue"
+                                    placeholder="Customer Revenue Share"
+                                    className={styles.inputField}
+                                    value={custRevenue}
+                                    onChange={(e) => setCustRevenue(e.target.value)}
+                                />
+                                {errors.custRevenue && custRevenue === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.custRevenue}</p>}
                             </div>
                         </div>
                     </div>

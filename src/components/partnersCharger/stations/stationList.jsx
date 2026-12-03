@@ -9,6 +9,7 @@ import EmptyList from '../../SharedComponent/EmptyList/EmptyList';
 import {
     buildPartnerStationListRequest,
     PARTNER_STATION_ADMIN_STATUS_OPTIONS,
+    PARTNER_STATION_ADMIN_INVESTED_BY_OPTIONS,
 } from '../../../utils/partnerChargerFormHelpers';
 
 // export const chargingStatusOptions = [
@@ -63,6 +64,12 @@ const StationList = () => {
             name    : 'admin_status',
             type    : 'select',
             options : [{ value: '', label: 'All Status' }, ...PARTNER_STATION_ADMIN_STATUS_OPTIONS],
+        },
+        {
+            label   : 'Invested by',
+            name    : 'invested_by',
+            type    : 'select',
+            options : [{ value: '', label: 'Select' }, ...PARTNER_STATION_ADMIN_INVESTED_BY_OPTIONS],
         },
     ]), []);
 
@@ -149,19 +156,20 @@ const StationList = () => {
             {loading ? <Loader /> :
                 stationList.length === 0 ? (
                     <EmptyList
-                        tableHeaders={["Station ID", "Station Name", "Contact Number", "Chargers", "Status", "Action"]}
+                        tableHeaders={["Station ID", "Station Name", "Contact Number", "Invested by", "Chargers", "Status", "Action"]}
                         message="No data available"
                     />
                 ) : ( 
                 <>
                     <List 
-                        tableHeaders={["Station ID", "Station Name", "Contact Number", "Chargers", "Status", "Action"]}
+                        tableHeaders={["Station ID", "Station Name", "Contact Number", "Invested by", "Chargers", "Status", "Action"]}
                         pageHeading = "Stations"
                         listData = {stationList}
                         keyMapping = {[
                             { key: 'station_id',        label: 'Station ID' },
                             { key: 'station_name',      label: 'Station Name' },
                             { key: 'contact_no',        label: 'Contact Number' },
+                            { key: 'invested_by',       label: 'Invested by' },
                             { key: 'charger_count',     label: 'Chargers' },
                             { key: 'status',            label: 'Status' },
                         ]}

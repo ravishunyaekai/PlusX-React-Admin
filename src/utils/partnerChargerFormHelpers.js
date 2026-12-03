@@ -242,6 +242,11 @@ export const PARTNER_STATION_ADMIN_STATUS_OPTIONS = [
     { value: 'Under maintenance', label: 'Under maintenance' },
 ];
 
+export const PARTNER_STATION_ADMIN_INVESTED_BY_OPTIONS = [
+    { value: 'Client',            label: 'Client' },
+    { value: 'PlusX Electric',    label: 'PlusX Electric' },
+];
+
 export const PARTNER_CHARGER_ADMIN_STATUS_OPTIONS = [
     { value: 'Active',              label: 'Active' },
     { value: 'Pending Connection',  label: 'Pending Connection' },

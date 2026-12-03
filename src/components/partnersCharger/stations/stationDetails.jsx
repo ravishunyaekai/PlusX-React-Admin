@@ -7,6 +7,7 @@ import BookingDetailsHeader from '../../SharedComponent/Details/BookingDetails/B
 import BookingLeftDetails from '../../SharedComponent/BookingDetails/BookingLeftDetails.jsx';
 import { getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields';
 import { readPartnerStationDetails } from '../../../utils/partnerChargerFormHelpers';
+import BookingDetailsButtons from '../../SharedComponent/BookingDetails/PartnerBookingDetailsButtons.jsx';
 import 'react-toastify/dist/ReactToastify.css';
 
 const display = (value) => (value == null || value === '' ? '—' : value);
@@ -17,6 +18,14 @@ const StationDetails = () => {
     const params = useParams();
     const stationId = params.stationId ?? params.stationID;
     const [stationDetails, setStationDetails] = useState(null);
+
+    const [currentPage, setCurrentPage]         = useState(1);
+    const [totalPages, setTotalPages]           = useState(1);
+    const [deviceBrandList, setdeviceBrandList] = useState([]);
+    const [brandImagePath, setBrandImagePath]   = useState('');
+    const [deviceBatteryData, setDeviceBatteryData] = useState([
+            { id : '', batteryId : '', capacity : '' }
+        ]);
 
     const fetchDetails = () => {
         if (!stationId) {
@@ -45,18 +54,26 @@ const StationDetails = () => {
         fetchDetails();
     }, [stationId]);
 
+    const handlePageChange = (pageNumber) => {
+        setCurrentPage(pageNumber);
+    };
+
     const fields = readPartnerStationDetails(stationDetails || {});
 
     const headerTitles = {
         station_id     : 'Station ID',
         station_name   : 'Station Name',
         station_type   : 'Station Type',
+        no_of_chargers   : 'No of Chargers',
+        revenue        : 'Total Revenue',
     };
 
     const content = {
         station_id     : display(fields.station_id),
         station_name   : display(fields.station_name),
         station_type   : display(fields.station_type),
+        no_of_chargers   : display(fields.no_of_chargers),
+        revenue         : display(fields.revenue),
     };
 
     const sectionTitles1 = {
@@ -113,6 +130,16 @@ const StationDetails = () => {
                     sectionTitles4={sectionTitles4}
                     sectionContent4={sectionContent4}
                     type="partnersStation"
+                />
+
+                <BookingDetailsButtons
+                    deviceId={stationId}
+                    deviceBrandList={deviceBrandList}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                    brandImagePath={brandImagePath} 
+                    deviceBatteryData={deviceBatteryData}
                 />
             </div>
         </div>

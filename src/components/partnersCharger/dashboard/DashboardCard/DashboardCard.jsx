@@ -67,6 +67,30 @@ const DashboardCard = ({ details }) => {
         title : "Faulty Chargers",
         route : "/partners/alert-list",
     },
+    {
+        moduleKey : ADMIN_MODULE_KEYS.PARTNERS,
+        icon  : ChargerInstallationImage,
+        count : countFor("Total session per day", "total_session_per_day"),
+        title : "Total session per day",
+    },
+    {
+        moduleKey : ADMIN_MODULE_KEYS.PARTNERS,
+        icon  : ChargerInstallationImage,
+        count : countFor("Total session per month", "total_session_per_month"),
+        title : "Total session per month",
+    },
+    {
+        moduleKey : ADMIN_MODULE_KEYS.PARTNERS,
+        icon  : ChargerInstallationImage,
+        count : countFor("Total Revenue per day", "total_revenue_per_day"),
+        title : "Total Revenue per day",
+    },
+    {
+        moduleKey : ADMIN_MODULE_KEYS.PARTNERS,
+        icon  : ChargerInstallationImage,
+        count : countFor("Total Revenue per month", "total_revenue_per_month"),
+        title : "Total Revenue per month",
+    },
     // {
     //     moduleKey : ADMIN_MODULE_KEYS.APP_SIGNUP,
     //     icon  : AppSignUpImage,
