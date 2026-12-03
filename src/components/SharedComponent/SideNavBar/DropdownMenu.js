@@ -65,5 +65,6 @@ export const menuItems = {
         { id: "partnersInvoiceList",  label: "Invoices",    path: "/partners/invoice-list" },
         { id: "sessionsList",        label: "Sessions",     path: "/partners/sessions-list" },
         { id: "alertList",           label: "Alerts",       path: "/partners/alert-list" },
+        { id: "partnersClientList",  label: "Clients",      path: "/partners/client-list" },
     ],
 };

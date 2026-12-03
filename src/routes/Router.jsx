@@ -257,6 +257,9 @@ import PartnerCreateInvoice from "../components/partnersCharger/invoices/createI
 import PartnerInvoiceDetails from "../components/partnersCharger/invoices/invoiceDetails.jsx";
 
 import AlertList from "../components/partnersCharger/alert/alertList.jsx";
+import PartnerClientList from "../components/partnersCharger/clients/clientList.jsx";
+import PartnerClientForm from "../components/partnersCharger/clients/clientForm.jsx";
+import PartnerClientDetails from "../components/partnersCharger/clients/clientDetails.jsx";
  
 // Home Charing Offline Leads
 import HomeChargingOfflineLeadsList from "../components/PortableCharger/OfflineLeads/OfflineLeadsList.jsx";
@@ -834,6 +837,22 @@ const router = createBrowserRouter([
                     {
                         path: "alert-list",
                         element: <AlertList />,
+                    },
+                    {
+                        path: "client-list",
+                        element: <PartnerClientList />,
+                    },
+                    {
+                        path: "add-client",
+                        element: <PartnerClientForm mode="add" />,
+                    },
+                    {
+                        path: "edit-client/:clientId",
+                        element: <PartnerClientForm mode="edit" />,
+                    },
+                    {
+                        path: "client-details/:clientId",
+                        element: <PartnerClientDetails />,
                     },
                 ],
             },

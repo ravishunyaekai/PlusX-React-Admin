@@ -155,6 +155,9 @@ const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteS
         'Customers' : {
             edit_url : '/partners/edit-customer', detail_url : '/partners/customer-details', detail_id : 'customer_id'
         },
+        'Clients' : {
+            edit_url : '/partners/edit-client', detail_url : '/partners/client-details', detail_id : 'client_id'
+        },
         'Partner Invoices' : {
             edit_url : '', detail_url : '/partners/invoice-details', detail_id : 'invoice_id'
         },

@@ -57,7 +57,6 @@ const PartnerClientForm = ({ mode = 'add' }) => {
     const [detailsLoading, setDetailsLoading] = useState(isEdit);
 
     const [clientName, setClientName] = useState('');
-    const [managerName, setManagerName] = useState('');
     const [contactNumber, setContactNumber] = useState('');
     const [phoneCountry, setPhoneCountry] = useState({ dialCode: '971', countryCode: 'ae' });
     const [email, setEmail] = useState('');
@@ -78,7 +77,6 @@ const PartnerClientForm = ({ mode = 'add' }) => {
         const localMobile = getLocalMobile();
         if (!String(clientName).trim()) newErrors.clientName = 'Client Name is required.';
         if (!stations.length) newErrors.stations = 'Select at least one station.';
-        if (!String(managerName).trim()) newErrors.managerName = 'Manager Name is required.';
         if (!localMobile) newErrors.contactNumber = 'Mobile Number is required.';
         else if (localMobile.length < MIN_MOBILE_DIGITS) newErrors.contactNumber = 'Please enter a valid mobile number.';
         if (!String(email).trim()) newErrors.email = 'Email is required.';
@@ -108,7 +106,6 @@ const PartnerClientForm = ({ mode = 'add' }) => {
             email          : userDetails?.email,
             client_name    : String(clientName).trim(),
             station_ids    : stations.map((item) => item.value),
-            manager_name   : String(managerName).trim(),
             mobile_number  : getLocalMobile(),
             country_code   : phoneCountry?.dialCode ? `+${phoneCountry.dialCode}` : '+971',
             client_email   : String(email).trim(),
@@ -137,7 +134,6 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                 }, [
                     { match: 'client_name', key: 'clientName', label: 'Client Name' },
                     { match: /station/i, key: 'stations' },
-                    { match: 'manager_name', key: 'managerName', label: 'Manager Name' },
                     { match: /confirm password/i, key: 'confirmPassword' },
                     { match: 'confirm_password', key: 'confirmPassword', label: 'Confirm Password' },
                     { match: /password/i, key: 'password' },
@@ -150,7 +146,6 @@ const PartnerClientForm = ({ mode = 'add' }) => {
 
     const hydrateForm = (data, options) => {
         setClientName(data.client_name || data.name || '');
-        setManagerName(data.manager_name || '');
         setEmail(data.client_email || data.email || '');
         const dialCode = String(data.country_code || '+971').replace(/\D/g, '') || '971';
         const rawContact = String(data.mobile_number || data.contact_number || '').replace(/\D/g, '');
@@ -262,23 +257,7 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                             </div>
                         </div>
                         <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="managerName">Manager Name</label>
-                                <input
-                                    id="managerName"
-                                    type="text"
-                                    autoComplete="off"
-                                    placeholder="Manager Name"
-                                    className={styles.inputField}
-                                    value={managerName}
-                                    onChange={(e) => {
-                                        setManagerName(e.target.value);
-                                        setErrors((prev) => ({ ...prev, managerName: '' }));
-                                    }}
-                                />
-                                {errors.managerName && <p className={styles.error} style={{ color: 'red' }}>{errors.managerName}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
+                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
                                 <label className={styles.addShopLabel} htmlFor="contactNumber">Mobile</label>
                                 <PhoneInput
                                     country="ae"
@@ -300,7 +279,7 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                             </div>
                         </div>
                         <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                            <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Email</label>
                                 <input
                                     type="email"
@@ -315,9 +294,7 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                                 />
                                 {errors.email && <p className={styles.error} style={{ color: 'red' }}>{errors.email}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                            <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Password</label>
                                 <div className={styles.passwordContainer}>
                                     <input
@@ -342,6 +319,8 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                                 </div>
                                 {errors.password && <p className={styles.error} style={{ color: 'red' }}>{errors.password}</p>}
                             </div>
+                        </div>
+                        <div className={styles.row}>
                             <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
                                 <label className={styles.addShopLabel}>Confirm Password</label>
                                 <div className={styles.passwordContainer}>

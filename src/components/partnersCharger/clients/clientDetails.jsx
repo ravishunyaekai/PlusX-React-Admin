@@ -80,12 +80,10 @@ const ClientDetails = () => {
             <div className={styles.bookingLeftContainer}>
                 <BookingLeftDetails
                     titles={{
-                        manager_name : 'Manager Name',
-                        stations     : 'Stations',
+                        stations : 'Stations',
                     }}
                     content={{
-                        manager_name : display(data.manager_name),
-                        stations     : display(stationLabel(data)),
+                        stations : display(stationLabel(data)),
                     }}
                 />
             </div>

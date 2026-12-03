@@ -34,7 +34,7 @@ const SideNavbar = () => {
         chargerInstallation : { stationList : false, chargerList : false, brandList: false, inquiryTracking: false },
         community  : { communityList : false, residentList : false, residentInvoice: false },
         vendorChargingPackage  : { vendorList : false, customerList : false },
-        partners               : { dashboard : false, sessionsList : false, stationsList : false, partnersChargerList: false, alertList: false },
+        partners               : { dashboard : false, sessionsList : false, stationsList : false, partnersChargerList: false, alertList: false, partnersClientList: false },
     });
     const location = useLocation();
     const handleItemClicked = (menu, id, e) => {
@@ -108,7 +108,7 @@ const SideNavbar = () => {
             vendorChargingPackage : location.pathname.includes("/vendors")
                 ? prevState.vendorChargingPackage : { vendorList : false, customerList : false },
             partners : location.pathname.includes("/partners")
-                ? prevState.partners : { dashboard : false, sessionsList : false, stationsList : false, partnersChargerList: false, alertList: false },
+                ? prevState.partners : { dashboard : false, sessionsList : false, stationsList : false, partnersChargerList: false, alertList: false, partnersClientList: false },
 
         })); 
         const dropdownPaths = [
