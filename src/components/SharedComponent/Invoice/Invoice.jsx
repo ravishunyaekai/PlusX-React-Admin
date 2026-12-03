@@ -118,7 +118,7 @@ const Invoice = ({ title, service, details }) => {
                                                 <tr className={styles.serviceItem}>
                                                     <td>Dewa Charge</td>
                                                     <td>0.44</td>
-                                                    <td>{details?.kw.toFixed(2)}</td>
+                                                    <td>{(details?.kw || 0).toFixed(2)}</td>
                                                     <td className={styles.amountRightAlign}>{details?.kw_dewa_amt.toFixed(2)}</td>
                                                 </tr>
                                                 <tr className={styles.serviceItem}>
@@ -141,7 +141,7 @@ const Invoice = ({ title, service, details }) => {
                                                         {/* ({details?.discount+'%'}) */}
                                                         <td></td>
                                                         <td></td>
-                                                        <td className={styles.amountRightAlign}>{details?.additional_price.toFixed(2)}</td>
+                                                        <td className={styles.amountRightAlign}>{( details?.additional_price || 0).toFixed(2)}</td>
                                                     </tr>
                                                 )}
                                                 { details?.dis_price > 0 && (

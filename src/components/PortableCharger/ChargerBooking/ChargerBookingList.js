@@ -128,7 +128,14 @@ const ChargerBookingList = () => {
         });
     };
 
-    const handleBookingDetails = (id) => navigate(`/portable-charger/charger-booking-details/${id}`)
+    const handleBookingDetails = (id) => {
+
+        if (id?.startsWith('PCBO-')) {
+            navigate(`/portable-charger/offline-leads-details/${id}`);
+        } else {
+            navigate(`/portable-charger/charger-booking-details/${id}`);
+        }
+    }
 
     const allAreaList = () => {
         const obj = {

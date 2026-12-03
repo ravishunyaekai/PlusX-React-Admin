@@ -13,11 +13,14 @@ const SideNavbar = () => {
         userList     : { activeUser : false, deletedUser : false },
         driverList   : { driverList : false, truckList : false },
         portableCharger : {
-            deviceList     : false,
-            areaList       : false,
-            chargerBooking : false,
-            invoiceList    : false,
-            timeSlot       : false,
+            deviceList        : false,
+            areaList          : false,
+            chargerBooking    : false,
+            invoiceList       : false,
+            timeSlot          : false,
+            offlineLeads      : false, 
+            chargingPackage   : false,
+            failedBookingList : false,
         },
         pickAndDrop         : { bookingList    : false, invoiceList : false, timeSlot : false },
         evRoadAssistance    : { bookingList    : false, invoiceList : false, offlineLeads : false },
@@ -72,11 +75,14 @@ const SideNavbar = () => {
 
             portableCharger: location.pathname.includes("/portable-charger") ? prevState.portableCharger
                 : {
-                    chargerBooking : false,
-                    invoiceList    : false,
-                    timeSlot       : false,
-                    deviceList     : false, 
-                    areaList       : false
+                    deviceList        : false,
+                    areaList          : false,
+                    chargerBooking    : false,
+                    invoiceList       : false,
+                    timeSlot          : false,
+                    offlineLeads      : false, 
+                    chargingPackage   : false,
+                    failedBookingList : false,
                 },
             pickAndDrop: location.pathname.includes("/pick-and-drop") ? prevState.pickAndDrop
                 : { bookingList: false, invoiceList: false, timeSlot: false },

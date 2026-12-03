@@ -12,7 +12,7 @@ export const menuItems = {
         { id: "invoiceList",    label: "Invoice List", path: "/portable-charger/charger-booking-invoice-list" },
         { id: "timeSlot",       label: "Time Slot", path: "/portable-charger/charger-booking-time-slot-list" },
         { id: "chargingPackage", label: "Charging Packages", path: "/portable-charger/charging-package-list" },
-
+        { id: "offlineLeads",      label: "Offline Leads", path: "/portable-charger/offline-leads" },
         { id: "deviceList", label: "Mobile Charging Van", path: "/portable-charger/device-list" },
         { id: "areaList", label: "Area List", path: "/portable-charger/area-list" },
         { id: "failedBookingList", label: "Failed Booking", path: "/portable-charger/failed-booking-list" },

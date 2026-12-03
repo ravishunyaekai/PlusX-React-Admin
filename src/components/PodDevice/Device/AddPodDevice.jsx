@@ -36,7 +36,7 @@ const AddPodDevice = () => {
             { 
                 name         : "podId", 
                 value        : podId, 
-                errorMessage : "Mobile Charging Van ID is required.", 
+                errorMessage : "Mobile Charging Van No. is required.", 
                 isValid      : val => val.trim() !== "" 
             },
             { 
@@ -177,8 +177,8 @@ const AddPodDevice = () => {
                     <ToastContainer />
                     <div className={styles.row}>
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Mobile Charging Van ID</label>
-                            <input className={styles.inputCharger} type="text" placeholder="Mobile Charging Van ID"
+                            <label className={styles.label}>Mobile Charging Van No.</label>
+                            <input className={styles.inputCharger} type="text" placeholder="Mobile Charging Van No."
                                 value={podId}
                                 onChange={(e) => setPodId(e.target.value) }
                             />
