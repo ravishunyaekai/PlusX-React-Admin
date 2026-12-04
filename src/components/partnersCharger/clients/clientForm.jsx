@@ -257,7 +257,7 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                             </div>
                         </div>
                         <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                            <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="contactNumber">Mobile</label>
                                 <PhoneInput
                                     country="ae"
@@ -277,8 +277,6 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                                 />
                                 {errors.contactNumber && <p className={styles.error} style={{ color: 'red' }}>{errors.contactNumber}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Email</label>
                                 <input
@@ -294,6 +292,8 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                                 />
                                 {errors.email && <p className={styles.error} style={{ color: 'red' }}>{errors.email}</p>}
                             </div>
+                        </div>
+                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Password</label>
                                 <div className={styles.passwordContainer}>
@@ -319,9 +319,7 @@ const PartnerClientForm = ({ mode = 'add' }) => {
                                 </div>
                                 {errors.password && <p className={styles.error} style={{ color: 'red' }}>{errors.password}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                            <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Confirm Password</label>
                                 <div className={styles.passwordContainer}>
                                     <input
