@@ -212,6 +212,8 @@ const AddPartnerCharger = () => {
                 ratedPower,
                 chargingType,
                 unitPrice,
+                overstayCharges,
+                overstayStart,
                 chargingMode,
                 station,
                 manufacturer,
@@ -226,6 +228,14 @@ const AddPartnerCharger = () => {
                 adminStatus,
                 sim,
                 imei,
+                iotType,
+                deviceId,
+                iotInstDate,
+                connectionType,
+                wifiId,
+                wifiProvide,
+                macAddress,
+                installedBy,
             }, userDetails);
 
             postRequestWithToken('partner-charger-add', obj, async (response) => {

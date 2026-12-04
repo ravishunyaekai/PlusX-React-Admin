@@ -28,7 +28,6 @@ const normalizePartnerStationRow = (row = {}) => ({
     ...row,
     station_id    : row.station_id ?? row.id ?? '',
     station_name  : row.station_name ?? '',
-    contact_no    : row.contact_no ?? row.contact_number ?? row.manager_contact_no ?? '',
     charger_count : row.charger_count ?? row.chargers ?? row.number_of_chargers ?? '',
     status        : row.station_status ?? formatStationStatus(row.status),
 });
@@ -156,19 +155,18 @@ const StationList = () => {
             {loading ? <Loader /> :
                 stationList.length === 0 ? (
                     <EmptyList
-                        tableHeaders={["Station ID", "Station Name", "Contact Number", "Invested by", "Chargers", "Status", "Action"]}
+                        tableHeaders={["Station ID", "Station Name", "Invested by", "Chargers", "Status", "Action"]}
                         message="No data available"
                     />
                 ) : ( 
                 <>
                     <List 
-                        tableHeaders={["Station ID", "Station Name", "Contact Number", "Invested by", "Chargers", "Status", "Action"]}
+                        tableHeaders={["Station ID", "Station Name", "Invested by", "Chargers", "Status", "Action"]}
                         pageHeading = "Stations"
                         listData = {stationList}
                         keyMapping = {[
                             { key: 'station_id',        label: 'Station ID' },
                             { key: 'station_name',      label: 'Station Name' },
-                            { key: 'contact_no',        label: 'Contact Number' },
                             { key: 'invested_by',       label: 'Invested by' },
                             { key: 'charger_count',     label: 'Chargers' },
                             { key: 'status',            label: 'Status' },

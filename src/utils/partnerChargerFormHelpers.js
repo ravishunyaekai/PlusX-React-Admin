@@ -30,6 +30,27 @@ export const installationDateFromApi = (value) => {
     return s;
 };
 
+export const submitPartnerStationRequest = ({
+    url,
+    body,
+    agreementFile,
+    postJson,
+    postFile,
+    callback,
+}) => {
+    if (agreementFile instanceof File) {
+        const formData = new FormData();
+        Object.entries(body).forEach(([key, value]) => {
+            if (value === undefined || value === null || key === 'agreement_document') return;
+            formData.append(key, Array.isArray(value) ? JSON.stringify(value) : value);
+        });
+        formData.append('agreement_document', agreementFile);
+        postFile(url, formData, callback);
+        return;
+    }
+    postJson(url, body, callback);
+};
+
 export const buildPartnerChargerPayload = (form, userDetails) => {
     const chargingType = form.chargingType?.value || '';
     const isPaid = chargingType.toLowerCase() === 'paid';
@@ -41,6 +62,8 @@ export const buildPartnerChargerPayload = (form, userDetails) => {
         rated_power_kw       : form.ratedPower === '' ? null : Number(form.ratedPower),
         charging_type        : chargingType,
         unit_price           : isPaid && form.unitPrice !== '' ? Number(form.unitPrice) : null,
+        overstay_charge_per_min : isPaid && form.overstayCharges !== '' ? Number(form.overstayCharges) : null,
+        overstay_starts_in   : isPaid && form.overstayStart !== '' ? Number(form.overstayStart) : null,
         charging_mode        : form.chargingMode?.value || '',
         station_id           : form.station?.value || '',
         manufacturer         : String(form.manufacturer).trim(),
@@ -54,8 +77,18 @@ export const buildPartnerChargerPayload = (form, userDetails) => {
         installation_date    : installationDateToApi(form.installationDate),
         admin_status         : status,
         charger_status       : status,
-        sim_iccid            : String(form.sim ?? '').trim() || null,
-        imei                 : String(form.imei ?? '').trim() || null,
+        iot_type             : form.iotType?.value || null,
+        iot_device_id        : form.iotType ? (String(form.deviceId ?? '').trim() || null) : null,
+        iot_installation_date: form.iotType ? (form.iotInstDate || null) : null,
+        connection_type      : form.connectionType?.value || null,
+        wifi_id              : form.connectionType?.value === 'WiFi' ? (String(form.wifiId ?? '').trim() || null) : null,
+        wifi_provider        : form.connectionType?.value === 'WiFi' ? (String(form.wifiProvide ?? '').trim() || null) : null,
+        mac_address          : form.connectionType?.value === 'WiFi' || form.connectionType?.value === 'Ethernet'
+            ? (String(form.macAddress ?? '').trim() || null)
+            : null,
+        installed_by         : String(form.installedBy ?? '').trim() || null,
+        sim_iccid            : form.connectionType?.value === 'Sim' ? (String(form.sim ?? '').trim() || null) : null,
+        imei                 : form.connectionType?.value === 'Sim' ? (String(form.imei ?? '').trim() || null) : null,
     };
 };
 
@@ -80,6 +113,8 @@ export const readPartnerChargerDetails = (data = {}) => ({
     ratedPower         : data.rated_power_kw ?? data.rated_power ?? '',
     chargingType       : data.charging_type ?? '',
     unitPrice          : data.unit_price ?? '',
+    overstayCharges    : data.overstay_charge_per_min ?? '',
+    overstayStart      : data.overstay_starts_in ?? '',
     chargingMode       : data.charging_mode ?? '',
     connectorType      : data.connector_type ?? '',
     noOfConnector      : data.connector_count ?? data.no_of_connector ?? data.number_of_connectors ?? '',
@@ -89,6 +124,15 @@ export const readPartnerChargerDetails = (data = {}) => ({
     adminStatus        : data.charger_status ?? data.admin_status ?? '',
     sim                : data.sim_iccid ?? '',
     imei               : data.imei ?? data.imei_number ?? '',
+    iotType            : data.iot_type ?? '',
+    deviceId           : data.iot_device_id ?? '',
+    iotInstDate        : data.iot_installation_date ? String(data.iot_installation_date).slice(0, 10) : '',
+    connectionType     : data.connection_type
+        || ((data.sim_iccid || data.imei) ? 'Sim' : ''),
+    wifiId             : data.wifi_id ?? '',
+    wifiProvide        : data.wifi_provider ?? '',
+    macAddress         : data.mac_address ?? '',
+    installedBy        : data.installed_by ?? '',
     note               : data.installation_notes ?? data.installation_note ?? '',
 });
 
@@ -412,10 +456,7 @@ export const readPartnerStationDetails = (data = {}) => ({
     postal_code      : data.postal_code ?? '',
     lat              : data.latitude ?? data.lat ?? '',
     long             : data.longitude ?? data.long ?? '',
-    contact_person   : data.manager_name ?? data.contact_person ?? '',
-    contact_number   : data.manager_contact_no ?? data.contact_number ?? '',
     operation_hour   : formatPartnerOperatingHours(data),
-    master_email     : data.manager_email ?? data.master_email ?? '',
     description      : data.description ?? '',
     created_at       : data.created_at ?? '',
     updated_at       : data.updated_at ?? '',

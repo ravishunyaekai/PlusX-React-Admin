@@ -183,6 +183,16 @@ const EditPartnerCharger = () => {
         setAdminStatus(findSelectOption(initialAdministrativeStatusOption, statusValue));
         setSim(fields.sim);
         setImei(fields.imei);
+        setOverstayCharges(fields.overstayCharges !== '' && fields.overstayCharges != null ? String(fields.overstayCharges) : '');
+        setOverstayStart(fields.overstayStart !== '' && fields.overstayStart != null ? String(fields.overstayStart) : '');
+        setIotType(findSelectOption(iotTypeOptions, fields.iotType));
+        setDeviceId(fields.deviceId || '');
+        setIotInstDate(fields.iotInstDate || '');
+        setConnectionType(findSelectOption(connectionTypeOptions, fields.connectionType));
+        setWifiId(fields.wifiId || '');
+        setWifiProvide(fields.wifiProvide || '');
+        setMacAddress(fields.macAddress || '');
+        setInstalledBy(fields.installedBy || '');
     };
 
     const fetchChargerDetails = () => {
@@ -269,6 +279,8 @@ const EditPartnerCharger = () => {
                 ratedPower,
                 chargingType,
                 unitPrice,
+                overstayCharges,
+                overstayStart,
                 chargingMode,
                 station,
                 manufacturer,
@@ -283,6 +295,14 @@ const EditPartnerCharger = () => {
                 adminStatus,
                 sim,
                 imei,
+                iotType,
+                deviceId,
+                iotInstDate,
+                connectionType,
+                wifiId,
+                wifiProvide,
+                macAddress,
+                installedBy,
             }, userDetails);
 
             postRequestWithToken('partner-charger-edit', obj, async (response) => {

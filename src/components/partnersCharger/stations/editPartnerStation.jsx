@@ -3,14 +3,12 @@ import Select from "react-select";
 import styles from './addPartnerStation.module.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import Loader from '../../SharedComponent/Loader/Loader';
-import { postRequestWithToken } from '../../../api/Requests';
+import { postRequestWithToken, postRequestWithTokenAndFile } from '../../../api/Requests';
+import { submitPartnerStationRequest } from '../../../utils/partnerChargerFormHelpers';
 import { toast, ToastContainer } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
-import PhoneInput from 'react-phone-input-2';
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import 'react-phone-input-2/lib/style.css';
 import ReactInputMask from "react-input-mask";
-import { applyBackendFieldErrors, getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields';
+import { getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields';
 import UploadIcon from '../../../assets/images/uploadicon.svg';
 import PdfIcon from "../../../assets/images/PdfIcon.svg";
 import { AiOutlineClose } from 'react-icons/ai';
@@ -65,8 +63,6 @@ const normalizeStationStatusValue = (value) => {
     };
     return aliases[key] || String(value ?? '').trim();
 };
-
-const MIN_MOBILE_DIGITS = 9;
 
 const selectMenuStyles = {
     menuPortal: (base) => ({ ...base, zIndex: 9999 }),
@@ -222,30 +218,9 @@ const EditPartnerStation = () => {
     const [emirates, setEmirates]                           = useState(null);
     const [latitude, setLatitude]                           = useState('');
     const [longitude, setLongitude]                         = useState('');
-    const [managerName, setManagerName]                     = useState('');
-    const [contactNumber, setContactNumber]                 = useState("");
-    const [phoneCountry, setPhoneCountry]                   = useState({ dialCode: '971', countryCode: 'ae' });
-    const [email, setEmail]                                 = useState("");
-    const [password, setPassword]                           = useState("");
-    const [confirmPassword, setConfirmPassword]             = useState('');
-    const [showPassword, setShowPassword]                   = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword]     = useState(false);
     const [stationStatus, setStationStatus]                 = useState(null);
     const [isAlwaysOpen, setIsAlwaysOpen]                   = useState(false);
     const [timeSlots, setTimeSlots]                         = useState(emptyTimeSlots);
-
-    const getLocalMobile = (phone = contactNumber, country = phoneCountry) => {
-        if (!phone || !country?.dialCode) return '';
-        return phone.startsWith(country.dialCode)
-            ? phone.slice(country.dialCode.length)
-            : phone;
-    };
-
-    const handlePhoneChange = (phone, country) => {
-        setContactNumber(phone);
-        setPhoneCountry(country);
-        setErrors((prev) => ({ ...prev, contactNumber: '' }));
-    };
 
     const handleTimeChange = (day, timeType) => (event) => {
         const value = event.target.value.replace(/[^0-9:-]/g, '');
@@ -294,40 +269,12 @@ const EditPartnerStation = () => {
             { name: "address",             value: address,              errorMessage: "Address is required." },
             { name: "latitude",            value: latitude,             errorMessage: "Latitude is required." },
             { name: "longitude",           value: longitude,            errorMessage: "Longitude is required." },
-            { name: "managerName",         value: managerName,          errorMessage: "Manager Name is required." },
-            { name: "email",               value: email,                errorMessage: "Please enter a valid Email ID.", isEmail: true },
-            { name: "contactNumber",       value: contactNumber,        errorMessage: "Please enter a valid contact number.", isMobile: true, optional: true },
             { name: "stationStatus",       value: stationStatus,        errorMessage: "Station Status is required." },
         ];
 
-        if (password || confirmPassword) {
-            if (!password) {
-                fields.push({ name: "password", value: password, errorMessage: "Password is required." });
-            }
-            if (!confirmPassword) {
-                fields.push({ name: "confirmPassword", value: confirmPassword, errorMessage: "Confirm Password is required." });
-            }
-            if (password && confirmPassword && password !== confirmPassword) {
-                fields.push({ name: "confirmPassword", value: confirmPassword, errorMessage: "Passwords do not match.", isPasswordMatch: true });
-            }
-        }
-
-        const newErrors = fields.reduce((formErrors, { name, value, errorMessage, isEmail, isMobile, isPasswordMatch, optional }) => {
-            if (isMobile && optional) {
-                const local = getLocalMobile(value);
-                if (local && local.length < MIN_MOBILE_DIGITS) {
-                    formErrors[name] = errorMessage;
-                }
-                return formErrors;
-            }
+        const newErrors = fields.reduce((formErrors, { name, value, errorMessage }) => {
             if (!value) {
                 formErrors[name] = errorMessage;
-            } else if (isEmail && !/\S+@\S+\.\S+/.test(value)) {
-                formErrors[name] = errorMessage;
-            } else if (isPasswordMatch && value !== password) {
-                formErrors[name] = "Passwords do not match.";
-            } else if (name === 'password' && value.length < 6) {
-                formErrors[name] = "Password should be at least 6 characters long.";
             }
             return formErrors;
         }, {});
@@ -359,7 +306,6 @@ const EditPartnerStation = () => {
         e.preventDefault();
         setLoading(true);
         if (validateForm()) {
-            const localContact = getLocalMobile().trim();
             const hours = buildOperatingHoursPayload(isAlwaysOpen, timeSlots);
             const obj = {
                 userId              : userDetails?.user_id,
@@ -371,11 +317,13 @@ const EditPartnerStation = () => {
                 state_emirate       : emirates?.value || '',
                 latitude            : String(latitude).trim() || null,
                 longitude           : String(longitude).trim() || null,
-                manager_name        : String(managerName).trim(),
-                contact_person      : String(managerName).trim(),
-                contact_number      : localContact || null,
-                master_email        : String(email).trim(),
                 admin_status        : stationStatus?.value || 'Active',
+                invested_by         : investedBy?.value || '',
+                invested_by_name    : String(name).trim(),
+                remarks             : String(remarks).trim(),
+                plusx_revenue_share : plusxRevenue === '' ? null : Number(plusxRevenue),
+                customer_revenue_share : custRevenue === '' ? null : Number(custRevenue),
+                agreement_document  : agreementDocs instanceof File ? '' : (agreementDocs || ''),
                 always_open         : hours.always_open,
                 days                : hours.days,
                 operating_hours     : hours.operating_hours,
@@ -389,37 +337,24 @@ const EditPartnerStation = () => {
                 }
             });
 
-            if (password) {
-                obj.master_password = String(password).trim();
-                obj.confirm_password = confirmPassword;
-            }
-
-            postRequestWithToken('partner-station-edit', obj, async (response) => {
-                if (response.status === 1 || response.code === 200) {
-                    toast(getBackendErrorMessage(response, 'Station updated successfully!'), { type: 'success' });
-                    setTimeout(() => {
-                        setLoading(false);
-                        navigate('/partners/stations-list');
-                    }, 1000);
-                } else {
-                    const applied = applyBackendFieldErrors(
-                        response,
-                        setErrors,
-                        { email: 'email', contact: 'contactNumber' },
-                        {
-                            email: 'Station master email already exists',
-                            contact: 'Contact number already exist',
-                        },
-                        [
-                            { match: /confirm password/i, key: 'confirmPassword' },
-                            { match: 'confirm_password', key: 'confirmPassword', label: 'Confirm Password' },
-                        ]
-                    );
-                    if (!applied) {
+            submitPartnerStationRequest({
+                url: 'partner-station-edit',
+                body: obj,
+                agreementFile: agreementDocs,
+                postJson: postRequestWithToken,
+                postFile: postRequestWithTokenAndFile,
+                callback: async (response) => {
+                    if (response.status === 1 || response.code === 200) {
+                        toast(getBackendErrorMessage(response, 'Station updated successfully!'), { type: 'success' });
+                        setTimeout(() => {
+                            setLoading(false);
+                            navigate('/partners/stations-list');
+                        }, 1000);
+                    } else {
                         toast(getBackendErrorMessage(response), { type: 'error' });
+                        setLoading(false);
                     }
-                    setLoading(false);
-                }
+                },
             });
         } else {
             toast.error("Some fields are missing");
@@ -443,23 +378,17 @@ const EditPartnerStation = () => {
 
     const hydrateFormFromDetails = (data = {}) => {
         setStationName(data.station_name ?? '');
+        setInvestedBy(findSelectOption(investedByOptions, data.invested_by));
+        setName(data.invested_by_name ?? '');
+        setRemarks(data.remarks ?? '');
+        setPlusxRevenue(data.plusx_revenue_share != null ? String(data.plusx_revenue_share) : '');
+        setCustRevenue(data.customer_revenue_share != null ? String(data.customer_revenue_share) : '');
+        setAgreementDocs(data.agreement_document || '');
         setStationType(findSelectOption(stationTypeOptions, normalizeStationTypeValue(data.station_type)));
         setAddress(data.address ?? '');
         setEmirates(findSelectOption(emiratesOptions, data.state_emirate ?? data.emirates));
         setLatitude(data.latitude != null ? String(data.latitude) : '');
         setLongitude(data.longitude != null ? String(data.longitude) : '');
-        setManagerName(data.manager_name ?? data.contact_person ?? '');
-
-        const dialCode = String(data.country_code || '+971').replace(/\D/g, '') || '971';
-        const rawContact = String(data.manager_contact_no ?? data.contact_number ?? '').replace(/\D/g, '');
-        if (rawContact) {
-            setContactNumber(rawContact.startsWith(dialCode) ? rawContact : `${dialCode}${rawContact}`);
-        } else {
-            setContactNumber('');
-        }
-        setPhoneCountry((prev) => ({ ...prev, dialCode }));
-
-        setEmail(data.manager_email ?? data.master_email ?? data.contact_email ?? '');
         setStationStatus(
             findSelectOption(
                 stationStatusOptions,
@@ -615,7 +544,7 @@ const EditPartnerStation = () => {
                                             value={remarks}
                                             onChange={(e) => setRemarks(e.target.value)}
                                         />
-                                        {errors.remarks && remarks === '' && <p classremarks={styles.error} style={{ color: 'red' }}>{errors.remarks}</p>}
+                                        {errors.remarks && remarks === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.remarks}</p>}
                                     </div>
                                 </div>
                                 <div className={styles.row}>
@@ -756,104 +685,6 @@ const EditPartnerStation = () => {
                                     }}
                                 />
                                 {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className={styles.formSectionBlock}>
-                        <div className={styles.formSectionHeading}>Manager Details</div>
-                        <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="managerName">Manager Name</label>
-                                <input
-                                    type="text"
-                                    autoComplete="off"
-                                    id="managerName"
-                                    placeholder="Manager Name"
-                                    className={styles.inputField}
-                                    value={managerName}
-                                    onChange={(e) => setManagerName(e.target.value)}
-                                />
-                                {errors.managerName && managerName === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.managerName}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel}>Email ID</label>
-                                <input
-                                    className={styles.inputField}
-                                    type="email"
-                                    autoComplete='off'
-                                    placeholder="Email ID"
-                                    value={email}
-                                    onChange={(e) => {
-                                        setEmail(e.target.value.slice(0, 50));
-                                        setErrors((prev) => ({ ...prev, email: '' }));
-                                    }}
-                                />
-                                {errors.email && <p className="error">{errors.email}</p>}
-                            </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="contactNumber">Contact No (optional)</label>
-                                <PhoneInput
-                                    country="ae"
-                                    value={contactNumber}
-                                    onChange={handlePhoneChange}
-                                    enableSearch={true}
-                                    countryCodeEditable={false}
-                                    containerClass={styles.phoneInputContainer}
-                                    inputClass={styles.phoneInputField}
-                                    buttonClass={styles.phoneInputButton}
-                                    dropdownClass={styles.phoneInputDropdown}
-                                    placeholder="Contact No"
-                                />
-                                {errors.contactNumber && <p className="error" style={{ color: 'red' }}>{errors.contactNumber}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel}>Password</label>
-                                <div className={styles.passwordContainer}>
-                                    <input
-                                        className={styles.inputField}
-                                        type={showPassword ? "text" : "password"}
-                                        autoComplete='off'
-                                        placeholder="Leave blank to keep current password"
-                                        value={password}
-                                        maxLength="20"
-                                        onChange={(e) => setPassword(e.target.value)}
-                                    />
-                                    <div
-                                        className={styles.eyeIcon}
-                                        onClick={() => setShowPassword((prev) => !prev)}
-                                        style={{ color: showPassword ? '#00ffc3' : '#fff' }}
-                                    >
-                                        {showPassword ? <FaEye /> : <FaEyeSlash />}
-                                    </div>
-                                </div>
-                                {errors.password && password.length < 6 && <p className="error">{errors.password}</p>}
-                            </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
-                                <label className={styles.addShopLabel}>Confirm Password</label>
-                                <div className={styles.passwordContainer}>
-                                    <input
-                                        className={styles.inputField}
-                                        type={showConfirmPassword ? "text" : "password"}
-                                        autoComplete='off'
-                                        placeholder="Confirm new password"
-                                        value={confirmPassword}
-                                        maxLength="20"
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
-                                    />
-                                    <div
-                                        className={styles.eyeIcon}
-                                        onClick={() => setShowConfirmPassword((prev) => !prev)}
-                                        style={{ color: showConfirmPassword ? '#00ffc3' : '#fff' }}
-                                    >
-                                        {showConfirmPassword ? <FaEye /> : <FaEyeSlash />}
-                                    </div>
-                                </div>
-                                {errors.confirmPassword && <p className="error">{errors.confirmPassword}</p>}
                             </div>
                         </div>
                     </div>

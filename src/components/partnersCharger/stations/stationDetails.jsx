@@ -97,17 +97,11 @@ const StationDetails = () => {
     };
 
     const sectionTitles3 = {
-        contact_person : 'Manager Name',
-        master_email   : 'Email ID',
-        contact_number : 'Contact No',
         operation_hour : 'Operating Hours',
         admin_status   : 'Station Status',
     };
 
     const sectionContent3 = {
-        contact_person : display(fields.contact_person),
-        master_email   : display(fields.master_email),
-        contact_number : display(fields.contact_number),
         operation_hour : display(fields.operation_hour),
         admin_status   : display(fields.admin_status),
     };
