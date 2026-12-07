@@ -1,88 +1,85 @@
-import { useState, useEffect } from 'react';
-import GenericTable from './GenericTable';
-import Pagination from '../Pagination/Pagination';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import styles from './history.module.css';
-import { getRequestWithToken } from '../../../api/Requests';
-import moment from 'moment';
+import Pagination from '../Pagination/Pagination';
+import GenericTable from './GenericTable';
+import { postRequestWithToken } from '../../../api/Requests';
+import { formatMoney, normalizePartnerInvoiceRow } from '../../../utils/partnerInvoice';
+import Eye from '../../../assets/images/ViewEye.svg';
 
-const StationInvoiceList = ({stationId}) => {
-    const userDetails                              = JSON.parse(sessionStorage.getItem('userDetails'));
-    const [currentPage, setCurrentPage]            = useState(1);
-    const [totalPages, setTotalPages]              = useState(1);
-    const[podBookingHistory, setPodBookingHistory] = useState([]);
+const display = (value) => (value == null || value === '' ? '—' : value);
+
+const StationInvoiceList = ({ stationId }) => {
+    const userDetails = JSON.parse(sessionStorage.getItem('userDetails'));
+    const navigate = useNavigate();
+    const [rows, setRows] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
 
     useEffect(() => {
-        let AreaObj = {
-            userId  : userDetails?.user_id,
-            email   : userDetails?.email,
-            podId   : stationId, 
-            page_no : currentPage
+        if (!stationId) {
+            setRows([]);
+            return;
         }
-        getRequestWithToken('pod-booking-history', AreaObj, (response) => {
-            if (response.code === 200) {
-                // console.log(response.code)
-                setPodBookingHistory(response?.data || []);  
+        const payload = {
+            userId     : userDetails?.user_id,
+            email      : userDetails?.email,
+            station_id : String(stationId).trim(),
+            page_no    : currentPage,
+        };
+        postRequestWithToken('partner-charge-invoice-list', payload, (response) => {
+            const ok = response.code === 200 || Number(response.status) === 1;
+            if (ok) {
+                const list = Array.isArray(response?.data) ? response.data : [];
+                setRows(list.map((row) => {
+                    const item = normalizePartnerInvoiceRow(row);
+                    return {
+                        invoice_id     : display(item.invoice_id),
+                        customer_name  : display(item.customer_name),
+                        station_name   : display(item.station_name),
+                        billing_month  : display(item.billing_month),
+                        total_amount   : formatMoney(item.total_amount),
+                        invoice_status : display(item.invoice_status),
+                        raw_id         : item.invoice_id,
+                    };
+                }));
                 setTotalPages(response?.total_page || 1);
             } else {
-                console.log('error in brand-list API', response);
+                setRows([]);
+                setTotalPages(1);
             }
         });
-    }, [currentPage]);
+    }, [stationId, currentPage]);
 
-    const itemsPerPage  = 3;
-    // Handle page change
-    const handlePageChange = (page) => {
-        setCurrentPage(page);
-    };
-    // Table columns
     const columns = [
-        { label : 'Invoice ID', field : 'booiking_id' },
-        { label : 'Start Date & Time', field : 'start_date' },
-        { label : 'End Date & Time',   field : 'end_date' },
-        { label : 'KW Consumed',   field : 'kilowatt' },
-        { label : 'Battery',   field : 'battery' },
+        { label: 'Invoice ID', field: 'invoice_id' },
+        { label: 'Customer', field: 'customer_name' },
+        { label: 'Station', field: 'station_name' },
+        { label: 'Billing Month', field: 'billing_month' },
+        { label: 'Total (AED)', field: 'total_amount' },
+        { label: 'Status', field: 'invoice_status' },
+        {
+            label  : 'Action',
+            field  : 'raw_id',
+            render : (_value, row) => (
+                <div className={styles.editContent}>
+                    <img
+                        src={Eye}
+                        alt="View invoice"
+                        onClick={() => row.raw_id && navigate(`/partners/invoice-details/${row.raw_id}`)}
+                    />
+                </div>
+            ),
+        },
     ];
-    var tableVal = []
-    podBookingHistory.map((item) =>{ 
-        // console.log( 'item', item.end_charging_level - item.start_charging_level );  //; 
-        // .tz('Asia/Dubai')
-        var chargingLevels = ['start_charging_level', 'end_charging_level'].map(key => 
-            item[key] ? item[key].split(',').map(Number) : []
-        );
-        var chargingLevelSum = chargingLevels[0].reduce((sum, startLevel, index) => sum + (startLevel - chargingLevels[1][index]), 0);
 
-        let percentage    = 0;
-        var batteryLength = 0
-        if(item?.pod_data) {
-            percentage    = item.pod_data.reduce((sum, row) => sum + (parseFloat(row.percentage) || 0), 0);
-            batteryLength = item.pod_data.length ;
-        }
-        tableVal.push({ 
-            booiking_id : item.booking_id, 
-            start_date  : moment(item.start_time).format('DD-MM-YYYY hh:mm A'), 
-            end_date    : moment(item.end_time).format('DD-MM-YYYY hh:mm A'), 
-            kilowatt    : (chargingLevelSum * 0.25).toFixed(2) +' kw',
-            battery     : ( percentage > 0 ) ? ( percentage / batteryLength ).toFixed(2) +" %" : '0 %'
-        });
-    });
     return (
         <div className={styles.addressListContainer}>
             <div className={styles.brandHistorySection}>
                 <span className={styles.sectionTitle}>Invoice List</span>
             </div>
-            {/* { tableVal.length == 0 ? (
-                    <div className={styles.errorContainer}>No data available</div>
-                ) : (
-                <>  
-                    <GenericTable columns={columns} data={tableVal} firstLink={1} />
-                </>
-            )} */}
-            <GenericTable columns={columns} data={tableVal} firstLink={1} />
-            <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-            />
+            <GenericTable columns={columns} data={rows} />
+            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
         </div>
     );
 };

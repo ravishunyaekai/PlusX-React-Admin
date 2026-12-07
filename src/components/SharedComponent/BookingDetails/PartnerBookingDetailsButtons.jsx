@@ -7,7 +7,7 @@ import StationInvoiceList from './StationInvoiceList';
 // import PODOutput from './PODOutput';
 // import PODBatteryData from './PODBatteryData';
 
-const BookingDetailsButtons = ({ stationId, deviceBrandList, currentPage, totalPages, onPageChange, brandImagePath, deviceBatteryData }) => {
+const BookingDetailsButtons = ({ stationId }) => {
     const [activeSection, setActiveSection] = useState('chargerList');
 
     return (
@@ -52,19 +52,10 @@ const BookingDetailsButtons = ({ stationId, deviceBrandList, currentPage, totalP
                 </button> */}
             </div>
             <div className={styles.sectionContent}>
-                { activeSection === 'chargerList' &&
-                    <ChargerList
-                        stationId={stationId}
-                        deviceBrandList={deviceBrandList}
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={onPageChange}
-                        brandImagePath={brandImagePath}
-                    />
-                }
-                { activeSection === 'sessionList' &&    <StationSessionList stationId={stationId} /> }
-                { activeSection === 'customerList' &&   <StationCustomerList stationId={stationId} /> }
-                { activeSection === 'invoiceList' &&    <StationInvoiceList stationId={stationId} /> }
+                { activeSection === 'chargerList' && <ChargerList key={stationId} stationId={stationId} /> }
+                { activeSection === 'sessionList' && <StationSessionList key={stationId} stationId={stationId} /> }
+                { activeSection === 'customerList' && <StationCustomerList key={stationId} stationId={stationId} /> }
+                { activeSection === 'invoiceList' && <StationInvoiceList key={stationId} stationId={stationId} /> }
                 {/* { activeSection === 'podOutputHistory' && <PODOutput podId={stationId} /> } */}
                 {/* { activeSection === 'podBatteryData' && <PODBatteryData podId={stationId} deviceBatteryData={deviceBatteryData} /> } */}
             </div>

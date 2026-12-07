@@ -145,8 +145,8 @@ export const buildPartnerChargerSessionHistoryRequest = (userDetails, chargerId,
 
 const formatChargingModeLabel = (value) => {
     const key = String(value ?? '').trim().toLowerCase();
-    if (key === 'auto' || key === 'automatic') return 'Automatic';
-    if (key === 'manual') return 'Manual';
+    if (key === 'auto' || key === 'automatic' || key === 'open') return 'Open';
+    if (key === 'manual' || key === 'userbase' || key === 'user base' || key === 'user-base') return 'Userbase';
     return value ?? '';
 };
 
@@ -316,8 +316,10 @@ export const buildPartnerStationListRequest = (userDetails, page, appliedFilters
     };
     const search = String(appliedFilters.search_text ?? '').trim();
     const adminStatus = String(appliedFilters.admin_status ?? '').trim();
+    const investedBy = String(appliedFilters.invested_by ?? '').trim();
     if (search) payload.search_text = search;
     if (adminStatus) payload.admin_status = adminStatus;
+    if (investedBy) payload.invested_by = investedBy;
     if (appliedFilters.start_date && appliedFilters.end_date) {
         payload.start_date = appliedFilters.start_date;
         payload.end_date = appliedFilters.end_date;
@@ -456,6 +458,12 @@ export const readPartnerStationDetails = (data = {}) => ({
     postal_code      : data.postal_code ?? '',
     lat              : data.latitude ?? data.lat ?? '',
     long             : data.longitude ?? data.long ?? '',
+    invested_by      : data.invested_by ?? '',
+    invested_by_name : data.invested_by_name ?? '',
+    remarks          : data.remarks ?? '',
+    agreement_document : data.agreement_document ?? '',
+    plusx_revenue_share : data.plusx_revenue_share ?? '',
+    customer_revenue_share : data.customer_revenue_share ?? '',
     operation_hour   : formatPartnerOperatingHours(data),
     description      : data.description ?? '',
     created_at       : data.created_at ?? '',

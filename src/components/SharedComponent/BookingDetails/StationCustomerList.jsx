@@ -1,208 +1,79 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import styles from './history.module.css';
 import Pagination from '../Pagination/Pagination';
-import AddZone from '../../../assets/images/AddDriver.svg';
-import Modal from './ModalAssign';
-import Add from '../../../assets/images/Plus.svg';
-import Select from 'react-select';
-import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
-import { getRequestWithToken } from '../../../api/Requests';
-import { useNavigate } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
-import moment from 'moment';
-const StationCustomerList = ({stationId }) => {
-   
-    const userDetails                                 = JSON.parse(sessionStorage.getItem('userDetails'));
-    const [defaultCoordinates, setDefaultCoordinates] = useState({ lat: 25.276987, lng: 55.296249 });
-    const navigate                                    = useNavigate()
-    const [areaData, setAreadata]         = useState([]);
-    const [currentPage, setCurrentPage]   = useState(1);
-    const [totalPages, setTotalPages]     = useState(1);
-    const [isModalOpen, setIsModalOpen]   = useState(false);
-    const [selectedArea, setSelectedArea] = useState('');
-    const [areaOptions, setAreaOptions]   = useState([]);
-    const [errors, setErrors]             = useState({});
-    const [areaName, setAreaName]         = useState('')
-   
-    const[podSssignAreaList, setPodSssignAreaList] = useState([]);
-    const obj = {
-        userId : userDetails?.user_id,
-        email  : userDetails?.email,
-    };
-    const getAllArea = () => {
-        let AreaObj = {
-            ...obj,
-            podId : stationId, 
-            page_no : currentPage
-        }
-        getRequestWithToken('pod-assign-area-list', AreaObj, (response) => {
-            if (response.code === 200) {
-                
-                setPodSssignAreaList(response?.data || []);  
-                
-            } else {
-                console.log('error in area-list API', response);
-            }
-        });
-    }
+import GenericTable from './GenericTable';
+import { postRequestWithToken } from '../../../api/Requests';
+import Eye from '../../../assets/images/ViewEye.svg';
+
+const display = (value) => (value == null || value === '' ? '—' : value);
+
+const StationCustomerList = ({ stationId }) => {
+    const userDetails = JSON.parse(sessionStorage.getItem('userDetails'));
+    const navigate = useNavigate();
+    const [rows, setRows] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
 
     useEffect(() => {
-        
-        getRequestWithToken('all-pod-area', obj, (response) => {
-            if (response.code === 200) {
-                // console.log(response.code)
-                setAreadata(response?.data || []);  
-                let area_options = response?.data.map((zone) => ({
-                    value : zone.area_id,
-                    label : zone.area_name,
-                }));
-                setAreaOptions(area_options)
-            } else {
-                console.log('error in brand-list API', response);
-            }
-        });
-        if (!userDetails || !userDetails.access_token) {
-            navigate('/login');
+        if (!stationId) {
+            setRows([]);
             return;
         }
-        getAllArea();
-        // 
-    }, []);
-    const handlePageChange = (pageNumber) => {
-        setCurrentPage(pageNumber);
-    };
-    
-    const handleAddZoneClick = () => {
-        setSelectedArea('');
-        setIsModalOpen(true);
-    };
-    const handleCloseModal = () => {
-        setIsModalOpen(false);
-        setSelectedArea('');
-        setAreaName('')
-        setErrors({})
-    };
+        const payload = {
+            userId     : userDetails?.user_id,
+            email      : userDetails?.email,
+            station_id : String(stationId).trim(),
+            page_no    : currentPage,
+        };
+        postRequestWithToken('partner-customer-list', payload, (response) => {
+            const ok = response.code === 200 || Number(response.status) === 1;
+            if (ok) {
+                const list = Array.isArray(response?.data) ? response.data : [];
+                setRows(list.map((row) => ({
+                    customer_id   : display(row.customer_id ?? row.id),
+                    customer_name : display(row.customer_name ?? row.name),
+                    mobile_number : display(row.mobile_number ?? row.contact_number ?? row.manager_contact_no),
+                    email         : display(row.customer_email ?? row.email),
+                    station       : display(row.station_name ?? row.station_id),
+                    raw_id        : row.customer_id ?? row.id,
+                })));
+                setTotalPages(response?.total_page || 1);
+            } else {
+                setRows([]);
+                setTotalPages(1);
+            }
+        });
+    }, [stationId, currentPage]);
 
-    // Load Google Maps
-    const { isLoaded } = useJsApiLoader({
-        googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY,
-    });
-    if (!isLoaded) return <div>Loading...</div>;
-
-    const handleChange = (e) => {
-    
-        const index = areaOptions.findIndex((u) => u.value === e.value);
-        setSelectedArea(e.value);
-        setAreaName(e)
-        
-        
-        setDefaultCoordinates({ lat: areaData[index].latitude, lng: areaData[index].longitude })
-    };
-    console.log(areaName);
-    const handleSubmit = () => {
-        
-        if(stationId == ''){
-            
-            toast("POD ID is required.", {type:'error'});
-
-        } else if(selectedArea == ''){
-           
-            setErrors((prev) => ({ ...prev, selectedArea: "Please Select Area!" }));
-        } else {
-
-            const formData = new FormData();
-            formData.append("userId", userDetails?.user_id);
-            formData.append("email", userDetails?.email);
-            
-            formData.append("podId", stationId);
-            formData.append("selectedArea", selectedArea);
-
-            getRequestWithToken('pod-assign-area', formData, async (response) => {
-                if (response.code === 200) {
-                    toast(response.message[0], { type: "success" });
-                    setTimeout(() => {
-                        handleCloseModal();
-                        getAllArea();
-                        setSelectedArea('')
-                    }, 2000);
-                } else {
-                    toast(response.message, {type:'error'})
-                    console.log('error in add-brand api', response);
-                }
-            });
-        }
-    };
+    const columns = [
+        { label: 'Customer ID', field: 'customer_id' },
+        { label: 'Customer Name', field: 'customer_name' },
+        { label: 'Mobile Number', field: 'mobile_number' },
+        { label: 'Email', field: 'email' },
+        { label: 'Station', field: 'station' },
+        {
+            label  : 'Action',
+            field  : 'raw_id',
+            render : (_value, row) => (
+                <div className={styles.editContent}>
+                    <img
+                        src={Eye}
+                        alt="View customer"
+                        onClick={() => row.raw_id && navigate(`/partners/customer-details/${row.raw_id}`)}
+                    />
+                </div>
+            ),
+        },
+    ];
 
     return (
         <div className={styles.addressListContainer}>
-            <ToastContainer />
             <div className={styles.brandHistorySection}>
                 <span className={styles.sectionTitle}>Customer List</span>
-                {/* <button
-                    className={styles.brandHistoryButton}
-                    onClick={handleAddZoneClick}
-                >
-                    <img className={styles.brandImg} src={Add} alt="Add Brand" />
-                    <span>Add Zone</span>
-                </button> */}
             </div>
-            <table className={`table ${styles.customTable}`}>
-                <thead>
-                    <tr>
-                        <th>Customer Name</th>
-                        <th>Assigned Date</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    { podSssignAreaList.length == 0 ? (
-                            <tr>
-                                <td colSpan={12} className='border-0 p-0'>
-                                    <div style={{backgroundColor: "#000000", padding: "10px", borderRadius: "10px"}}>No data available</div>
-                                </td>
-                            </tr>
-                        ) : (
-                        <>  
-                            {podSssignAreaList.map((area, index) => (
-                                <tr key={index}>
-                                    <td>{area.area_id}</td>
-                                    <td>{area.area_name}</td>
-                                    <td>{moment(area.created_at).format('DD MMM YYYY HH:mm:ss') }</td>
-                                </tr>
-                            ))}
-                        </>
-                    )}
-                    
-                </tbody>
-            </table>
-            <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-            />
-            <Modal
-                isOpen={isModalOpen}
-                onClose={handleCloseModal}
-                buttonName="Add"
-                onAssign={() => {  handleSubmit(); }}
-            >
-                <div className="modalHeading">Add New Zone</div>
-                <div className={styles.modalContainer}>
-                    <Select
-                        value={areaName}
-                        options={areaOptions}
-                        placeholder="Select Area"
-                        onChange={handleChange}
-                    />
-                    {errors.selectedArea && selectedArea == '' && <p className="error">{errors.selectedArea}</p>}
-                    <GoogleMap
-                        mapContainerClassName={styles.mapResponsive}
-                        center={defaultCoordinates}
-                        zoom={15}
-                    >
-                        <Marker position={defaultCoordinates} />
-                    </GoogleMap>
-                </div>
-            </Modal>
+            <GenericTable columns={columns} data={rows} />
+            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
         </div>
     );
 };

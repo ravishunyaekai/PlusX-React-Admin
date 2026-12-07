@@ -582,7 +582,7 @@ const EditPartnerStation = () => {
                     </div>
 
                     <div className={styles.formSectionBlock}>
-                        <div className={styles.formSectionHeading}>Revenue model</div>
+                        <div className={styles.formSectionHeading}>Revenue Model</div>
                         <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="plusxRevenue">PlusX Electric Revenue Share</label>

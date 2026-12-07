@@ -46,8 +46,8 @@ const chargingTypeOptions = [
 ];
 
 const chargingModeOptions = [
-    { value: 'Open',     label: 'Open' },
-    { value: 'Userbase', label: 'Userbase' },
+    { value: 'auto',   label: 'Open' },
+    { value: 'manual', label: 'Userbase' },
 ];
 
 const inputSupplyOption = [
@@ -489,12 +489,12 @@ const EditPartnerCharger = () => {
                         {chargingType?.value === 'Paid' && (
                             <div className={styles.row}>
                                 <div className={styles.addShopInputContainer}>
-                                    <label className={styles.addShopLabel} htmlFor="overstayCharges">Overstay Charges per min</label>
+                                    <label className={styles.addShopLabel} htmlFor="overstayCharges">Overstay Charges Per Min</label>
                                     <input
                                         type="text"
                                         autoComplete="off"
                                         id="overstayCharges"
-                                        placeholder="Overstay Charges per min"
+                                        placeholder="Overstay Charges Per Min"
                                         className={styles.inputField}
                                         value={overstayCharges}
                                         onChange={(e) => {
@@ -837,12 +837,7 @@ const EditPartnerCharger = () => {
                                             placeholder="MAC Address"
                                             className={styles.inputField}
                                             value={macAddress}
-                                            onChange={(e) => {
-                                            const value = e.target.value;
-                                            if (/^\d*\.?\d*$/.test(value)) {
-                                                setMacAddress(value);
-                                            }
-                                        }}
+                                            onChange={(e) => setMacAddress(e.target.value)}
                                         />
                                         {errors.macAddress && macAddress === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.macAddress}</p>}
                                     </>
@@ -874,12 +869,7 @@ const EditPartnerCharger = () => {
                                         placeholder="MAC Address"
                                         className={styles.inputField}
                                         value={macAddress}
-                                        onChange={(e) => {
-                                        const value = e.target.value;
-                                        if (/^\d*\.?\d*$/.test(value)) {
-                                            setMacAddress(value);
-                                        }
-                                    }}
+                                        onChange={(e) => setMacAddress(e.target.value)}
                                     />
                                     {errors.macAddress && macAddress === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.macAddress}</p>}
                                 </div>
@@ -910,6 +900,7 @@ const EditPartnerCharger = () => {
                     </div>
 
                     <div className={styles.formSectionBlock}>
+                        <div className={styles.formSectionHeading}>Installation Details</div>
                         <div className={styles.row}>
                             <div className={styles.inputGroup}>
                                 <label className={styles.label}>Installation Date</label>

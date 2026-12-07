@@ -12,20 +12,19 @@ import 'react-toastify/dist/ReactToastify.css';
 
 const display = (value) => (value == null || value === '' ? '—' : value);
 
+const displayShare = (value) => {
+    if (value == null || value === '') return '—';
+    const text = String(value).trim();
+    if (!text) return '—';
+    return text.endsWith('%') ? text : `${text}%`;
+};
+
 const StationDetails = () => {
     const userDetails = JSON.parse(sessionStorage.getItem('userDetails'));
     const navigate = useNavigate();
     const params = useParams();
     const stationId = params.stationId ?? params.stationID;
     const [stationDetails, setStationDetails] = useState(null);
-
-    const [currentPage, setCurrentPage]         = useState(1);
-    const [totalPages, setTotalPages]           = useState(1);
-    const [deviceBrandList, setdeviceBrandList] = useState([]);
-    const [brandImagePath, setBrandImagePath]   = useState('');
-    const [deviceBatteryData, setDeviceBatteryData] = useState([
-            { id : '', batteryId : '', capacity : '' }
-        ]);
 
     const fetchDetails = () => {
         if (!stationId) {
@@ -54,10 +53,6 @@ const StationDetails = () => {
         fetchDetails();
     }, [stationId]);
 
-    const handlePageChange = (pageNumber) => {
-        setCurrentPage(pageNumber);
-    };
-
     const fields = readPartnerStationDetails(stationDetails || {});
 
     const headerTitles = {
@@ -77,37 +72,64 @@ const StationDetails = () => {
     };
 
     const sectionTitles1 = {
-        emirate : 'Emirates',
-        address : 'Address',
+        invested_by      : 'Invested By',
+        invested_by_name : 'Name',
     };
 
     const sectionContent1 = {
-        emirate : display(fields.emirate),
-        address : display(fields.address),
+        invested_by      : display(fields.invested_by),
+        invested_by_name : display(fields.invested_by_name),
     };
 
     const sectionTitles2 = {
-        lat  : 'Latitude',
-        long : 'Longitude',
+        plusx_revenue_share    : 'PlusX Electric Revenue Share',
+        customer_revenue_share : 'Customer Revenue Share',
     };
 
     const sectionContent2 = {
-        lat  : display(fields.lat),
-        long : display(fields.long),
+        plusx_revenue_share    : displayShare(fields.plusx_revenue_share),
+        customer_revenue_share : displayShare(fields.customer_revenue_share),
     };
 
     const sectionTitles3 = {
+        emirate : 'Emirates',
+        address : 'Address',
+        lat     : 'Latitude',
+        long    : 'Longitude',
+    };
+
+    const sectionContent3 = {
+        emirate : display(fields.emirate),
+        address : display(fields.address),
+        lat     : display(fields.lat),
+        long    : display(fields.long),
+    };
+
+    const sectionTitles5 = {
         operation_hour : 'Operating Hours',
         admin_status   : 'Station Status',
     };
 
-    const sectionContent3 = {
+    const sectionContent5 = {
         operation_hour : display(fields.operation_hour),
         admin_status   : display(fields.admin_status),
     };
 
-    const sectionTitles4 = {};
-    const sectionContent4 = {};
+    const sectionTitles4 = {
+        remarks : 'Remarks',
+    };
+
+    const sectionContent4 = {
+        remarks : display(fields.remarks),
+    };
+
+    const sectionTitles7 = {
+        agreement_document : 'Agreement Document',
+    };
+
+    const sectionContent7 = {
+        agreement_document : display(fields.agreement_document),
+    };
 
     return (
         <div className="main-container">
@@ -123,18 +145,14 @@ const StationDetails = () => {
                     sectionContent3={sectionContent3}
                     sectionTitles4={sectionTitles4}
                     sectionContent4={sectionContent4}
+                    sectionTitles5={sectionTitles5}
+                    sectionContent5={sectionContent5}
+                    sectionTitles7={sectionTitles7}
+                    sectionContent7={sectionContent7}
                     type="partnersStation"
                 />
 
-                <BookingDetailsButtons
-                    deviceId={stationId}
-                    deviceBrandList={deviceBrandList}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={handlePageChange}
-                    brandImagePath={brandImagePath} 
-                    deviceBatteryData={deviceBatteryData}
-                />
+                <BookingDetailsButtons stationId={stationId} />
             </div>
         </div>
     );

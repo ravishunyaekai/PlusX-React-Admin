@@ -26,9 +26,11 @@ const formatStationStatus = (status) => {
 
 const normalizePartnerStationRow = (row = {}) => ({
     ...row,
-    station_id    : row.station_id ?? row.id ?? '',
-    station_name  : row.station_name ?? '',
-    charger_count : row.charger_count ?? row.chargers ?? row.number_of_chargers ?? '',
+    station_id       : row.station_id ?? row.id ?? '',
+    station_name     : row.station_name ?? '',
+    invested_by      : row.invested_by ?? '',
+    invested_by_name : row.invested_by_name ?? '',
+    charger_count    : row.charger_count ?? row.chargers ?? row.number_of_chargers ?? '',
     status        : row.station_status ?? formatStationStatus(row.status),
 });
 
@@ -44,6 +46,7 @@ const StationList = () => {
         end_date      : null,
         search_text   : '',
         admin_status  : '',
+        invested_by   : '',
     });
     const [loading, setLoading]           = useState(false);
     // const [stationFilterOptions, setStationFilterOptions] = useState([
