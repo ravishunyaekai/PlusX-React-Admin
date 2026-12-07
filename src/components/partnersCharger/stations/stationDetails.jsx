@@ -5,6 +5,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import styles from './station.module.css';
 import BookingDetailsHeader from '../../SharedComponent/Details/BookingDetails/BookingDetailsHeader';
 import BookingLeftDetails from '../../SharedComponent/BookingDetails/BookingLeftDetails.jsx';
+import BookingMultipleImages from '../../SharedComponent/Details/BookingDetails/BookingMultipleImages.jsx';
 import { getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields';
 import { readPartnerStationDetails } from '../../../utils/partnerChargerFormHelpers';
 import BookingDetailsButtons from '../../SharedComponent/BookingDetails/PartnerBookingDetailsButtons.jsx';
@@ -123,13 +124,18 @@ const StationDetails = () => {
         remarks : display(fields.remarks),
     };
 
-    const sectionTitles7 = {
-        agreement_document : 'Agreement Document',
-    };
-
-    const sectionContent7 = {
-        agreement_document : display(fields.agreement_document),
-    };
+    const agreementFile = String(fields.agreement_document || '').trim();
+    const agreementPdf = agreementFile
+        ? {
+            fileContent: [{
+                FileTitle : 'Agreement Document',
+                FileName  : agreementFile,
+                baseUrl   : /^https?:\/\//i.test(agreementFile)
+                    ? ''
+                    : `${process.env.REACT_APP_DIR_UPLOADS}partner-station-agreements/`,
+            }],
+        }
+        : null;
 
     return (
         <div className="main-container">
@@ -147,10 +153,11 @@ const StationDetails = () => {
                     sectionContent4={sectionContent4}
                     sectionTitles5={sectionTitles5}
                     sectionContent5={sectionContent5}
-                    sectionTitles7={sectionTitles7}
-                    sectionContent7={sectionContent7}
                     type="partnersStation"
                 />
+                {agreementPdf && (
+                    <BookingMultipleImages content={agreementPdf} type="partnersStation" />
+                )}
 
                 <BookingDetailsButtons stationId={stationId} />
             </div>
