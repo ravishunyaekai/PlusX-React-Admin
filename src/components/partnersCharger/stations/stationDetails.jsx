@@ -60,7 +60,7 @@ const StationDetails = () => {
         station_id     : 'Station ID',
         station_name   : 'Station Name',
         station_type   : 'Station Type',
-        no_of_chargers   : 'No of Chargers',
+        no_of_chargers : 'No of Chargers',
         revenue        : 'Total Revenue',
     };
 
@@ -68,9 +68,15 @@ const StationDetails = () => {
         station_id     : display(fields.station_id),
         station_name   : display(fields.station_name),
         station_type   : display(fields.station_type),
-        no_of_chargers   : display(fields.no_of_chargers),
-        revenue         : display(fields.revenue),
+        no_of_chargers : display(fields.no_of_chargers),
+        revenue        : display(fields.revenue),
     };
+
+    const sectionHeading1 = "Investment Details";
+    const sectionHeading2 = "Revenue Model";
+    const sectionHeading3 = "Location Details";
+    const sectionHeading4 = "Agreement & Additional Information";
+    const sectionHeading5 = "Operational Details";
 
     const sectionTitles1 = {
         invested_by      : 'Invested By',
@@ -143,6 +149,12 @@ const StationDetails = () => {
             <BookingDetailsHeader titles={headerTitles} content={content} type="partnersStation" />
             <div className={styles.bookingLeftContainer}>
                 <BookingLeftDetails
+                    sectionHeading1={sectionHeading1}
+                    sectionHeading2={sectionHeading2}
+                    sectionHeading3={sectionHeading3}
+                    sectionHeading4={sectionHeading4}
+                    sectionHeading5={sectionHeading5}
+
                     titles={sectionTitles1}
                     content={sectionContent1}
                     sectionTitles2={sectionTitles2}

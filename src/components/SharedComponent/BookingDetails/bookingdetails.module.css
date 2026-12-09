@@ -11,6 +11,13 @@
     font-weight: bold;
     color: #ffffff;
 }
+.title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #00ffc3;
+    margin-bottom: 0;
+    margin-top: 15px;
+}
 
 .details {
     display: flex;
@@ -24,7 +31,6 @@
 }
 
 .label {
- 
     font-size: 14px;
     color: #ffffff;
 }

@@ -285,7 +285,7 @@
 .fileDropZone {
   position: relative;
   width: 100%;
-  padding: 40px;
+  padding: 33px;
   border-radius: 14px;
   background-color: #242424;
   display: flex;
@@ -293,6 +293,9 @@
   align-items: center;
   text-align: center;
   cursor: pointer;
+}
+.fileSelected {
+  padding: 14px !important;
 }
  
 .fileUploadLabel {

@@ -493,6 +493,11 @@ const EditPartnerStation = () => {
                                 {errors.stationType && !stationType && <p className={styles.error} style={{ color: 'red' }}>{errors.stationType}</p>}
                             </div>
                         </div>
+                    </div>
+
+                    <div className={styles.formSectionBlock}>
+                        <div className={styles.formSectionHeading}>Investment Details</div>
+
                         <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Invested By</label>
@@ -513,72 +518,23 @@ const EditPartnerStation = () => {
                                 {errors.investedBy && !investedBy && <p className={styles.error} style={{ color: 'red' }}>{errors.investedBy}</p>}
                             </div>
                             <div className={styles.addShopInputContainer}>
-                                {investedBy && (<>
-                                    <label className={styles.addShopLabel} htmlFor="name">Name</label>
-                                    <input
-                                        type="text"
-                                        autoComplete="off"
-                                        id="name"
-                                        placeholder="Name"
-                                        className={styles.inputField}
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
-                                    />
-                                    {errors.name && name === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.name}</p>}
+                                {investedBy && (
+                                    <>
+                                        <label className={styles.addShopLabel} htmlFor="name">Name</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="name"
+                                            placeholder="Name"
+                                            className={styles.inputField}
+                                            value={name}
+                                            onChange={(e) => setName(e.target.value)}
+                                        />
+                                        {errors.name && name === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.name}</p>}
                                     </>
                                 )}
-                                
                             </div>
                         </div>
-
-                        {investedBy && (
-                            <>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="remarks">Remarks</label>
-                                        <textarea
-                                            id="remarks"
-                                            placeholder="Enter Remarks"
-                                            className={styles.inputField}
-                                            rows="2"
-                                            value={remarks}
-                                            onChange={(e) => setRemarks(e.target.value)}
-                                        />
-                                        {errors.remarks && remarks === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.remarks}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <div className={styles.fileUpload}>
-                                            <label className={styles.fileLabel}>Upload Agreement Document</label>
-                                            <div className={styles.fileDropZone}>
-                                                <input
-                                                    type="file"
-                                                    id="agreementDocs"
-                                                    accept=".pdf"
-                                                    onChange={handleAgreementDocs}
-                                                    style={{ display: 'none' }}
-                                                />
-                                                {!agreementDocs ? (
-                                                    <label htmlFor="agreementDocs" className={styles.fileUploadLabel}>
-                                                        <img src={UploadIcon} alt="Upload Icon" className={styles.uploadIcon} />
-                                                        <p>Select File to Upload <br /> or Drag & Drop, Copy & Paste Files</p>
-                                                    </label>
-                                                ) : (
-                                                    <div className={styles.imageContainer}>
-                                                        <img src={PdfIcon} alt="Preview" className={styles.previewImage} 
-                                                        style={{ height : '100px' }}/>
-                                                        <button type="button" className={styles.removeButton} onClick={handleRemoveAgreementDocs}>
-                                                            <AiOutlineClose size={15} style={{ padding: '2px' }} />
-                                                        </button>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </>
-                        )}
                     </div>
 
                     <div className={styles.formSectionBlock}>
@@ -765,6 +721,85 @@ const EditPartnerStation = () => {
                             </div>
                         </div>
                     </div>
+
+                    {investedBy && (
+                        <div className={styles.formSectionBlock}>
+                            <div className={styles.formSectionHeading}>Agreement & Additional Information</div>
+                            <div className={styles.row}>
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel} htmlFor="remarks">Remarks</label>
+                                    <textarea
+                                        id="remarks"
+                                        placeholder="Enter Remarks"
+                                        className={styles.inputField}
+                                        rows="4"
+                                        value={remarks}
+                                        onChange={(e) => setRemarks(e.target.value)}
+                                    />
+                                    {errors.remarks && remarks === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.remarks}</p>}
+                                </div>
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel}>Agreement Document</label>
+                                    {/* <div className={styles.fileUpload}> */}
+                                        {/* <div className={styles.fileDropZone}> */}
+                                        <div className={`${styles.fileDropZone} ${agreementDocs ? styles.fileSelected : ''}`}>
+                                            <input
+                                                type="file"
+                                                id="agreementDocs"
+                                                accept=".pdf"
+                                                onChange={handleAgreementDocs}
+                                                style={{ display: 'none' }}
+                                            />
+                                            {!agreementDocs ? (
+                                                <label htmlFor="agreementDocs" className={styles.fileUploadLabel}>
+                                                    <img src={UploadIcon} alt="Upload Icon" className={styles.uploadIcon} />
+                                                    <p>Select File to Upload <br /> or Drag & Drop, Copy & Paste Files</p>
+                                                </label>
+                                            ) : (
+                                                <div className={styles.imageContainer}>
+                                                    <img src={PdfIcon} alt="Preview" className={styles.previewImage} 
+                                                    style={{ height : '100px' }}/>
+                                                    <button type="button" className={styles.removeButton} onClick={handleRemoveAgreementDocs}>
+                                                        <AiOutlineClose size={15} style={{ padding: '2px' }} />
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    {/* </div> */}
+                                </div>
+                            </div>
+                            {/* <div className={styles.row}>
+                                <div className={styles.addShopInputContainer}>
+                                    <div className={styles.fileUpload}>
+                                        <label className={styles.fileLabel}>Upload Agreement Document</label>
+                                        <div className={styles.fileDropZone}>
+                                            <input
+                                                type="file"
+                                                id="agreementDocs"
+                                                accept=".pdf"
+                                                onChange={handleAgreementDocs}
+                                                style={{ display: 'none' }}
+                                            />
+                                            {!agreementDocs ? (
+                                                <label htmlFor="agreementDocs" className={styles.fileUploadLabel}>
+                                                    <img src={UploadIcon} alt="Upload Icon" className={styles.uploadIcon} />
+                                                    <p>Select File to Upload <br /> or Drag & Drop, Copy & Paste Files</p>
+                                                </label>
+                                            ) : (
+                                                <div className={styles.imageContainer}>
+                                                    <img src={PdfIcon} alt="Preview" className={styles.previewImage} 
+                                                    style={{ height : '100px' }}/>
+                                                    <button type="button" className={styles.removeButton} onClick={handleRemoveAgreementDocs}>
+                                                        <AiOutlineClose size={15} style={{ padding: '2px' }} />
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> */}
+                        </div>
+                    )}
 
                     <div className={styles.editButton}>
                         <button type="button" className={styles.editCancelBtn} onClick={() => handleCancel()}>Cancel</button>
