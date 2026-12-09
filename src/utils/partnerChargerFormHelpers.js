@@ -443,6 +443,18 @@ const formatPartnerOperatingHours = (data = {}) => {
     return hoursText;
 };
 
+/** "1/2" — available chargers / total chargers on a station */
+export const formatPartnerStationChargerCount = (data = {}) => {
+    const totalRaw = data.charger_count ?? data.number_of_chargers ?? data.no_of_chargers ?? data.total_chargers;
+    if (totalRaw == null || totalRaw === '') return '';
+    const total = Number(totalRaw);
+    if (!Number.isFinite(total)) return String(totalRaw);
+    const availableRaw = data.available_chargers ?? data.available_charger_count;
+    if (availableRaw == null || availableRaw === '') return String(total);
+    const available = Number(availableRaw);
+    return `${Number.isFinite(available) ? available : 0}/${total}`;
+};
+
 /** Normalize partner-station-details API `data` for display */
 export const readPartnerStationDetails = (data = {}) => ({
     station_id       : data.station_id ?? '',
@@ -450,7 +462,9 @@ export const readPartnerStationDetails = (data = {}) => ({
     station_type     : data.station_type ?? '',
     operator_name    : data.operator_name ?? '',
     admin_status     : data.admin_status ?? data.station_status ?? '',
-    no_of_chargers   : data.number_of_chargers ?? data.charger_count ?? data.no_of_chargers ?? '',
+    no_of_chargers   : formatPartnerStationChargerCount(data),
+    available_chargers : data.available_chargers ?? data.available_charger_count ?? '',
+    charger_count    : data.charger_count ?? data.number_of_chargers ?? data.no_of_chargers ?? data.total_chargers ?? '',
     address          : data.address ?? '',
     city             : data.city ?? '',
     emirate          : data.state_emirate ?? data.emirates ?? data.emirate ?? '',
