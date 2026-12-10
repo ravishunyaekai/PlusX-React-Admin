@@ -253,7 +253,7 @@ import PartnerCustomerList from "../components/partnersCharger/customers/custome
 import PartnerCustomerDetails from "../components/partnersCharger/customers/customerDetails.jsx";
 import PartnerCustomerForm from "../components/partnersCharger/customers/customerForm.jsx";
 import PartnerInvoiceList from "../components/partnersCharger/invoices/invoiceList.jsx";
-import PartnerCreateInvoice from "../components/partnersCharger/invoices/createInvoice.jsx";
+// import PartnerCreateInvoice from "../components/partnersCharger/invoices/createInvoice.jsx";
 import PartnerInvoiceDetails from "../components/partnersCharger/invoices/invoiceDetails.jsx";
 
 import AlertList from "../components/partnersCharger/alert/alertList.jsx";
@@ -826,10 +826,10 @@ const router = createBrowserRouter([
                         path: "invoice-list",
                         element: <PartnerInvoiceList />,
                     },
-                    {
-                        path: "create-invoice",
-                        element: <PartnerCreateInvoice />,
-                    },
+                    // {
+                    //     path: "create-invoice",
+                    //     element: <PartnerCreateInvoice />,
+                    // },
                     {
                         path: "invoice-details/:invoiceId",
                         element: <PartnerInvoiceDetails />,

@@ -124,7 +124,7 @@ const CustomerDetails = () => {
                             ['monthly_session_allocation', 'Monthly Session Allocation', displayAmount(data.monthly_session_allocation)],
                             ['allocated_time', 'Allocated Time In Minute', displayAmount(data.allocated_time_minutes ?? data.allocated_time_in_minute ?? data.allocated_time)],
                             ['kwh_allocation', 'kWh Allocation/Month', displayAmount(data.kwh_allocation_per_month ?? data.kwh_allocation_month ?? data.kwh_allocated)],
-                            ['extra_charge', 'Extra Charge/Min Over Allocated Time (AED)', displayAmount(data.extra_charge_per_min_aed ?? data.extra_charge_per_min ?? data.extra_charge)],
+                            // ['extra_charge', 'Extra Charge/Min Over Allocated Time (AED)', displayAmount(data.extra_charge_per_min_aed ?? data.extra_charge_per_min ?? data.extra_charge)],
                         ].map(([key, label, value]) => (
                             <div className={`${bookingStyles.detailItem} col-xl-4 col-md-6 col-12`} key={key}>
                                 <span className={bookingStyles.label}>{label}</span>

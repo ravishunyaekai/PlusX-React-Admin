@@ -157,7 +157,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
     const [sessionAllocation, setSessionAllocation] = useState('');
     const [allocatedTime, setAllocatedTime] = useState('');
     const [kwhAllocated, setKwhAllocated] = useState('');
-    const [extraCharge, setExtraCharge] = useState('');
+    // const [extraCharge, setExtraCharge] = useState('');
 
     const getLocalMobile = (phone = contactNumber, country = phoneCountry) => {
         if (!phone || !country?.dialCode) return '';
@@ -338,7 +338,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
             monthly_session_allocation : sessionAllocation,
             allocated_time_minutes     : allocatedTime,
             kwh_allocation_per_month   : kwhAllocated,
-            extra_charge_per_min_aed   : extraCharge,
+            // extra_charge_per_min_aed   : extraCharge,
         };
         if (isEdit) payload.customer_id = String(routeCustomerId).trim();
 
@@ -407,7 +407,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
         setSessionAllocation(asFieldValue(data.monthly_session_allocation));
         setAllocatedTime(asFieldValue(data.allocated_time_minutes ?? data.allocated_time_in_minute ?? data.alloted_time ?? data.allocated_time));
         setKwhAllocated(asFieldValue(data.kwh_allocation_per_month ?? data.kwh_allocation_month ?? data.kwh_allocated));
-        setExtraCharge(asFieldValue(data.extra_charge_per_min_aed ?? data.extra_charge_per_min ?? data.extra_charge));
+        // setExtraCharge(asFieldValue(data.extra_charge_per_min_aed ?? data.extra_charge_per_min ?? data.extra_charge));
         hydrateVehicles(data, plateOptions);
     };
 
@@ -785,7 +785,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                     onChange={(e) => handleDecimalInput(e.target.value, setKwhAllocated)}
                                 />
                             </div>
-                            <div className={styles.addShopInputContainer}>
+                            {/* <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="extraCharge">Extra Charge/Min Over Allocated Time (AED)</label>
                                 <input
                                     id="extraCharge"
@@ -796,7 +796,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                     value={extraCharge}
                                     onChange={(e) => handleDecimalInput(e.target.value, setExtraCharge)}
                                 />
-                            </div>
+                            </div> */}
                         </div>
                     </div>
 

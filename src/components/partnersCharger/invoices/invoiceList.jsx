@@ -30,10 +30,11 @@ const InvoiceList = () => {
         type  : 'text',
     }];
 
-    const addButtonProps = {
-        heading : 'Create Invoice',
-        link    : '/partners/create-invoice',
-    };
+    // Create Invoice is disabled for the partner charger invoice section.
+    // const addButtonProps = {
+    //     heading : 'Create Invoice',
+    //     link    : '/partners/create-invoice',
+    // };
 
     const fetchList = (page, appliedFilters = {}) => {
         setLoading(true);
@@ -79,7 +80,7 @@ const InvoiceList = () => {
         <div className="main-container">
             <SubHeader
                 heading="Invoices"
-                addButtonProps={addButtonProps}
+                // addButtonProps={addButtonProps}
                 filterValues={filters}
                 fetchFilteredData={(newFilters = {}) => {
                     setFilters(newFilters);
