@@ -9,13 +9,13 @@ export const menuItems = {
     ],
     portableCharger: [
         { id: "chargerBooking", label: "Bookings", path: "/portable-charger/charger-booking-list" },
-        { id: "invoiceList",    label: "Invoice List", path: "/portable-charger/charger-booking-invoice-list" },
         { id: "timeSlot",       label: "Time Slot", path: "/portable-charger/charger-booking-time-slot-list" },
         { id: "chargingPackage", label: "Charging Packages", path: "/portable-charger/charging-package-list" },
-        { id: "offlineLeads",      label: "Offline Leads", path: "/portable-charger/offline-leads" },
         { id: "deviceList", label: "Mobile Charging Van", path: "/portable-charger/device-list" },
-        { id: "areaList", label: "Area List", path: "/portable-charger/area-list" },
         { id: "failedBookingList", label: "Failed Booking", path: "/portable-charger/failed-booking-list" },
+        { id: "offlineLeads",      label: "Offline Leads", path: "/portable-charger/offline-leads" },
+        // { id: "areaList", label: "Area List", path: "/portable-charger/area-list" },
+        { id: "invoiceList",    label: "Invoices", path: "/portable-charger/charger-booking-invoice-list" },
     ],
     pickAndDrop: [
         { id: "bookingList", label: "Booking List", path: "/pick-and-drop/booking-list" },
