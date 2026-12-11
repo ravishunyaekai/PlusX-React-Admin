@@ -141,7 +141,7 @@ const Invoice = ({ title, service, details }) => {
                                                         {/* ({details?.discount+'%'}) */}
                                                         <td></td>
                                                         <td></td>
-                                                        <td className={styles.amountRightAlign}>{details?.additional_price.toFixed(2)}</td>
+                                                        <td className={styles.amountRightAlign}>{ (details?.additional_price || 0).toFixed(2)}</td>
                                                     </tr>
                                                 )}
                                                 { details?.dis_price > 0 && (

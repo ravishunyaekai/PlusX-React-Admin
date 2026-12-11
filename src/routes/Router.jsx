@@ -231,6 +231,12 @@ import RsaVanList from "../components/RsaVan/RsaVanList.jsx";
 import AddRsaVan from "../components/RsaVan/AddRsaVan.jsx";
 import EditRsaVan from "../components/RsaVan/EditRsaVan.jsx";
 import RsaVanDetails  from "../components/RsaVan/RsaVanDetails.jsx";
+
+// Home Charing Offline Leads
+import HomeChargingOfflineLeadsList from "../components/PortableCharger/OfflineLeads/OfflineLeadsList.jsx";
+import AddHomeChargingOfflineLead from "../components/PortableCharger/OfflineLeads/AddOfflineLead.jsx";
+import EditHomeChargingOfflineLead from "../components/PortableCharger/OfflineLeads/EditOfflineLead.jsx";
+import HomeChargingOfflineLeadsBookingDetails from "../components/PortableCharger/OfflineLeads/OfflineLeadsBookingDetails.jsx";
  
 const router = createBrowserRouter([ 
     {
@@ -414,7 +420,21 @@ const router = createBrowserRouter([
                         path: "failed-charger-booking-details/:bookingId",
                         element: <FailedBookingDetails />,
                     },
-                    // End Pod Device Route  
+                    // End Pod Device Route
+                    // Offline Leads
+                    {
+                        path    : "offline-leads",
+                        element : <HomeChargingOfflineLeadsList />,
+                    }, {
+                        path    : "offline-leads-details/:requestId",
+                        element : <HomeChargingOfflineLeadsBookingDetails />,
+                    }, {
+                        path    : "add-offline-lead",
+                        element : <AddHomeChargingOfflineLead />,
+                    }, {
+                        path    : "edit-offline-lead/:requestId",
+                        element : <EditHomeChargingOfflineLead />,
+                    }, 
                 ],
             },
             // End the portable charger routes
