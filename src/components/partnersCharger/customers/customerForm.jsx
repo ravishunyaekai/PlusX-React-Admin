@@ -773,7 +773,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                             </div>
                         </div>
                         <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
+                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
                                 <label className={styles.addShopLabel} htmlFor="kwhAllocated">kWh Allocation/Month</label>
                                 <input
                                     id="kwhAllocated"
