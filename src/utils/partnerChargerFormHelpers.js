@@ -34,17 +34,23 @@ export const submitPartnerStationRequest = ({
     url,
     body,
     agreementFile,
+    coverImage,
+    galleryFiles = [],
     postJson,
     postFile,
     callback,
 }) => {
-    if (agreementFile instanceof File) {
+    const galleryUploads = galleryFiles.filter((file) => file instanceof File);
+    const hasUpload = agreementFile instanceof File || coverImage instanceof File || galleryUploads.length > 0;
+    if (hasUpload) {
         const formData = new FormData();
         Object.entries(body).forEach(([key, value]) => {
             if (value === undefined || value === null || key === 'agreement_document') return;
             formData.append(key, Array.isArray(value) ? JSON.stringify(value) : value);
         });
-        formData.append('agreement_document', agreementFile);
+        if (agreementFile instanceof File) formData.append('agreement_document', agreementFile);
+        if (coverImage instanceof File) formData.append('cover_image', coverImage);
+        galleryUploads.forEach((file) => formData.append('shop_gallery', file));
         postFile(url, formData, callback);
         return;
     }

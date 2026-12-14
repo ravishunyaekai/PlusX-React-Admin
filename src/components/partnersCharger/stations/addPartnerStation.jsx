@@ -38,6 +38,11 @@ const stationStatusOptions = [
     { value: 'Under maintenance',  label: 'Under Maintenance' },
 ];
 
+const showOnPublicListOptions = [
+    { value: 'Yes', label: 'Yes' },
+    { value: 'No',  label: 'No' },
+];
+
 const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const emptyTimeSlots = () => WEEK_DAYS.reduce((slots, day) => {
@@ -106,6 +111,8 @@ const AddPartnerStation = () => {
     const [name, setName]                                   = useState('');
     const [remarks, setRemarks]                             = useState('');
     const [agreementDocs, setAgreementDocs]                 = useState('');
+    const [coverImage, setCoverImage]                       = useState(null);
+    const [galleryFiles, setGalleryFiles]                   = useState([]);
     const [plusxRevenue, setPlusxRevenue]                   = useState('');
     const [custRevenue, setCustRevenue]                     = useState('');
     const [address, setAddress]                             = useState('');
@@ -113,6 +120,7 @@ const AddPartnerStation = () => {
     const [latitude, setLatitude]                           = useState('');
     const [longitude, setLongitude]                         = useState('');
     const [stationStatus, setStationStatus]                 = useState(null);
+    const [showOnPublicList, setShowOnPublicList]           = useState({ value: 'No', label: 'No' });
     const [isAlwaysOpen, setIsAlwaysOpen]                   = useState(false);
     const [timeSlots, setTimeSlots]                         = useState(emptyTimeSlots);
 
@@ -164,6 +172,7 @@ const AddPartnerStation = () => {
             { name: "latitude",            value: latitude,             errorMessage: "Latitude is required." },
             { name: "longitude",           value: longitude,            errorMessage: "Longitude is required." },
             { name: "stationStatus",       value: stationStatus,        errorMessage: "Station Status is required." },
+            { name: "showOnPublicList",    value: showOnPublicList,     errorMessage: "Show on Public Charging Station List is required." },
         ];
 
         const newErrors = fields.reduce((formErrors, { name, value, errorMessage }) => {
@@ -212,6 +221,7 @@ const AddPartnerStation = () => {
                 latitude          : String(latitude).trim() || null,
                 longitude         : String(longitude).trim() || null,
                 admin_status      : stationStatus?.value || 'Active',
+                show_on_public_list : showOnPublicList?.value === 'Yes' ? 1 : 0,
                 invested_by       : investedBy?.value || '',
                 invested_by_name  : String(name).trim(),
                 remarks           : String(remarks).trim(),
@@ -235,6 +245,8 @@ const AddPartnerStation = () => {
                 url: 'partner-station-add',
                 body: obj,
                 agreementFile: agreementDocs,
+                coverImage,
+                galleryFiles,
                 postJson: postRequestWithToken,
                 postFile: postRequestWithTokenAndFile,
                 callback: async (response) => {
@@ -281,6 +293,38 @@ const AddPartnerStation = () => {
     };
     const handleRemoveAgreementDocs = () => setAgreementDocs(null);
 
+    const stationImageUrl = (file) => (
+        file instanceof File
+            ? URL.createObjectURL(file)
+            : `${process.env.REACT_APP_DIR_UPLOADS}partner-station-agreements/${file}`
+    );
+
+    const handleCoverChange = (event) => {
+        const selectedFile = event.target.files[0];
+        if (selectedFile && selectedFile.type.startsWith('image/')) {
+            setCoverImage(selectedFile);
+        } else {
+            toast('Please upload a valid image file.', { type: 'error' });
+        }
+        event.target.value = '';
+    };
+
+    const handleGalleryChange = (event) => {
+        const selectedFiles = Array.from(event.target.files || []);
+        const validFiles = selectedFiles.filter((item) => item.type.startsWith('image/'));
+        if (validFiles.length !== selectedFiles.length) {
+            toast('Please upload only valid image files.', { type: 'error' });
+            event.target.value = '';
+            return;
+        }
+        setGalleryFiles((prevFiles) => [...prevFiles, ...validFiles]);
+        event.target.value = '';
+    };
+
+    const handleRemoveGalleryImage = (index) => {
+        setGalleryFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+    };
+
     return (
         <div className={styles.addShopContainer}>
             <div className={styles.addHeading}>Add Station</div>
@@ -320,6 +364,26 @@ const AddPartnerStation = () => {
                                     styles={selectMenuStyles}
                                 />
                                 {errors.stationType && !stationType && <p className={styles.error} style={{ color: 'red' }}>{errors.stationType}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                                <label className={styles.addShopLabel}>Show on Public Charging Station List</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={showOnPublicListOptions}
+                                    value={showOnPublicList}
+                                    onChange={(selectedOption) => {
+                                        setShowOnPublicList(selectedOption);
+                                        setErrors((prev) => ({ ...prev, showOnPublicList: '' }));
+                                    }}
+                                    placeholder="Select Yes or No"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.showOnPublicList && !showOnPublicList && <p className={styles.error} style={{ color: 'red' }}>{errors.showOnPublicList}</p>}
                             </div>
                         </div>
                     </div>
@@ -629,6 +693,62 @@ const AddPartnerStation = () => {
                             </div> */}
                         </div>
                     )}
+
+                    <div className={styles.fileUpload}>
+                        <label className={styles.fileLabel}>Cover Image</label>
+                        <div className={styles.fileDropZone}>
+                            <input
+                                type="file"
+                                id="coverFileUpload"
+                                accept=".jpeg,.jpg"
+                                onChange={handleCoverChange}
+                                style={{ display: 'none' }}
+                            />
+                            {!coverImage ? (
+                                <label htmlFor="coverFileUpload" className={styles.fileUploadLabel}>
+                                    <img src={UploadIcon} alt="Upload Icon" className={styles.uploadIcon} />
+                                    <p>Select File to Upload <br /> or Drag & Drop, Copy & Paste Files</p>
+                                </label>
+                            ) : (
+                                <div className={styles.imageContainer}>
+                                    <img src={stationImageUrl(coverImage)} alt="Preview" className={styles.previewImage} />
+                                    <button type="button" className={styles.removeButton} onClick={() => setCoverImage(null)}>
+                                        <AiOutlineClose size={20} style={{ padding: '2px' }} />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className={styles.fileUpload}>
+                        <label className={styles.fileLabel}>Station Gallery</label>
+                        <div className={styles.fileDropZone}>
+                            <input
+                                type="file"
+                                id="galleryFileUpload"
+                                accept=".jpeg,.jpg"
+                                multiple
+                                onChange={handleGalleryChange}
+                                style={{ display: 'none' }}
+                            />
+                            <label htmlFor="galleryFileUpload" className={styles.fileUploadLabel}>
+                                <img src={UploadIcon} alt="Upload Icon" className={styles.uploadIcon} />
+                                <p>Select Files to Upload <br /> or Drag & Drop, Copy & Paste Files</p>
+                            </label>
+                        </div>
+                        {galleryFiles.length > 0 && (
+                            <div className={styles.galleryContainer}>
+                                {galleryFiles.map((image, index) => (
+                                    <div className={styles.imageContainer} key={index}>
+                                        <img src={stationImageUrl(image)} alt={`Preview ${index + 1}`} className={styles.previewImage} />
+                                        <button type="button" className={styles.removeButton} onClick={() => handleRemoveGalleryImage(index)}>
+                                            <AiOutlineClose size={20} style={{ padding: '2px' }} />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
                     <div className={styles.editButton}>
                         <button type="button" className={styles.editCancelBtn} onClick={() => handleCancel()}>Cancel</button>
