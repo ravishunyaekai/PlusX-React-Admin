@@ -450,7 +450,7 @@ const router = createBrowserRouter([
                         path: "failed-charger-booking-details/:bookingId",
                         element: <FailedBookingDetails />,
                     },
-                    // End Pod Device Route  
+                    // End Pod Device Route 
                     // Offline Leads
                     {
                         path    : "offline-leads",

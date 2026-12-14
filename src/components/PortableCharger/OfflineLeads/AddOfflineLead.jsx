@@ -361,48 +361,44 @@ const AddOfflineLead = () => {
         if (!isBookingCompleted) {
             const newErrors = {};
             const hasMobile = Boolean(localMobile);
-            const hasEmail  = Boolean(customerEmail?.trim());
-            if (!hasMobile && !hasEmail) {
-                newErrors.customerMobile = "Please enter Phone Number or Email ID.";
-                newErrors.customerEmail  = "Please enter Phone Number or Email ID.";
+            // const hasEmail  = Boolean(customerEmail?.trim());
+            if (!hasMobile ) { //&& !hasEmail
+                newErrors.customerMobile = "Please enter Phone Number ."; 
+                // newErrors.customerEmail  = "Please enter Phone Number or Email ID.";
             }
             if (!bookingStatus) {
                 newErrors.bookingStatus = "Lead Status is required.";
             }
-            if (bookingStatus?.value === 'NC' && !reasonForNonConversion) {
-                newErrors.reasonForNonConversion = "Reason for Non-Conversion is required.";
-            }
-            if (locationLink.trim() && !isValidLocationUrl(locationLink)) {
-                newErrors.locationLink = 'Please enter a valid URL.';
-            }
+            // if (bookingStatus?.value === 'NC' && !reasonForNonConversion) {
+            //     newErrors.reasonForNonConversion = "Reason for Non-Conversion is required.";
+            // }
+            // if (locationLink.trim() && !isValidLocationUrl(locationLink)) {
+            //     newErrors.locationLink = 'Please enter a valid URL.';
+            // }
             setErrors(newErrors);
             return Object.keys(newErrors).length === 0;
         }
-
         const fields = [
-            { name : "customerName",       value : customerName,       errorMessage : "Customer Name is required." },
-            { name : "customerMobile",     value : localMobile,        errorMessage : "Phone Number is required." },
-            { name : "customerEmail",         value : customerEmail,         errorMessage : "Email ID is required." },
-            { name : "emirates",              value : emirates,              errorMessage : "Emirates is required." },
-            { name : "bookingDate",           value : bookingDate,           errorMessage : "Booking Date is required." },
-            { name : "customerAddress",       value : customerAddress,       errorMessage : "Address is required." },
-            { name : "locationLink",          value : locationLink,          errorMessage : "Location Link is required." },
-            { name : "price",                 value : price,                 errorMessage : "Price is required." },
-
-            { name : "vehicleMake",           value : vehicleMake,           errorMessage : "Vehicle Make is required." },
-            { name : "vehicleModel",          value : vehicleModel,          errorMessage : "Vehicle Model is required." },
-            { name : "batteryLevel",          value : batteryLevel,          errorMessage : "Battery Level is required." },
-            { name : "jumpStart",             value : jumpStart,             errorMessage : "Jump Start Required is required." },
-
-            { name : "bookingStatus",         value : bookingStatus,         errorMessage : "Booking Status is required." },
+            { name : "customerMobile", value : localMobile, errorMessage : "Phone Number is required." },
         ];
         if (isBookingCompleted) {
-            fields.push({
-                name         : "packageData",
-                value        : packageData,
-                errorMessage : "Package is required.",
-            });
-        }
+            fields.push(
+            { name : "packageData",     value: packageData,      errorMessage : "Package is required.", },
+            { name : "customerName",    value : customerName,    errorMessage : "Customer Name is required." },
+            { name : "customerMobile",  value : localMobile,     errorMessage : "Phone Number is required." },
+            { name : "customerEmail",   value : customerEmail,   errorMessage : "Email ID is required." },
+            { name : "emirates",        value : emirates,        errorMessage : "Emirates is required." },
+            { name : "bookingDate",     value : bookingDate,     errorMessage : "Booking Date is required." },
+            { name : "customerAddress", value : customerAddress, errorMessage : "Address is required." },
+            { name : "locationLink",    value : locationLink,    errorMessage : "Location Link is required." },
+            { name : "price",           value : price,           errorMessage : "Price is required." },
+            { name : "vehicleMake",     value : vehicleMake,     errorMessage : "Vehicle Make is required." },
+            { name : "vehicleModel",    value : vehicleModel,    errorMessage : "Vehicle Model is required." },
+            { name : "batteryLevel",    value : batteryLevel,    errorMessage : "Battery Level is required." },
+            { name : "bookingStatus",   value : bookingStatus, errorMessage : "Booking Status is required." },
+            { name : "jumpStart",       value : jumpStart, errorMessage : "Jump Start Required is required." }
+        ); 
+        }   
         if (bookingStatus?.value === 'C') {
             fields.push({
                 name         : "cancellationRemarks",
@@ -410,14 +406,12 @@ const AddOfflineLead = () => {
                 errorMessage : "Cancellation Remarks is required.",
             });
         }
-
         if (bookingStatus?.value !== 'C') {
             fields.push(
-                { name : "modeOfPayment",      value : modeOfPayment,      errorMessage : "Mode of Payment is required." },
+                { name : "modeOfPayment", value : modeOfPayment, errorMessage : "Mode of Payment is required." },
                 { name : "bookingCompletedBy", value : bookingCompletedBy, errorMessage : "Booking Completed By is required." },
             );
         }
-
         if (bookingStatus?.value === 'PU') {
             fields.push({
                 name         : "bookingCompletedDate",
@@ -425,7 +419,6 @@ const AddOfflineLead = () => {
                 errorMessage : "Booking Completed Date is required.",
             });
         }
-
         if (bookingStatus?.value !== 'C' && modeOfPayment?.value === 'Online') {
             fields.push({
                 name         : "proofOfTransaction",
@@ -433,7 +426,6 @@ const AddOfflineLead = () => {
                 errorMessage : "Payment Proof is required for Online payment.",
             });
         }
-
         if (bookingStatus?.value !== 'C' && (isBookingCompleted || bookingStatus?.value === 'PU')) {
             fields.push({
                 name         : "serviceTermsCondition",
@@ -441,7 +433,6 @@ const AddOfflineLead = () => {
                 errorMessage : "Service Terms & Condition is required.",
             });
         }
-
         if (shouldShowOfflineVanField(isBookingCompleted, bookingStatus?.value)) {
             fields.push({
                 name         : "vanId",
@@ -449,7 +440,6 @@ const AddOfflineLead = () => {
                 errorMessage : "Select Van is required.",
             });
         }
-
         const newErrors = fields.reduce((errors, { name, value, errorMessage }) => {
             if (!value || (typeof value === 'string' && value.trim() === '')) {
                 errors[name] = errorMessage;
@@ -460,7 +450,6 @@ const AddOfflineLead = () => {
         if (locationLink.trim() && !isValidLocationUrl(locationLink)) {
             newErrors.locationLink = 'Please enter a valid URL.';
         }
-
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -480,8 +469,6 @@ const AddOfflineLead = () => {
             formData.append("email", userDetails?.email); 
             formData.append("is_booking_completed", isBookingCompleted ? 'Yes' : 'No');
 
-            formData.append("package_id", isBookingCompleted ? packageData?.value : '');
-            
             appendIfSet("customer_name", customerName);
             formData.append("mobile_no", getLocalMobile());
             appendIfSet("email_id", customerEmail);
@@ -525,9 +512,9 @@ const AddOfflineLead = () => {
                     formData.append("proof_of_transaction", proofOfTransaction);
                 }
             }
-
             if ((isBookingCompleted || bookingStatus?.value === 'PU') && serviceTermsCondition) {
                 formData.append("service_terms_condition", serviceTermsCondition);
+                formData.append("package_id", packageData?.value );
             }
             if (shouldShowOfflineVanField(isBookingCompleted, bookingStatus?.value)) {
                 appendIfSet("podId", vanId?.value);

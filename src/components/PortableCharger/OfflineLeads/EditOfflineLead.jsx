@@ -105,6 +105,7 @@ const EditOfflineLead = () => {
     const [errors, setErrors]   = useState({});
     const [loading, setLoading] = useState(false);
 
+    const [packageData, setPackageData]         = useState(null);
     const [customerName, setCustomerName]       = useState('');
     const [phoneValue, setPhoneValue]           = useState('');
     const [phoneCountry, setPhoneCountry]       = useState({ dialCode: '971', countryCode: 'ae' });
@@ -125,6 +126,7 @@ const EditOfflineLead = () => {
     const [locationLink, setLocationLink] = useState('');
     const [price, setPrice]               = useState('');
 
+    const [packageOption, setpPackageOption]          = useState([]);
     const [vehicleMakeOption, setVehicleMakeOption]   = useState([]);
     const [vehicleModelOption, setVehicleModelOption] = useState([]);
     const [vehicleMake, setVehicleMake]               = useState(null);
@@ -187,6 +189,7 @@ const EditOfflineLead = () => {
         postRequestWithToken('offline-masters-list', obj, (response) => {
             if (response.code === 200) {
                 
+                setpPackageOption( response?.packageLists || [] );
                 setVehicleMakeOption(sortVehicleBrandList(response?.vehicleList || []));
                 const rsaOptions = (response?.rsaList || []).map((driver) => ({
                     value : driver.rsa_name,
@@ -543,41 +546,43 @@ const EditOfflineLead = () => {
             const newErrors = {};
             const hasMobile = Boolean(localMobile);
             const hasEmail  = Boolean(customerEmail?.trim());
-            if (!hasMobile && !hasEmail) {
-                newErrors.customerMobile = "Please enter Phone Number or Email ID.";
-                newErrors.customerEmail  = "Please enter Phone Number or Email ID.";
+            if (!hasMobile ) { //&& !hasEmail
+                newErrors.customerMobile = "Please enter Phone Number.";
+                // newErrors.customerEmail  = "Please enter Phone Number or Email ID.";
             }
-            if (locationLink.trim() && !isValidLocationUrl(locationLink)) {
-                newErrors.locationLink = 'Please enter a valid URL.';
-            }
+            // if (locationLink.trim() && !isValidLocationUrl(locationLink)) {
+            //     newErrors.locationLink = 'Please enter a valid URL.';
+            // }
             if (!bookingStatus) {
                 newErrors.bookingStatus = 'Lead Status is required.';
             }
-            if (bookingStatus?.value === 'NC' && !reasonForNonConversion) {
-                newErrors.reasonForNonConversion = 'Reason for Non-Conversion is required.';
-            }
+            // if (bookingStatus?.value === 'NC' && !reasonForNonConversion) {
+            //     newErrors.reasonForNonConversion = 'Reason for Non-Conversion is required.';
+            // }
             setErrors(newErrors);
             return Object.keys(newErrors).length === 0;
         }
-
         const fields = [
-            { name : "customerName",       value : customerName,       errorMessage : "Customer Name is required." },
-            { name : "customerMobile",     value : localMobile,        errorMessage : "Phone Number is required." },
-            { name : "customerEmail",         value : customerEmail,         errorMessage : "Email ID is required." },
-            { name : "emirates",              value : emirates,              errorMessage : "Emirates is required." },
-            { name : "bookingDate",           value : bookingDate,           errorMessage : "Booking Date is required." },
-            { name : "customerAddress",       value : customerAddress,       errorMessage : "Address is required." },
-            { name : "locationLink",          value : locationLink,          errorMessage : "Location Link is required." },
-            { name : "price",                 value : price,                 errorMessage : "Price is required." },
-
-            { name : "vehicleMake",           value : vehicleMake,           errorMessage : "Vehicle Make is required." },
-            { name : "vehicleModel",          value : vehicleModel,          errorMessage : "Vehicle Model is required." },
-            { name : "batteryLevel",          value : batteryLevel,          errorMessage : "Battery Level is required." },
-            { name : "jumpStart",             value : jumpStart,             errorMessage : "Jump Start Required is required." },
-
-            { name : "bookingStatus",         value : bookingStatus,         errorMessage : "Booking Status is required." },
+            { name : "customerMobile", value : localMobile, errorMessage : "Phone Number is required." },
         ];
-
+        if (!isBookingNotCompleted) {
+            fields.push(
+            { name : "packageData",     value: packageData,      errorMessage : "Package is required.", },
+            { name : "customerName",    value : customerName,    errorMessage : "Customer Name is required." },
+            { name : "customerMobile",  value : localMobile,     errorMessage : "Phone Number is required." },
+            { name : "customerEmail",   value : customerEmail,   errorMessage : "Email ID is required." },
+            { name : "emirates",        value : emirates,        errorMessage : "Emirates is required." },
+            { name : "bookingDate",     value : bookingDate,     errorMessage : "Booking Date is required." },
+            { name : "customerAddress", value : customerAddress, errorMessage : "Address is required." },
+            { name : "locationLink",    value : locationLink,    errorMessage : "Location Link is required." },
+            { name : "price",           value : price,           errorMessage : "Price is required." },
+            { name : "vehicleMake",     value : vehicleMake,     errorMessage : "Vehicle Make is required." },
+            { name : "vehicleModel",    value : vehicleModel,    errorMessage : "Vehicle Model is required." },
+            { name : "batteryLevel",    value : batteryLevel,    errorMessage : "Battery Level is required." },
+            { name : "bookingStatus",   value : bookingStatus, errorMessage : "Booking Status is required." },
+            { name : "jumpStart",       value : jumpStart, errorMessage : "Jump Start Required is required." }
+        );
+        }  
         if (bookingStatus?.value === 'C') {
             fields.push({
                 name         : "cancellationRemarks",
@@ -738,9 +743,9 @@ const EditOfflineLead = () => {
                     }
 
                     if ((!isBookingNotCompleted || bookingStatus?.value === 'PU')
-                        && serviceTermsCondition
-                        && typeof serviceTermsCondition !== 'string') {
+                        && serviceTermsCondition && typeof serviceTermsCondition !== 'string') {
                         formData.append("service_terms_condition", serviceTermsCondition);
+                        formData.append("package_id", packageData?.value);
                     }
 
                     if (shouldShowOfflineVanField(isStoredAsCompletedBooking, bookingStatus?.value)) {
@@ -789,59 +794,76 @@ const EditOfflineLead = () => {
 
                     {isBookingNotCompleted && (
                     <>
-                    <div className={styles.addHeading} style={{ marginBottom: "0px" }}>Lead Details</div>
-                    <div className={styles.row}>
-                        <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Lead Status *</label>
-                            <Select
-                                className={styles.addShopSelect}
-                                options={bookingStatusOption}
-                                value={bookingStatus}
-                                onChange={handleBookingStatusChange}
-                                placeholder="Select Lead Status"
-                                isClearable={true}
-                            />
-                            {errors.bookingStatus && <p className={styles.error}>{errors.bookingStatus}</p>}
+                        <div className={styles.addHeading} style={{ marginBottom: "0px" }}>Lead Details</div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Lead Status *</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={bookingStatusOption}
+                                    value={bookingStatus}
+                                    onChange={handleBookingStatusChange}
+                                    placeholder="Select Lead Status"
+                                    isClearable={true}
+                                />
+                                {errors.bookingStatus && <p className={styles.error}>{errors.bookingStatus}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Reason for Non-Conversion *</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={reasonForNonConversionOptions}
+                                    value={reasonForNonConversion}
+                                    onChange={(selectedOption) => {
+                                        setReasonForNonConversion(selectedOption);
+                                        if (selectedOption?.value !== 'other') {
+                                            setLeadRemarks('');
+                                        }
+                                        setErrors((prev) => ({ ...prev, reasonForNonConversion: '' }));
+                                    }}
+                                    placeholder="Select Reason"
+                                    isClearable={true}
+                                    isDisabled={bookingStatus?.value !== 'NC'}
+                                />
+                                {errors.reasonForNonConversion && (
+                                    <p className={styles.error}>{errors.reasonForNonConversion}</p>
+                                )}
+                            </div>
                         </div>
-                        <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Reason for Non-Conversion *</label>
-                            <Select
-                                className={styles.addShopSelect}
-                                options={reasonForNonConversionOptions}
-                                value={reasonForNonConversion}
-                                onChange={(selectedOption) => {
-                                    setReasonForNonConversion(selectedOption);
-                                    if (selectedOption?.value !== 'other') {
-                                        setLeadRemarks('');
-                                    }
-                                    setErrors((prev) => ({ ...prev, reasonForNonConversion: '' }));
-                                }}
-                                placeholder="Select Reason"
-                                isClearable={true}
-                                isDisabled={bookingStatus?.value !== 'NC'}
-                            />
-                            {errors.reasonForNonConversion && (
-                                <p className={styles.error}>{errors.reasonForNonConversion}</p>
-                            )}
+                        {reasonForNonConversion?.value === 'other' && (
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Remarks / Notes</label>
+                                <textarea
+                                    rows="2"
+                                    placeholder="Enter additional details about the lead..."
+                                    className={styles.textAreaField}
+                                    value={leadRemarks}
+                                    onChange={(e) => setLeadRemarks(e.target.value)}
+                                />
+                            </div>
+                            <div className={styles.addShopInputContainer}></div>
                         </div>
-                    </div>
-                    {reasonForNonConversion?.value === 'other' && (
-                    <div className={styles.row}>
-                        <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Remarks / Notes</label>
-                            <textarea
-                                rows="2"
-                                placeholder="Enter additional details about the lead..."
-                                className={styles.textAreaField}
-                                value={leadRemarks}
-                                onChange={(e) => setLeadRemarks(e.target.value)}
-                            />
-                        </div>
-                        <div className={styles.addShopInputContainer}></div>
-                    </div>
-                    )}
+                        )}
                     </>
                     )}
+                    {!isBookingNotCompleted && (<>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Package List</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={packageOption}
+                                    value={packageData}
+                                    onChange={(selectedOption) => setPackageData(selectedOption)}
+                                    placeholder="Select Package"
+                                    isClearable={true}
+                                />
+                                {errors.packageData && <p className={styles.error}>{errors.packageData}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}></div>
+                        </div> 
+                    </>)}
 
                     <div className={styles.addHeading} style={{ marginBottom: "0px", marginTop: isBookingNotCompleted ? "10px" : undefined }}>Customer Details</div>
                     <div className={styles.row}>
