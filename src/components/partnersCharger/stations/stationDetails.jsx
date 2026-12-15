@@ -5,8 +5,10 @@ import { toast, ToastContainer } from 'react-toastify';
 import styles from './station.module.css';
 import BookingDetailsHeader from '../../SharedComponent/Details/BookingDetails/BookingDetailsHeader';
 import BookingLeftDetails from '../../SharedComponent/BookingDetails/BookingLeftDetails.jsx';
+import BookingImageSection from '../../SharedComponent/Details/BookingDetails/BookingImageSection';
 import BookingMultipleImages from '../../SharedComponent/Details/BookingDetails/BookingMultipleImages.jsx';
 import { getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields';
+import { PARTNER_STATION_IMAGE_BASE } from '../../../utils/partnerChargerFormHelpers';
 import { readPartnerStationDetails } from '../../../utils/partnerChargerFormHelpers';
 import BookingDetailsButtons from '../../SharedComponent/BookingDetails/PartnerBookingDetailsButtons.jsx';
 import 'react-toastify/dist/ReactToastify.css';
@@ -39,7 +41,13 @@ const StationDetails = () => {
         postRequestWithToken('partner-station-details', obj, (response) => {
             const ok = response.code === 200 || Number(response.status) === 1;
             if (ok) {
-                setStationDetails(response?.data || {});
+                const data = response?.data || {};
+                setStationDetails({
+                    ...data,
+                    gallery_data: data.gallery_data || response.gallery_data || [],
+                    gallery_id: data.gallery_id || response.gallery_id || [],
+                    base_url: data.base_url || response.base_url || PARTNER_STATION_IMAGE_BASE,
+                });
             } else {
                 toast(getBackendErrorMessage(response), { type: 'error' });
             }
@@ -166,6 +174,22 @@ const StationDetails = () => {
                     sectionTitles5={sectionTitles5}
                     sectionContent5={sectionContent5}
                     type="partnersStation"
+                />
+                <BookingImageSection
+                    titles={{ coverImage: 'Cover Gallery' }}
+                    content={{
+                        coverImage: fields.cover_image || stationDetails?.station_image || stationDetails?.cover_image || '',
+                        baseUrl: stationDetails?.base_url || PARTNER_STATION_IMAGE_BASE,
+                    }}
+                    type="publicChargingStation"
+                />
+                <BookingMultipleImages
+                    titles={{ galleryImages: 'Station Gallery' }}
+                    content={{
+                        galleryImages: stationDetails?.gallery_data || [],
+                        baseUrl: stationDetails?.base_url || PARTNER_STATION_IMAGE_BASE,
+                    }}
+                    type="publicChargingStation"
                 />
                 {agreementPdf && (
                     <BookingMultipleImages content={agreementPdf} type="partnersStation" />

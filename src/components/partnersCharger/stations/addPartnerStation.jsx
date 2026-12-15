@@ -3,7 +3,7 @@ import Select from "react-select";
 import styles from './addPartnerStation.module.css';
 import { useNavigate } from 'react-router-dom';
 import { postRequestWithToken, postRequestWithTokenAndFile } from '../../../api/Requests';
-import { submitPartnerStationRequest } from '../../../utils/partnerChargerFormHelpers';
+import { PARTNER_STATION_IMAGE_BASE, submitPartnerStationRequest } from '../../../utils/partnerChargerFormHelpers';
 import { toast, ToastContainer } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 import ReactInputMask from "react-input-mask";
@@ -296,7 +296,7 @@ const AddPartnerStation = () => {
     const stationImageUrl = (file) => (
         file instanceof File
             ? URL.createObjectURL(file)
-            : `${process.env.REACT_APP_DIR_UPLOADS}partner-station-agreements/${file}`
+            : `${PARTNER_STATION_IMAGE_BASE}${file}`
     );
 
     const handleCoverChange = (event) => {

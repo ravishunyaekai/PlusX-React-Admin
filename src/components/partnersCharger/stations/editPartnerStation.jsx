@@ -4,7 +4,7 @@ import styles from './addPartnerStation.module.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import Loader from '../../SharedComponent/Loader/Loader';
 import { postRequestWithToken, postRequestWithTokenAndFile } from '../../../api/Requests';
-import { submitPartnerStationRequest } from '../../../utils/partnerChargerFormHelpers';
+import { PARTNER_STATION_IMAGE_BASE, submitPartnerStationRequest } from '../../../utils/partnerChargerFormHelpers';
 import { toast, ToastContainer } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 import ReactInputMask from "react-input-mask";
@@ -219,6 +219,7 @@ const EditPartnerStation = () => {
     const [agreementDocs, setAgreementDocs]                 = useState('');
     const [coverImage, setCoverImage]                       = useState(null);
     const [galleryFiles, setGalleryFiles]                   = useState([]);
+    const [loadedGalleryIds, setLoadedGalleryIds]           = useState([]);
     const [plusxRevenue, setPlusxRevenue]                   = useState('');
     const [custRevenue, setCustRevenue]                     = useState('');
     const [address, setAddress]                             = useState('');
@@ -334,6 +335,15 @@ const EditPartnerStation = () => {
                 plusx_revenue_share : plusxRevenue === '' ? null : Number(plusxRevenue),
                 customer_revenue_share : custRevenue === '' ? null : Number(custRevenue),
                 agreement_document  : agreementDocs instanceof File ? '' : (agreementDocs || ''),
+                cover_image         : coverImage instanceof File ? '' : (typeof coverImage === 'string' ? coverImage : (coverImage?.name || '')),
+                remove_cover_image  : coverImage ? 0 : 1,
+                gallery_images      : galleryFiles
+                    .filter((item) => !(item instanceof File))
+                    .map((item) => (typeof item === 'string' ? item : item?.name))
+                    .filter(Boolean),
+                deleted_gallery_ids : loadedGalleryIds.filter((id) => !galleryFiles.some((item) => (
+                    !(item instanceof File) && String(item?.id || '') === String(id)
+                ))),
                 always_open         : hours.always_open,
                 days                : hours.days,
                 operating_hours     : hours.operating_hours,
@@ -412,7 +422,13 @@ const EditPartnerStation = () => {
             || String(data.show_on_public_list ?? '').toLowerCase() === 'yes';
         setShowOnPublicList(showPublic ? { value: 'Yes', label: 'Yes' } : { value: 'No', label: 'No' });
         setCoverImage(data.cover_image || data.station_image || null);
-        setGalleryFiles(Array.isArray(data.gallery_data) ? data.gallery_data : []);
+        const galleryNames = Array.isArray(data.gallery_data) ? data.gallery_data : [];
+        const galleryIds = Array.isArray(data.gallery_id) ? data.gallery_id : [];
+        setLoadedGalleryIds(galleryIds.map((id) => String(id)).filter(Boolean));
+        setGalleryFiles(galleryNames.map((name, index) => ({
+            id: galleryIds[index] != null ? String(galleryIds[index]) : null,
+            name: typeof name === 'string' ? name : (name?.name || name?.image_name || ''),
+        })));
 
         const hours = readOperatingHours(data);
         setIsAlwaysOpen(hours.isAlwaysOpen);
@@ -434,7 +450,12 @@ const EditPartnerStation = () => {
         postRequestWithToken('partner-station-details', obj, (response) => {
             const isSuccess = response.code === 200 || Number(response.status) === 1;
             if (isSuccess && response.data) {
-                hydrateFormFromDetails(response.data);
+                hydrateFormFromDetails({
+                    ...response.data,
+                    gallery_data: response.data.gallery_data || response.gallery_data || [],
+                    gallery_id: response.data.gallery_id || response.gallery_id || [],
+                    base_url: response.data.base_url || response.base_url || PARTNER_STATION_IMAGE_BASE,
+                });
             } else {
                 toast(getBackendErrorMessage(response, 'Failed to load station.'), { type: 'error' });
                 console.log('error in partner-station-details API', response);
@@ -470,11 +491,11 @@ const EditPartnerStation = () => {
     };
     const handleRemoveAgreementDocs = () => setAgreementDocs(null);
 
-    const stationImageUrl = (file) => (
-        file instanceof File
-            ? URL.createObjectURL(file)
-            : `${process.env.REACT_APP_DIR_UPLOADS}partner-station-agreements/${file}`
-    );
+    const stationImageUrl = (file) => {
+        if (file instanceof File) return URL.createObjectURL(file);
+        const name = typeof file === 'string' ? file : (file?.name || '');
+        return name ? `${PARTNER_STATION_IMAGE_BASE}${name}` : '';
+    };
 
     const handleCoverChange = (event) => {
         const selectedFile = event.target.files[0];

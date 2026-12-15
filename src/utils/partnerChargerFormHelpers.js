@@ -1,3 +1,5 @@
+export const PARTNER_STATION_IMAGE_BASE = 'https://plusx.s3.ap-south-1.amazonaws.com/_uploads/partner-station-images/';
+
 export const findSelectOption = (options, value) => {
     const v = String(value ?? '').trim();
     if (!v) return null;
@@ -46,6 +48,7 @@ export const submitPartnerStationRequest = ({
         const formData = new FormData();
         Object.entries(body).forEach(([key, value]) => {
             if (value === undefined || value === null || key === 'agreement_document') return;
+            if (key === 'cover_image' && coverImage instanceof File) return;
             formData.append(key, Array.isArray(value) ? JSON.stringify(value) : value);
         });
         if (agreementFile instanceof File) formData.append('agreement_document', agreementFile);
