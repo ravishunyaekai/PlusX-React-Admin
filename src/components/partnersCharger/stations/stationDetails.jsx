@@ -11,6 +11,7 @@ import { getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields'
 import { PARTNER_STATION_IMAGE_BASE } from '../../../utils/partnerChargerFormHelpers';
 import { readPartnerStationDetails } from '../../../utils/partnerChargerFormHelpers';
 import BookingDetailsButtons from '../../SharedComponent/BookingDetails/PartnerBookingDetailsButtons.jsx';
+import PdfIcon from '../../../assets/images/PdfIcon.svg';
 import 'react-toastify/dist/ReactToastify.css';
 
 const display = (value) => (value == null || value === '' ? '—' : value);
@@ -139,17 +140,11 @@ const StationDetails = () => {
     };
 
     const agreementFile = String(fields.agreement_document || '').trim();
-    const agreementPdf = agreementFile
-        ? {
-            fileContent: [{
-                FileTitle : 'Agreement Document',
-                FileName  : agreementFile,
-                baseUrl   : /^https?:\/\//i.test(agreementFile)
-                    ? ''
-                    : `${process.env.REACT_APP_DIR_UPLOADS}partner-station-agreements/`,
-            }],
-        }
-        : null;
+    const agreementUrl = agreementFile
+        ? (/^https?:\/\//i.test(agreementFile)
+            ? agreementFile
+            : `${process.env.REACT_APP_DIR_UPLOADS}partner-station-agreements/${agreementFile}`)
+        : '';
 
     return (
         <div className="main-container">
@@ -171,6 +166,14 @@ const StationDetails = () => {
                     sectionContent3={sectionContent3}
                     sectionTitles4={sectionTitles4}
                     sectionContent4={sectionContent4}
+                    sectionExtra4={agreementUrl ? (
+                        <div className={styles.agreementDocument}>
+                            <span className={styles.agreementLabel}>Agreement Document</span>
+                            <a href={agreementUrl} target="_blank" rel="noopener noreferrer">
+                                <img src={PdfIcon} alt="Agreement Document" className={styles.agreementPdf} />
+                            </a>
+                        </div>
+                    ) : null}
                     sectionTitles5={sectionTitles5}
                     sectionContent5={sectionContent5}
                     type="partnersStation"
@@ -191,10 +194,6 @@ const StationDetails = () => {
                     }}
                     type="publicChargingStation"
                 />
-                {agreementPdf && (
-                    <BookingMultipleImages content={agreementPdf} type="partnersStation" />
-                )}
-
                 <BookingDetailsButtons stationId={stationId} />
             </div>
         </div>

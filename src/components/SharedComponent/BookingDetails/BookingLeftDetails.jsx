@@ -2,7 +2,7 @@ import styles from './bookingdetails.module.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 const BookingLeftDetails = ({ sectionHeading1, titles, content, sectionHeading2, sectionTitles2, sectionContent2, sectionHeading3, sectionTitles3, sectionContent3, 
-    sectionHeading4, sectionTitles4, sectionContent4, sectionHeading5, sectionTitles5, sectionContent5, sectionHeading6, sectionTitles6, sectionContent6, 
+    sectionHeading4, sectionTitles4, sectionContent4, sectionExtra4, sectionHeading5, sectionTitles5, sectionContent5, sectionHeading6, sectionTitles6, sectionContent6, 
     sectionHeading7, sectionTitles7, sectionContent7 }) => {
 
     const shouldRenderThirdSection = Object.keys(content || {}).length > 0 && Object.keys(sectionContent2 || {}).length > 0 && Object.keys(sectionContent3 || {}).length > 0;
@@ -108,7 +108,7 @@ const BookingLeftDetails = ({ sectionHeading1, titles, content, sectionHeading2,
                             </div>
                         ))}
                     </div>
-                
+                    {sectionExtra4}
             </div>
             )}
             {/* End the description section */}

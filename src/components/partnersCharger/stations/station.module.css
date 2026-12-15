@@ -22,3 +22,22 @@
     flex-direction: column;
     row-gap: 40px;  
 }
+.agreementDocument{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+.agreementLabel{
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 500;
+}
+.agreementPdf{
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 8px;
+}
