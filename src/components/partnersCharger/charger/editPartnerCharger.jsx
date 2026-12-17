@@ -18,6 +18,7 @@ import 'react-phone-input-2/lib/style.css';
 import { applyBackendFieldErrors, getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields';
 import {
     buildPartnerChargerPayload,
+    chargingModeSelectOption,
     findSelectOption,
     installationDateFromApi,
     mapStationListToOptions,
@@ -47,7 +48,7 @@ const chargingTypeOptions = [
 
 const chargingModeOptions = [
     { value: 'auto',   label: 'Open' },
-    { value: 'manual', label: 'Userbase' },
+    { value: 'manual', label: 'User-Based' },
 ];
 
 const inputSupplyOption = [
@@ -120,6 +121,8 @@ const EditPartnerCharger = () => {
     const [overstayCharges , setOverstayCharges]      = useState('');
     const [overstayStart, setOverstayStart]           = useState('');
     const [chargingMode, setChargingMode]             = useState(null);
+    const [latitude, setLatitude]                     = useState('');
+    const [longitude, setLongitude]                   = useState('');
     const [station, setStation]                       = useState(null);
     const [manufacturer, setManufacturer]             = useState('');
     const [model, setModel]                           = useState('');
@@ -169,8 +172,10 @@ const EditPartnerCharger = () => {
         setRatedPower(fields.ratedPower !== '' && fields.ratedPower != null ? String(fields.ratedPower) : '');
         setChargingType(findSelectOption(chargingTypeOptions, fields.chargingType));
         setUnitPrice(fields.unitPrice !== '' && fields.unitPrice != null ? String(fields.unitPrice) : '');
-        setChargingMode(findSelectOption(chargingModeOptions, fields.chargingMode));
+        setChargingMode(chargingModeSelectOption(chargingModeOptions, fields.chargingMode));
         setStation(stationSelectOption(fields.stationId, fields.stationName, stationOptions));
+        setLatitude(fields.latitude !== '' && fields.latitude != null ? String(fields.latitude) : '');
+        setLongitude(fields.longitude !== '' && fields.longitude != null ? String(fields.longitude) : '');
         setManufacturer(fields.manufacturer);
         setModel(fields.model);
         setSerialNumber(fields.serialNumber);
@@ -230,7 +235,11 @@ const EditPartnerCharger = () => {
             { name: "ratedPower",          value: ratedPower,           errorMessage: "Rated Power is required." },
             { name: "chargingType",        value: chargingType,         errorMessage: "Charging Type is required." },
             { name: "chargingMode",        value: chargingMode,         errorMessage: "Charging Mode is required." },
+            { name: "overstayStart",       value: overstayStart,        errorMessage: "Overstay Starts In is required." },
+            { name: "overstayCharges",     value: overstayCharges,      errorMessage: "Overstay Charge per Min is required." },
             { name: "station",             value: station,              errorMessage: "Station is required." },
+            { name: "latitude",            value: latitude,             errorMessage: "Latitude is required." },
+            { name: "longitude",           value: longitude,            errorMessage: "Longitude is required." },
             { name: "manufacturer",        value: manufacturer,         errorMessage: "Manufacturer is required." },
             { name: "model",               value: model,                errorMessage: "Model is required." },
             { name: "serialNumber",        value: serialNumber,         errorMessage: "Serial Number is required." },
@@ -244,8 +253,6 @@ const EditPartnerCharger = () => {
         ];
         if (isPaid) {
             fields.push({ name: "unitPrice", value: unitPrice, errorMessage: "Unit Price per kW is required." });
-            fields.push({ name: "overstayCharges", value: overstayCharges, errorMessage: "Overstay Charges is required." });
-            fields.push({ name: "overstayStart", value: overstayStart, errorMessage: "Overstay Start is required." });
         }
 
         const newErrors = fields.reduce((errors, { name, value, errorMessage, isEmail, isMobile, isPasswordMatch, isArray }) => {
@@ -283,6 +290,8 @@ const EditPartnerCharger = () => {
                 overstayStart,
                 chargingMode,
                 station,
+                latitude,
+                longitude,
                 manufacturer,
                 model,
                 serialNumber,
@@ -486,33 +495,15 @@ const EditPartnerCharger = () => {
                             )}
                         </div>
 
-                        {chargingType?.value === 'Paid' && (
+                        {chargingType && (
                             <div className={styles.row}>
                                 <div className={styles.addShopInputContainer}>
-                                    <label className={styles.addShopLabel} htmlFor="overstayCharges">Overstay Charges Per Min</label>
-                                    <input
-                                        type="text"
-                                        autoComplete="off"
-                                        id="overstayCharges"
-                                        placeholder="Overstay Charges Per Min"
-                                        className={styles.inputField}
-                                        value={overstayCharges}
-                                        onChange={(e) => {
-                                            const value = e.target.value;
-                                            if (/^\d*\.?\d*$/.test(value)) {
-                                                setOverstayCharges(value);
-                                            }
-                                        }}
-                                    />
-                                    {errors.overstayCharges && overstayCharges === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayCharges}</p>}
-                                </div>
-                                <div className={styles.addShopInputContainer}>
-                                    <label className={styles.addShopLabel} htmlFor="overstayStart">Overstay Starts in </label>
+                                    <label className={styles.addShopLabel} htmlFor="overstayStart">Overstay Starts In</label>
                                     <input
                                         type="text"
                                         autoComplete="off"
                                         id="overstayStart"
-                                        placeholder="Overstay Starts in"
+                                        placeholder="Overstay Starts In (minutes)"
                                         className={styles.inputField}
                                         value={overstayStart}
                                         onChange={(e) => {
@@ -524,9 +515,27 @@ const EditPartnerCharger = () => {
                                     />
                                     {errors.overstayStart && overstayStart === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayStart}</p>}
                                 </div>
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel} htmlFor="overstayCharges">Overstay Charge per Min</label>
+                                    <input
+                                        type="text"
+                                        autoComplete="off"
+                                        id="overstayCharges"
+                                        placeholder="Overstay Charge per Min"
+                                        className={styles.inputField}
+                                        value={overstayCharges}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (/^\d*\.?\d*$/.test(value)) {
+                                                setOverstayCharges(value);
+                                            }
+                                        }}
+                                    />
+                                    {errors.overstayCharges && overstayCharges === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayCharges}</p>}
+                                </div>
                             </div>
                         )}
-                        
+
                         {chargingType?.value === 'Paid' && (
                             <div className={styles.row}>
                                 <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
@@ -581,6 +590,8 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.manufacturer && manufacturer === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.manufacturer}</p>}
                             </div>
+                        </div>
+                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="model">Model</label>
                                 <input
@@ -593,8 +604,6 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.model && model === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.model}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="serialNumber">Serial Number</label>
                                 <input
@@ -608,6 +617,8 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.serialNumber && serialNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.serialNumber}</p>}
                             </div>
+                        </div>
+                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Charger Type</label>
                                 <Select
@@ -626,8 +637,6 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.chargerType && !chargerType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerType}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Connector Type</label>
                                 <Select
@@ -646,6 +655,8 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.connectorType && !connectorType && <p className={styles.error} style={{ color: 'red' }}>{errors.connectorType}</p>}
                             </div>
+                        </div>
+                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="noOfConnectors">Number of Guns</label>
                                 <input
@@ -664,8 +675,6 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.noOfConnector && noOfConnector === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.noOfConnector}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Input Supply</label>
                                 <Select
@@ -684,6 +693,8 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.inputSupply && !inputSupply && <p className={styles.error} style={{ color: 'red' }}>{errors.inputSupply}</p>}
                             </div>
+                        </div>
+                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="outputVoltage">Maximum Output Voltage (V)</label>
                                 <input
@@ -701,6 +712,44 @@ const EditPartnerCharger = () => {
                                     }}
                                 />
                                 {errors.outputVoltage && outputVoltage === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.outputVoltage}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="latitude">Latitude</label>
+                                <input
+                                    type="text"
+                                    id="latitude"
+                                    autoComplete="off"
+                                    placeholder="Latitude"
+                                    className={styles.inputField}
+                                    value={latitude}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                            setLatitude(value);
+                                        }
+                                    }}
+                                />
+                                {errors.latitude && latitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.latitude}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                                <label className={styles.addShopLabel} htmlFor="longitude">Longitude</label>
+                                <input
+                                    type="text"
+                                    id="longitude"
+                                    autoComplete="off"
+                                    placeholder="Longitude"
+                                    className={styles.inputField}
+                                    value={longitude}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                            setLongitude(value);
+                                        }
+                                    }}
+                                />
+                                {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
                             </div>
                         </div>
                     </div>

@@ -193,7 +193,11 @@ const ChargerDetails = () => {
         admin_status       : 'Charger Status',
         charging_type      : 'Charging Type',
         ...(isPaid ? { unit_price: 'Unit Price' } : {}),
+        overstay_starts_in : 'Overstay Starts In',
+        overstay_charge_per_min : 'Overstay Charge per Min',
         charging_mode      : 'Charging Mode',
+        latitude           : 'Latitude',
+        longitude          : 'Longitude',
         max_output_voltage : 'Maximum Output Voltage (V)',
     };
 

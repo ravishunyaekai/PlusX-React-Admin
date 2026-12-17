@@ -43,6 +43,16 @@ const showOnPublicListOptions = [
     { value: 'No',  label: 'No' },
 ];
 
+const availableForOptions = [
+    { value: 'Open for all',    label: 'Open for all' },
+    { value: 'Residents only',  label: 'Residents only' },
+];
+
+const parkingFreeOptions = [
+    { value: 'Yes', label: 'Yes' },
+    { value: 'No',  label: 'No' },
+];
+
 const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const emptyTimeSlots = () => WEEK_DAYS.reduce((slots, day) => {
@@ -121,6 +131,12 @@ const AddPartnerStation = () => {
     const [longitude, setLongitude]                         = useState('');
     const [stationStatus, setStationStatus]                 = useState(null);
     const [showOnPublicList, setShowOnPublicList]           = useState({ value: 'No', label: 'No' });
+    const [operatedBy, setOperatedBy]                       = useState('');
+    const [amenities, setAmenities]                         = useState('');
+    const [description, setDescription]                     = useState('');
+    const [availableFor, setAvailableFor]                   = useState(null);
+    const [parkingFree, setParkingFree]                     = useState(null);
+    const [parkingFee, setParkingFee]                       = useState('');
     const [isAlwaysOpen, setIsAlwaysOpen]                   = useState(false);
     const [timeSlots, setTimeSlots]                         = useState(emptyTimeSlots);
 
@@ -173,6 +189,11 @@ const AddPartnerStation = () => {
             { name: "longitude",           value: longitude,            errorMessage: "Longitude is required." },
             { name: "stationStatus",       value: stationStatus,        errorMessage: "Station Status is required." },
             { name: "showOnPublicList",    value: showOnPublicList,     errorMessage: "Show on Public Charging Station List is required." },
+            { name: "operatedBy",          value: operatedBy,           errorMessage: "Operated By is required." },
+            { name: "amenities",           value: amenities,            errorMessage: "Amenities is required." },
+            { name: "description",         value: description,          errorMessage: "Description is required." },
+            { name: "availableFor",        value: availableFor,         errorMessage: "Available For is required." },
+            { name: "parkingFree",         value: parkingFree,          errorMessage: "Parking Free is required." },
         ];
 
         const newErrors = fields.reduce((formErrors, { name, value, errorMessage }) => {
@@ -201,6 +222,10 @@ const AddPartnerStation = () => {
             });
         }
 
+        if (parkingFree?.value === 'No' && String(parkingFee).trim() === '') {
+            newErrors.parkingFee = "Parking Fee per Hour is required.";
+        }
+
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -210,12 +235,20 @@ const AddPartnerStation = () => {
         setLoading(true);
         if (validateForm()) {
             const hours = buildOperatingHoursPayload(isAlwaysOpen, timeSlots);
+            const parkingIsFree = parkingFree?.value === 'Yes';
             const obj = {
                 userId            : userDetails?.user_id,
                 email             : userDetails?.email,
 
                 station_name      : String(stationName).trim(),
                 station_type      : stationType?.value || '',
+                operated_by       : String(operatedBy).trim(),
+                operator_name     : String(operatedBy).trim(),
+                amenities         : String(amenities).trim(),
+                description       : String(description).trim(),
+                available_for     : availableFor?.value || '',
+                parking_free      : parkingIsFree ? 1 : 0,
+                parking_fee_per_hour : parkingIsFree || parkingFee === '' ? null : Number(parkingFee),
                 address           : String(address).trim(),
                 state_emirate     : emirates?.value || '',
                 latitude          : String(latitude).trim() || null,
@@ -367,7 +400,7 @@ const AddPartnerStation = () => {
                             </div>
                         </div>
                         <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                            <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Show on Public Charging Station List</label>
                                 <Select
                                     className={styles.addShopSelect}
@@ -384,6 +417,111 @@ const AddPartnerStation = () => {
                                     styles={selectMenuStyles}
                                 />
                                 {errors.showOnPublicList && !showOnPublicList && <p className={styles.error} style={{ color: 'red' }}>{errors.showOnPublicList}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Available For</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={availableForOptions}
+                                    value={availableFor}
+                                    onChange={(selectedOption) => {
+                                        setAvailableFor(selectedOption);
+                                        setErrors((prev) => ({ ...prev, availableFor: '' }));
+                                    }}
+                                    placeholder="Select Available For"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.availableFor && !availableFor && <p className={styles.error} style={{ color: 'red' }}>{errors.availableFor}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="operatedBy">Operated By</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="operatedBy"
+                                    placeholder="Operated By"
+                                    className={styles.inputField}
+                                    value={operatedBy}
+                                    onChange={(e) => setOperatedBy(e.target.value)}
+                                />
+                                {errors.operatedBy && operatedBy === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.operatedBy}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="amenities">Amenities</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="amenities"
+                                    placeholder="Enter amenities"
+                                    className={styles.inputField}
+                                    value={amenities}
+                                    onChange={(e) => setAmenities(e.target.value)}
+                                />
+                                {errors.amenities && amenities === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.amenities}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Parking Free</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={parkingFreeOptions}
+                                    value={parkingFree}
+                                    onChange={(selectedOption) => {
+                                        setParkingFree(selectedOption);
+                                        if (selectedOption?.value !== 'No') {
+                                            setParkingFee('');
+                                        }
+                                        setErrors((prev) => ({ ...prev, parkingFree: '', parkingFee: '' }));
+                                    }}
+                                    placeholder="Select Yes or No"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.parkingFree && !parkingFree && <p className={styles.error} style={{ color: 'red' }}>{errors.parkingFree}</p>}
+                            </div>
+                            {parkingFree?.value === 'No' ? (
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel} htmlFor="parkingFee">Parking Fee per Hour</label>
+                                    <input
+                                        type="text"
+                                        autoComplete="off"
+                                        id="parkingFee"
+                                        placeholder="Parking Fee per Hour"
+                                        className={styles.inputField}
+                                        value={parkingFee}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (/^\d*\.?\d{0,2}$/.test(value)) {
+                                                setParkingFee(value);
+                                            }
+                                        }}
+                                    />
+                                    {errors.parkingFee && parkingFee === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.parkingFee}</p>}
+                                </div>
+                            ) : (
+                                <div className={styles.addShopInputContainer} />
+                            )}
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="description">Description</label>
+                                <textarea
+                                    id="description"
+                                    placeholder="Enter description"
+                                    className={styles.inputField}
+                                    rows="4"
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                />
+                                {errors.description && description === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.description}</p>}
                             </div>
                         </div>
                     </div>

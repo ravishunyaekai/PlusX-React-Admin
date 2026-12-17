@@ -11,7 +11,6 @@ import { getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields'
 import { PARTNER_STATION_IMAGE_BASE } from '../../../utils/partnerChargerFormHelpers';
 import { readPartnerStationDetails } from '../../../utils/partnerChargerFormHelpers';
 import BookingDetailsButtons from '../../SharedComponent/BookingDetails/PartnerBookingDetailsButtons.jsx';
-import PdfIcon from '../../../assets/images/PdfIcon.svg';
 import 'react-toastify/dist/ReactToastify.css';
 
 const display = (value) => (value == null || value === '' ? '—' : value);
@@ -81,52 +80,75 @@ const StationDetails = () => {
         revenue        : display(fields.revenue),
     };
 
-    const sectionHeading1 = "Investment Details";
-    const sectionHeading2 = "Revenue Model";
-    const sectionHeading3 = "Location Details";
+    const parkingIsFree = fields.parking_free === 'Yes';
+
+    const sectionHeading1 = "Station Information";
+    const sectionHeading2 = "Investment Details";
+    const sectionHeading3 = "Revenue Model";
     const sectionHeading4 = "Agreement & Additional Information";
-    const sectionHeading5 = "Operational Details";
+    const sectionHeading5 = "Location Details";
+    const sectionHeading6 = "Operational Details";
 
     const sectionTitles1 = {
+        show_on_public_list : 'Show on Public Charging Station List',
+        available_for       : 'Available For',
+        operated_by         : 'Operated By',
+        amenities           : 'Amenities',
+        parking_free        : 'Parking Free',
+        ...(parkingIsFree ? {} : { parking_fee_per_hour: 'Parking Fee per Hour' }),
+        description         : 'Description',
+    };
+
+    const sectionContent1 = {
+        show_on_public_list : display(fields.show_on_public_list),
+        available_for       : display(fields.available_for),
+        operated_by         : display(fields.operated_by),
+        amenities           : display(fields.amenities),
+        parking_free        : display(fields.parking_free),
+        ...(parkingIsFree ? {} : { parking_fee_per_hour: display(fields.parking_fee_per_hour) }),
+        description         : display(fields.description),
+    };
+
+    const sectionTitles2 = {
         invested_by      : 'Invested By',
         invested_by_name : 'Name',
     };
 
-    const sectionContent1 = {
+    const sectionContent2 = {
         invested_by      : display(fields.invested_by),
         invested_by_name : display(fields.invested_by_name),
     };
 
-    const sectionTitles2 = {
+    const sectionTitles3 = {
         plusx_revenue_share    : 'PlusX Electric Revenue Share',
         customer_revenue_share : 'Customer Revenue Share',
     };
 
-    const sectionContent2 = {
+    const sectionContent3 = {
         plusx_revenue_share    : displayShare(fields.plusx_revenue_share),
         customer_revenue_share : displayShare(fields.customer_revenue_share),
     };
 
-    const sectionTitles3 = {
+    const sectionTitles5 = {
         emirate : 'Emirates',
         address : 'Address',
         lat     : 'Latitude',
         long    : 'Longitude',
     };
 
-    const sectionContent3 = {
+    const sectionContent5 = {
         emirate : display(fields.emirate),
         address : display(fields.address),
         lat     : display(fields.lat),
         long    : display(fields.long),
     };
 
-    const sectionTitles5 = {
+    const sectionTitles6 = {
         operation_hour : 'Operating Hours',
         admin_status   : 'Station Status',
     };
 
-    const sectionContent5 = {
+    const sectionContent6 = {
         operation_hour : display(fields.operation_hour),
         admin_status   : display(fields.admin_status),
     };
@@ -140,11 +162,10 @@ const StationDetails = () => {
     };
 
     const agreementFile = String(fields.agreement_document || '').trim();
-    const agreementUrl = agreementFile
-        ? (/^https?:\/\//i.test(agreementFile)
-            ? agreementFile
-            : `${process.env.REACT_APP_DIR_UPLOADS}partner-station-agreements/${agreementFile}`)
-        : '';
+    const agreementIsAbsolute = /^https?:\/\//i.test(agreementFile);
+    const agreementBaseUrl = agreementIsAbsolute
+        ? ''
+        : `${process.env.REACT_APP_DIR_UPLOADS || ''}partner-station-agreements/`;
 
     return (
         <div className="main-container">
@@ -157,6 +178,7 @@ const StationDetails = () => {
                     sectionHeading3={sectionHeading3}
                     sectionHeading4={sectionHeading4}
                     sectionHeading5={sectionHeading5}
+                    sectionHeading6={sectionHeading6}
 
                     titles={sectionTitles1}
                     content={sectionContent1}
@@ -166,18 +188,22 @@ const StationDetails = () => {
                     sectionContent3={sectionContent3}
                     sectionTitles4={sectionTitles4}
                     sectionContent4={sectionContent4}
-                    sectionExtra4={agreementUrl ? (
-                        <div className={styles.agreementDocument}>
-                            <span className={styles.agreementLabel}>Agreement Document</span>
-                            <a href={agreementUrl} target="_blank" rel="noopener noreferrer">
-                                <img src={PdfIcon} alt="Agreement Document" className={styles.agreementPdf} />
-                            </a>
-                        </div>
-                    ) : null}
                     sectionTitles5={sectionTitles5}
                     sectionContent5={sectionContent5}
+                    sectionTitles6={sectionTitles6}
+                    sectionContent6={sectionContent6}
                     type="partnersStation"
                 />
+                {agreementFile && (
+                    <BookingMultipleImages
+                        titles={{ evChargerFiles: 'Agreement Document' }}
+                        content={{
+                            evChargerFiles: agreementFile,
+                            baseUrl: agreementBaseUrl,
+                        }}
+                        type="evGuide"
+                    />
+                )}
                 <BookingImageSection
                     titles={{ coverImage: 'Cover Gallery' }}
                     content={{

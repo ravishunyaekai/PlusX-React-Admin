@@ -71,10 +71,12 @@ export const buildPartnerChargerPayload = (form, userDetails) => {
         rated_power_kw       : form.ratedPower === '' ? null : Number(form.ratedPower),
         charging_type        : chargingType,
         unit_price           : isPaid && form.unitPrice !== '' ? Number(form.unitPrice) : null,
-        overstay_charge_per_min : isPaid && form.overstayCharges !== '' ? Number(form.overstayCharges) : null,
-        overstay_starts_in   : isPaid && form.overstayStart !== '' ? Number(form.overstayStart) : null,
+        overstay_charge_per_min : form.overstayCharges !== '' ? Number(form.overstayCharges) : null,
+        overstay_starts_in   : form.overstayStart !== '' ? Number(form.overstayStart) : null,
         charging_mode        : form.chargingMode?.value || '',
         station_id           : form.station?.value || '',
+        latitude             : String(form.latitude ?? '').trim() || null,
+        longitude            : String(form.longitude ?? '').trim() || null,
         manufacturer         : String(form.manufacturer).trim(),
         model                : String(form.model).trim(),
         serial_number        : String(form.serialNumber).trim(),
@@ -125,6 +127,8 @@ export const readPartnerChargerDetails = (data = {}) => ({
     overstayCharges    : data.overstay_charge_per_min ?? '',
     overstayStart      : data.overstay_starts_in ?? '',
     chargingMode       : data.charging_mode ?? '',
+    latitude           : data.latitude ?? data.lat ?? '',
+    longitude          : data.longitude ?? data.long ?? '',
     connectorType      : data.connector_type ?? '',
     noOfConnector      : data.connector_count ?? data.no_of_connector ?? data.number_of_connectors ?? '',
     inputSupply        : data.input_supply ?? '',
@@ -155,21 +159,59 @@ export const buildPartnerChargerSessionHistoryRequest = (userDetails, chargerId,
 const formatChargingModeLabel = (value) => {
     const key = String(value ?? '').trim().toLowerCase();
     if (key === 'auto' || key === 'automatic' || key === 'open') return 'Open';
-    if (key === 'manual' || key === 'userbase' || key === 'user base' || key === 'user-base') return 'Userbase';
+    if (
+        key === 'manual'
+        || key === 'userbase'
+        || key === 'user base'
+        || key === 'user-base'
+        || key === 'user-based'
+        || key === 'user based'
+    ) return 'User-Based';
     return value ?? '';
 };
 
-export const mapPartnerChargerDetailsHeaderContent = (fields, display) => ({
-    charger_id         : display(fields.chargerId),
-    station            : display(fields.stationName || fields.stationId),
-    admin_status       : display(fields.adminStatus),
-    charging_type      : display(fields.chargingType),
-    unit_price         : display(fields.unitPrice),
-    charging_mode      : display(formatChargingModeLabel(fields.chargingMode)),
-    max_output_voltage : fields.outputVoltage !== '' && fields.outputVoltage != null
-        ? `${fields.outputVoltage} V`
-        : '—',
-});
+/** Map API charging_mode → react-select option (auto/manual values kept) */
+export const chargingModeSelectOption = (options, value) => {
+    const key = String(value ?? '').trim().toLowerCase();
+    if (key === 'auto' || key === 'automatic' || key === 'open') {
+        return options.find((o) => o.value === 'auto') || findSelectOption(options, value);
+    }
+    if (
+        key === 'manual'
+        || key === 'userbase'
+        || key === 'user base'
+        || key === 'user-base'
+        || key === 'user-based'
+        || key === 'user based'
+    ) {
+        return options.find((o) => o.value === 'manual') || findSelectOption(options, value);
+    }
+    return findSelectOption(options, value);
+};
+
+export const mapPartnerChargerDetailsHeaderContent = (fields, display) => {
+    const overstayStart = fields.overstayStart !== '' && fields.overstayStart != null
+        ? `${fields.overstayStart} min`
+        : '—';
+    const overstayCharge = fields.overstayCharges !== '' && fields.overstayCharges != null
+        ? String(fields.overstayCharges)
+        : '—';
+    return {
+        charger_id         : display(fields.chargerId),
+        station            : display(fields.stationName || fields.stationId),
+        admin_status       : display(fields.adminStatus),
+        charging_type      : display(fields.chargingType),
+        unit_price         : display(fields.unitPrice),
+        overstay_starts_in : overstayStart,
+        overstay_charge_per_min : overstayCharge,
+        charging_mode      : display(formatChargingModeLabel(fields.chargingMode)),
+        latitude           : display(fields.latitude),
+        longitude          : display(fields.longitude),
+        max_output_voltage : fields.outputVoltage !== '' && fields.outputVoltage != null
+            ? `${fields.outputVoltage} V`
+            : '—',
+    };
+};
 
 /** Session history rows on charger details */
 export const mapPartnerChargerSessionHistoryRows = (rows = [], chargerId) =>
@@ -464,13 +506,34 @@ export const formatPartnerStationChargerCount = (data = {}) => {
     return `${Number.isFinite(available) ? available : 0}/${total}`;
 };
 
+const formatListValue = (value) => {
+    if (Array.isArray(value)) return value.filter(Boolean).join(', ');
+    return value ?? '';
+};
+
+const readYesNo = (value) => {
+    if (value == null || value === '') return '';
+    const yes = value === true || value === 1 || value === '1'
+        || String(value).toLowerCase() === 'yes'
+        || String(value).toLowerCase() === 'true';
+    return yes ? 'Yes' : 'No';
+};
+
 /** Normalize partner-station-details API `data` for display */
 export const readPartnerStationDetails = (data = {}) => ({
     station_id       : data.station_id ?? '',
     station_name     : data.station_name ?? '',
     station_type     : data.station_type ?? '',
-    operator_name    : data.operator_name ?? '',
+    operator_name    : data.operated_by ?? data.operator_name ?? '',
+    operated_by      : data.operated_by ?? data.operator_name ?? '',
+    available_for    : data.available_for ?? '',
+    amenities        : formatListValue(data.amenities ?? data.station_amenities),
+    parking_free     : readYesNo(data.parking_free ?? data.is_parking_free),
+    parking_fee_per_hour : data.parking_fee_per_hour ?? data.parking_fee ?? '',
+    show_on_public_list : readYesNo(data.show_on_public_list),
     admin_status     : data.admin_status ?? data.station_status ?? '',
+    revenue          : data.revenue ?? data.total_revenue ?? '',
+    cover_image      : data.cover_image ?? data.station_image ?? '',
     no_of_chargers   : formatPartnerStationChargerCount(data),
     available_chargers : data.available_chargers ?? data.available_charger_count ?? '',
     charger_count    : data.charger_count ?? data.number_of_chargers ?? data.no_of_chargers ?? data.total_chargers ?? '',
@@ -488,7 +551,7 @@ export const readPartnerStationDetails = (data = {}) => ({
     plusx_revenue_share : data.plusx_revenue_share ?? '',
     customer_revenue_share : data.customer_revenue_share ?? '',
     operation_hour   : formatPartnerOperatingHours(data),
-    description      : data.description ?? '',
+    description      : data.description ?? data.station_description ?? '',
     created_at       : data.created_at ?? '',
     updated_at       : data.updated_at ?? '',
 });
