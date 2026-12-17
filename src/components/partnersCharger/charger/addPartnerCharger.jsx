@@ -414,262 +414,457 @@ const AddPartnerCharger = () => {
                                 </div>
                             )}
                         </div>
-                        {chargingType && (
-                            <div className={styles.row}>
-                                <div className={styles.addShopInputContainer}>
-                                    <label className={styles.addShopLabel} htmlFor="overstayStart">Overstay Starts In</label>
-                                    <input
-                                        type="text"
-                                        autoComplete="off"
-                                        id="overstayStart"
-                                        placeholder="Overstay Starts In (minutes)"
-                                        className={styles.inputField}
-                                        value={overstayStart}
-                                        onChange={(e) => {
-                                            const value = e.target.value;
-                                            if (/^\d*\.?\d*$/.test(value)) {
-                                                setOverstayStart(value);
-                                            }
-                                        }}
-                                    />
-                                    {errors.overstayStart && overstayStart === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayStart}</p>}
-                                </div>
-                                <div className={styles.addShopInputContainer}>
-                                    <label className={styles.addShopLabel} htmlFor="overstayCharges">Overstay Charge per Min</label>
-                                    <input
-                                        type="text"
-                                        autoComplete="off"
-                                        id="overstayCharges"
-                                        placeholder="Overstay Charge per Min"
-                                        className={styles.inputField}
-                                        value={overstayCharges}
-                                        onChange={(e) => {
-                                            const value = e.target.value;
-                                            if (/^\d*\.?\d*$/.test(value)) {
-                                                setOverstayCharges(value);
-                                            }
-                                        }}
-                                    />
-                                    {errors.overstayCharges && overstayCharges === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayCharges}</p>}
-                                </div>
-                            </div>
-                        )}
-                        {chargingType?.value === 'Paid' && (
-                            <div className={styles.row}>
-                                <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
-                                    <label className={styles.addShopLabel}>Charging Mode</label>
-                                    <Select
-                                        className={styles.addShopSelect}
-                                        options={chargingModeOptions}
-                                        value={chargingMode}
-                                        onChange={(selectedOption) => {
-                                            setChargingMode(selectedOption);
-                                            setErrors((prev) => ({ ...prev, chargingMode: '' }));
-                                        }}
-                                        placeholder="Select Charging Mode"
-                                        isClearable={true}
-                                        menuPortalTarget={document.body}
-                                        menuPosition="fixed"
-                                        styles={selectMenuStyles}
-                                    />
-                                    {errors.chargingMode && !chargingMode && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingMode}</p>}
-                                </div>
-                            </div>
-                        )}
                         <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel}>Station</label>
-                                <Select
-                                    className={styles.addShopSelect}
-                                    options={stationOptions}
-                                    value={station}
-                                    onChange={(selectedOption) => {
-                                        setStation(selectedOption);
-                                        setErrors((prev) => ({ ...prev, station: '' }));
-                                    }}
-                                    placeholder="Select Station"
-                                    isClearable={true}
-                                    menuPortalTarget={document.body}
-                                    menuPosition="fixed"
-                                    styles={selectMenuStyles}
-                                />
-                                {errors.station && !station && <p className={styles.error} style={{ color: 'red' }}>{errors.station}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="manufacturer">Manufacturer</label>
+                                <label className={styles.addShopLabel} htmlFor="overstayStart">Overstay Starts In</label>
                                 <input
                                     type="text"
                                     autoComplete="off"
-                                    id="manufacturer"
-                                    placeholder="Manufacturer"
+                                    id="overstayStart"
+                                    placeholder="Overstay Starts In (minutes)"
                                     className={styles.inputField}
-                                    value={manufacturer}
-                                    onChange={(e) => setManufacturer(e.target.value)}
-                                />
-                                {errors.manufacturer && manufacturer === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.manufacturer}</p>}
-                            </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="model">Model</label>
-                                <input
-                                    className={styles.inputField}
-                                    type="text"
-                                    autoComplete='off'
-                                    placeholder="Model"
-                                    value={model}
-                                    onChange={(e) => setModel(e.target.value)}
-                                />
-                                {errors.model && model === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.model}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="serialNumber">Serial Number</label>
-                                <input
-                                    type="text"
-                                    autoComplete="off"
-                                    id="serialNumber"
-                                    placeholder="Serial Number"
-                                    className={styles.inputField}
-                                    value={serialNumber}
-                                    onChange={(e) => setSerialNumber(e.target.value)}
-                                />
-                                {errors.serialNumber && serialNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.serialNumber}</p>}
-                            </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel}>Charger Type</label>
-                                <Select
-                                    className={styles.addShopSelect}
-                                    options={chargerTypeOptions}
-                                    value={chargerType}
-                                    onChange={(selectedOption) => {
-                                        setChargerType(selectedOption);
-                                        setErrors((prev) => ({ ...prev, chargerType: '' }));
-                                    }}
-                                    placeholder="Select Charger Type"
-                                    isClearable={true}
-                                    menuPortalTarget={document.body}
-                                    menuPosition="fixed"
-                                    styles={selectMenuStyles}
-                                />
-                                {errors.chargerType && !chargerType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerType}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel}>Connector Type</label>
-                                <Select
-                                    className={styles.addShopSelect}
-                                    options={connectorTypeOptions}
-                                    value={connectorType}
-                                    onChange={(selectedOption) => {
-                                        setConnectorType(selectedOption);
-                                        setErrors((prev) => ({ ...prev, connectorType: '' }));
-                                    }}
-                                    placeholder="Select Connector Type"
-                                    isClearable={true}
-                                    menuPortalTarget={document.body}
-                                    menuPosition="fixed"
-                                    styles={selectMenuStyles}
-                                />
-                                {errors.connectorType && !connectorType && <p className={styles.error} style={{ color: 'red' }}>{errors.connectorType}</p>}
-                            </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="noOfConnectors">Number of Guns</label>
-                                <input
-                                    type="text"
-                                    autoComplete="off"
-                                    id="noOfConnector"
-                                    placeholder="Number of Guns"
-                                    className={styles.inputField}
-                                    value={noOfConnector}
-                                    onChange={(e) => {
-                                    const value = e.target.value;
-                                        if (/^\d*\.?\d*$/.test(value)) {
-                                            setNoOfConnector(value);
-                                        }
-                                    }}
-                                />
-                                {errors.noOfConnector && noOfConnector === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.noOfConnector}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel}>Input Supply</label>
-                                <Select
-                                    className={styles.addShopSelect}
-                                    options={inputSupplyOption}
-                                    value={inputSupply}
-                                    onChange={(selectedOption) => {
-                                        setInputSupply(selectedOption);
-                                        setErrors((prev) => ({ ...prev, inputSupply: '' }));
-                                    }}
-                                    placeholder="Select Input Supply"
-                                    isClearable={true}
-                                    menuPortalTarget={document.body}
-                                    menuPosition="fixed"
-                                    styles={selectMenuStyles}
-                                />
-                                {errors.inputSupply && !inputSupply && <p className={styles.error} style={{ color: 'red' }}>{errors.inputSupply}</p>}
-                            </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="outputVoltage">Maximum Output Voltage (V)</label>
-                                <input
-                                    type="text"
-                                    autoComplete="off"
-                                    id="outputVoltage"
-                                    placeholder="Maximum Output Voltage (V)"
-                                    className={styles.inputField}
-                                    value={outputVoltage}
-                                    onChange={(e) => {
-                                    const value = e.target.value;
-                                        if (/^\d*\.?\d*$/.test(value)) {
-                                            setOutputVoltage(value);
-                                        }
-                                    }}
-                                />
-                                {errors.outputVoltage && outputVoltage === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.outputVoltage}</p>}
-                            </div>
-                            <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="latitude">Latitude</label>
-                                <input
-                                    type="text"
-                                    id="latitude"
-                                    autoComplete="off"
-                                    placeholder="Latitude"
-                                    className={styles.inputField}
-                                    value={latitude}
+                                    value={overstayStart}
                                     onChange={(e) => {
                                         const value = e.target.value;
-                                        if (/^-?\d*\.?\d{0,8}$/.test(value)) {
-                                            setLatitude(value);
+                                        if (/^\d*\.?\d*$/.test(value)) {
+                                            setOverstayStart(value);
                                         }
                                     }}
                                 />
-                                {errors.latitude && latitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.latitude}</p>}
+                                {errors.overstayStart && overstayStart === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayStart}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
-                                <label className={styles.addShopLabel} htmlFor="longitude">Longitude</label>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="overstayCharges">Overstay Charge per Min</label>
                                 <input
                                     type="text"
-                                    id="longitude"
                                     autoComplete="off"
-                                    placeholder="Longitude"
+                                    id="overstayCharges"
+                                    placeholder="Overstay Charge per Min"
                                     className={styles.inputField}
-                                    value={longitude}
+                                    value={overstayCharges}
                                     onChange={(e) => {
                                         const value = e.target.value;
-                                        if (/^-?\d*\.?\d{0,8}$/.test(value)) {
-                                            setLongitude(value);
+                                        if (/^\d*\.?\d*$/.test(value)) {
+                                            setOverstayCharges(value);
                                         }
                                     }}
                                 />
-                                {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
+                                {errors.overstayCharges && overstayCharges === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayCharges}</p>}
                             </div>
                         </div>
+                        {chargingType?.value === 'Paid' ? (
+                            <>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Charging Mode</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={chargingModeOptions}
+                                            value={chargingMode}
+                                            onChange={(selectedOption) => {
+                                                setChargingMode(selectedOption);
+                                                setErrors((prev) => ({ ...prev, chargingMode: '' }));
+                                            }}
+                                            placeholder="Select Charging Mode"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.chargingMode && !chargingMode && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingMode}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Station</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={stationOptions}
+                                            value={station}
+                                            onChange={(selectedOption) => {
+                                                setStation(selectedOption);
+                                                setErrors((prev) => ({ ...prev, station: '' }));
+                                            }}
+                                            placeholder="Select Station"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.station && !station && <p className={styles.error} style={{ color: 'red' }}>{errors.station}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="manufacturer">Manufacturer</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="manufacturer"
+                                            placeholder="Manufacturer"
+                                            className={styles.inputField}
+                                            value={manufacturer}
+                                            onChange={(e) => setManufacturer(e.target.value)}
+                                        />
+                                        {errors.manufacturer && manufacturer === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.manufacturer}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="model">Model</label>
+                                        <input
+                                            className={styles.inputField}
+                                            type="text"
+                                            autoComplete='off'
+                                            placeholder="Model"
+                                            value={model}
+                                            onChange={(e) => setModel(e.target.value)}
+                                        />
+                                        {errors.model && model === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.model}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="serialNumber">Serial Number</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="serialNumber"
+                                            placeholder="Serial Number"
+                                            className={styles.inputField}
+                                            value={serialNumber}
+                                            onChange={(e) => setSerialNumber(e.target.value)}
+                                        />
+                                        {errors.serialNumber && serialNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.serialNumber}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Charger Type</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={chargerTypeOptions}
+                                            value={chargerType}
+                                            onChange={(selectedOption) => {
+                                                setChargerType(selectedOption);
+                                                setErrors((prev) => ({ ...prev, chargerType: '' }));
+                                            }}
+                                            placeholder="Select Charger Type"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.chargerType && !chargerType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerType}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Connector Type</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={connectorTypeOptions}
+                                            value={connectorType}
+                                            onChange={(selectedOption) => {
+                                                setConnectorType(selectedOption);
+                                                setErrors((prev) => ({ ...prev, connectorType: '' }));
+                                            }}
+                                            placeholder="Select Connector Type"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.connectorType && !connectorType && <p className={styles.error} style={{ color: 'red' }}>{errors.connectorType}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="noOfConnectors">Number of Guns</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="noOfConnector"
+                                            placeholder="Number of Guns"
+                                            className={styles.inputField}
+                                            value={noOfConnector}
+                                            onChange={(e) => {
+                                            const value = e.target.value;
+                                                if (/^\d*\.?\d*$/.test(value)) {
+                                                    setNoOfConnector(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.noOfConnector && noOfConnector === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.noOfConnector}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Input Supply</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={inputSupplyOption}
+                                            value={inputSupply}
+                                            onChange={(selectedOption) => {
+                                                setInputSupply(selectedOption);
+                                                setErrors((prev) => ({ ...prev, inputSupply: '' }));
+                                            }}
+                                            placeholder="Select Input Supply"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.inputSupply && !inputSupply && <p className={styles.error} style={{ color: 'red' }}>{errors.inputSupply}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="outputVoltage">Maximum Output Voltage (V)</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="outputVoltage"
+                                            placeholder="Maximum Output Voltage (V)"
+                                            className={styles.inputField}
+                                            value={outputVoltage}
+                                            onChange={(e) => {
+                                            const value = e.target.value;
+                                                if (/^\d*\.?\d*$/.test(value)) {
+                                                    setOutputVoltage(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.outputVoltage && outputVoltage === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.outputVoltage}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="latitude">Latitude</label>
+                                        <input
+                                            type="text"
+                                            id="latitude"
+                                            autoComplete="off"
+                                            placeholder="Latitude"
+                                            className={styles.inputField}
+                                            value={latitude}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                                    setLatitude(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.latitude && latitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.latitude}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="longitude">Longitude</label>
+                                        <input
+                                            type="text"
+                                            id="longitude"
+                                            autoComplete="off"
+                                            placeholder="Longitude"
+                                            className={styles.inputField}
+                                            value={longitude}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                                    setLongitude(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Station</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={stationOptions}
+                                            value={station}
+                                            onChange={(selectedOption) => {
+                                                setStation(selectedOption);
+                                                setErrors((prev) => ({ ...prev, station: '' }));
+                                            }}
+                                            placeholder="Select Station"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.station && !station && <p className={styles.error} style={{ color: 'red' }}>{errors.station}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="manufacturer">Manufacturer</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="manufacturer"
+                                            placeholder="Manufacturer"
+                                            className={styles.inputField}
+                                            value={manufacturer}
+                                            onChange={(e) => setManufacturer(e.target.value)}
+                                        />
+                                        {errors.manufacturer && manufacturer === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.manufacturer}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="model">Model</label>
+                                        <input
+                                            className={styles.inputField}
+                                            type="text"
+                                            autoComplete='off'
+                                            placeholder="Model"
+                                            value={model}
+                                            onChange={(e) => setModel(e.target.value)}
+                                        />
+                                        {errors.model && model === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.model}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="serialNumber">Serial Number</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="serialNumber"
+                                            placeholder="Serial Number"
+                                            className={styles.inputField}
+                                            value={serialNumber}
+                                            onChange={(e) => setSerialNumber(e.target.value)}
+                                        />
+                                        {errors.serialNumber && serialNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.serialNumber}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Charger Type</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={chargerTypeOptions}
+                                            value={chargerType}
+                                            onChange={(selectedOption) => {
+                                                setChargerType(selectedOption);
+                                                setErrors((prev) => ({ ...prev, chargerType: '' }));
+                                            }}
+                                            placeholder="Select Charger Type"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.chargerType && !chargerType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerType}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Connector Type</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={connectorTypeOptions}
+                                            value={connectorType}
+                                            onChange={(selectedOption) => {
+                                                setConnectorType(selectedOption);
+                                                setErrors((prev) => ({ ...prev, connectorType: '' }));
+                                            }}
+                                            placeholder="Select Connector Type"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.connectorType && !connectorType && <p className={styles.error} style={{ color: 'red' }}>{errors.connectorType}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="noOfConnectors">Number of Guns</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="noOfConnector"
+                                            placeholder="Number of Guns"
+                                            className={styles.inputField}
+                                            value={noOfConnector}
+                                            onChange={(e) => {
+                                            const value = e.target.value;
+                                                if (/^\d*\.?\d*$/.test(value)) {
+                                                    setNoOfConnector(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.noOfConnector && noOfConnector === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.noOfConnector}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel}>Input Supply</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={inputSupplyOption}
+                                            value={inputSupply}
+                                            onChange={(selectedOption) => {
+                                                setInputSupply(selectedOption);
+                                                setErrors((prev) => ({ ...prev, inputSupply: '' }));
+                                            }}
+                                            placeholder="Select Input Supply"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
+                                        />
+                                        {errors.inputSupply && !inputSupply && <p className={styles.error} style={{ color: 'red' }}>{errors.inputSupply}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="outputVoltage">Maximum Output Voltage (V)</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="outputVoltage"
+                                            placeholder="Maximum Output Voltage (V)"
+                                            className={styles.inputField}
+                                            value={outputVoltage}
+                                            onChange={(e) => {
+                                            const value = e.target.value;
+                                                if (/^\d*\.?\d*$/.test(value)) {
+                                                    setOutputVoltage(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.outputVoltage && outputVoltage === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.outputVoltage}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="latitude">Latitude</label>
+                                        <input
+                                            type="text"
+                                            id="latitude"
+                                            autoComplete="off"
+                                            placeholder="Latitude"
+                                            className={styles.inputField}
+                                            value={latitude}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                                    setLatitude(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.latitude && latitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.latitude}</p>}
+                                    </div>
+                                </div>
+                                <div className={styles.row}>
+                                    <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                                        <label className={styles.addShopLabel} htmlFor="longitude">Longitude</label>
+                                        <input
+                                            type="text"
+                                            id="longitude"
+                                            autoComplete="off"
+                                            placeholder="Longitude"
+                                            className={styles.inputField}
+                                            value={longitude}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                                    setLongitude(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </div>
 
                     <div className={styles.formSectionBlock}>
