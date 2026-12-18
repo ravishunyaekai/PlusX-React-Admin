@@ -88,6 +88,10 @@ const ChargerBookingList = () => {
     const [rowOptions, setRowOptions]    = useState([10, 25, 50, 100]);
     const [rowSelected, setARowSelected] = useState(10);
 
+    const [selectedVanId, setSelectedVanId]   = useState(null);
+    const [vanList, setVanList]               = useState([]);
+    const [isVanModalOpen, setIsVanModalOpen] = useState(false);
+
     const handleCancelClick = (bookingId, riderId) => {
         setSelectedBookingId(bookingId);
         setSelectedRiderId(riderId)
@@ -309,6 +313,54 @@ const ChargerBookingList = () => {
     const handleRowperPagePage = (limit) => {
         setARowSelected(limit);
     };
+    // Assign van FUnction
+    const openVanModal = (bookingId) => {
+        const vanObj = {
+            userId       : userDetails?.user_id,
+            email        : userDetails?.email,
+            // service_type : 'Portable Charger',
+        };
+        postRequestWithToken('all-pod-device', vanObj, async (response) => {
+            if (response.code === 200) {
+                setVanList(response?.data ?? []);
+            } else {
+                console.log('error in home-charging-van-list api', response);
+            }
+        });
+        setSelectedBookingId(bookingId);
+        setIsVanModalOpen(true);
+    };
+    const closeVanModal = () => {
+        setIsVanModalOpen(false);
+        setSelectedBookingId(null);
+        setSelectedVanId(null);
+    };
+    const handleVanSelect = (vanId) => {
+        setSelectedVanId(vanId);
+    };
+    const assignVan = () => {
+        const obj = {
+            userId     : userDetails?.user_id,
+            email      : userDetails?.email,
+            pod_id     : selectedVanId,
+            booking_id : selectedBookingId,
+        };
+        postRequestWithToken('charger-booking-assign-van', obj, async (response) => {
+            if (response.code === 200) {
+                const message = Array.isArray(response.message) ? response.message[0] : response.message;
+                toast(message, { type: 'success' });
+                setIsVanModalOpen(false);
+                setSelectedVanId(null);
+                setTimeout(() => {
+                    fetchList(currentPage, filters, rowSelected);
+                }, 2000);
+            } else {
+                const message = Array.isArray(response.message) ? response.message[0] : response.message;
+                toast(message, { type: 'error' });
+                console.log('error in charger-booking-assign-van', response);
+            }
+        });
+    };
     return (
         <div className='main-container'>
             <SubHeader
@@ -335,13 +387,13 @@ const ChargerBookingList = () => {
             {loading ? <Loader /> :
                 chargerBookingList.length === 0 ? (
                     <EmptyList
-                        tableHeaders={["Booking Date", "Schedule Date", "Schedule Time", "Booking ID", "Customer Name", "Area", "Status", "Driver Name", "Driver Assign", "Action", ""]}
+                        tableHeaders={["Booking Date", "Schedule Date", "Schedule Time", "Booking ID", "Customer Name", "Area", "Status", "Driver Name", "Driver Assign", "Van Assign","Action", ""]}
                         message="No data available"
                     />
                 ) : (  // "Service Name", , format : (time) => moment(time).format('hh:mm A')  area
                 <>
                     <List
-                        tableHeaders={["Booking Date", "Schedule Date", "Schedule Time", "Booking ID", "Customer Name", "Area", "Status", "Driver Name", "Driver Assign", "Action",""]}
+                        tableHeaders={["Booking Date", "Schedule Date", "Schedule Time", "Booking ID", "Customer Name", "Area", "Status", "Driver Name", "Driver Assign", "Van Assign","Action",""]}
                         listData={chargerBookingList}
                         keyMapping={[
                             { key: 'created_at', label: 'Date & Time', format: (date) => moment(date).format('DD MMM YYYY') },
@@ -415,8 +467,27 @@ const ChargerBookingList = () => {
                                         />
                                     ) : null;
                                 }
-                            },
-                            {
+                            }, {
+                                key         : 'van_assign',
+                                label       : 'Van Assign',
+                                relatedKeys : ['status', 'pod_id'],
+                                format      : (data, key, relatedKeys) => {
+                                    const isBookingConfirmed = ['CNF', 'A'].includes(data[relatedKeys[0]]);
+                                    const vanId = data.pod_id;
+
+                                    if (vanId) {
+                                        return <span>{vanId}</span>;
+                                    }
+                                    return isBookingConfirmed && userDetails.departmentId == 1 ? (
+                                        <img
+                                            src={AddDriver}
+                                            className="logo"
+                                            onClick={() => openVanModal(data.booking_id)}
+                                            alt="Assign Van"
+                                        />
+                                    ) : null;
+                                }
+                            }, {
                                 key: 'action',
                                 label: 'Action',
                                 relatedKeys: ['status'], 
@@ -479,7 +550,17 @@ const ChargerBookingList = () => {
                 onSelectDriver={handleDriverSelect}
                 onAssignDriver={assignDriver}
             />
-
+            <Custommodal
+                isOpen={isVanModalOpen}
+                onClose={closeVanModal}
+                itemList={vanList}
+                bookingId={selectedBookingId}
+                selectTitle="Select Van"
+                idKey="value"
+                nameKey="label"
+                onSelectItem={handleVanSelect}
+                onAssign={assignVan}
+            />
             {showPopup && (
                 <ModalAssign
                     isOpen={showPopup}

@@ -194,7 +194,7 @@ const AccordionFilter = ({ type, isOpen, fetchFilteredData, dynamicFilters, filt
                                                 </div>
                                             ))}
                                             {/* type == 'Portable Charger Booking List' */}
-                                            { (type == 'Mobile & Portable EV Charging Service Booking List' ) && (
+                                            {/* { (type == 'Mobile & Portable EV Charging Service Booking List' ) && (
                                                 <div className={`col-xl-4 col-lg-6 col-12 ${styles.selectItem}`} >
                                                     <label className={styles.filterLabel} htmlFor="date_filter">Search Area</label>
                                                     <div className={styles.selectSearch}>
@@ -214,7 +214,7 @@ const AccordionFilter = ({ type, isOpen, fetchFilteredData, dynamicFilters, filt
                                                         />
                                                     </div>
                                                 </div>  
-                                            )}
+                                            )} */}
                                             {/* type == 'Portable Charger Booking List' */}
                                             { (type == 'Mobile & Portable EV Charging Service Booking List' || type == "Pick & Drop Booking List" || type == "EV Road Assitance Booking List") && (
                                                 <div className={`col-xl-4 col-lg-6 col-12 ${styles.selectItem}`}  style={{ position: 'relative', }}>

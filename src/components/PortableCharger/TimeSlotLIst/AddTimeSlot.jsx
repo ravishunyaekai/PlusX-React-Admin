@@ -84,36 +84,6 @@ const AddPortableChargerTimeSlot = () => {
         setTimeSlots(newTimeSlots);
     };
 
-    // const validateForm = () => {
-    //     const newErrors = timeSlots.map((slot) => {
-    //         const errors = {};
-
-    //         if (!slot.date) {
-    //             errors.date = "Date is required";
-    //         }
-
-    //         if (!slot.startTime) {
-    //             errors.startTime = "Start time is required";
-    //         }
-
-    //         if (!slot.endTime) {
-    //             errors.endTime = "End time is required";
-    //         }
-
-    //         if (!slot.bookingLimit) {
-    //             errors.bookingLimit = "Booking limit is required";
-    //         } else if (isNaN(slot.bookingLimit) || slot.bookingLimit <= 0) {
-    //             errors.bookingLimit = "Booking limit must be a positive number";
-    //         }
-
-    //         return errors;
-    //     });
-
-    //     setErrors(newErrors);
-    //     return newErrors.every((error) => Object.keys(error).length === 0);
-    // };
-
-
     const validateForm = () => {
         const errors = [];
         if (!date) {
@@ -148,11 +118,6 @@ const AddPortableChargerTimeSlot = () => {
             const obj = {
                 userId: userDetails?.user_id,
                 email: userDetails?.email,
-                // slot_date     : timeSlots.map(slot => slot.date ? dayjs(slot.date).format("DD-MM-YYYY") : ''),
-                // start_time    : timeSlots.map(slot => slot.startTime),
-                // end_time      : timeSlots.map(slot => slot.endTime),
-                // booking_limit : timeSlots.map(slot => slot.bookingLimit),
-
                 slot_date,
                 start_time,
                 end_time,

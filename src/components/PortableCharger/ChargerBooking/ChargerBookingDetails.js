@@ -87,12 +87,16 @@ const ChargerBookingDetails = () => {
         price         : "Price",
         // serviceName   : "Service Name",
         vehicle        : "Vehicle",
+        podId           : "Van Number",
+        podName         : "Van Name",
     }
     const sectionContent1 = {
         bookingStatus : statusMapping[bookingDetails?.status] || bookingDetails?.status,
         // serviceName : bookingDetails?.service_name,
         price         : bookingDetails?.service_price ? `${ ( bookingDetails?.service_price / 100).toFixed(2) } AED` : '0 AED',
         vehicle        : bookingDetails?.vehicle_data,
+        podId           : bookingDetails?.pod_id,
+        podName         : bookingDetails?.pod_name,
     }
     const sectionTitles2 = {
         address       : "Address",
