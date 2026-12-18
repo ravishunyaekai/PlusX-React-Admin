@@ -163,17 +163,16 @@ const OfflineLeadsList = () => {
             {loading ? <Loader /> :          
                 offlineLeadsList.length === 0 ? (
                     <EmptyList
-                        tableHeaders={["Booking Date", "Booking Completed Date", "Booking ID", "Customer Name", "Price", "Status", "Driver Name", "Action",""]}
+                        tableHeaders={["Booking Date", "Booking ID", "Customer Name", "Price", "Status", "Driver Name", "Action",""]}
                         message="No data available"
                     />
                 ) : (
                 <>
                     <List
-                        tableHeaders={["Booking Date", "Booking Completed Date", "Booking ID", "Customer Name", "Price", "Status", "Driver Name", "Action",""]}
+                        tableHeaders={["Booking Date", "Booking ID", "Customer Name", "Price", "Status", "Driver Name", "Action",""]}
                         listData={offlineLeadsList}
                         keyMapping={[
                             { key: 'booking_date', label: 'Booking Date', format: (date) => date ? moment(date).format('DD MMM YYYY') : '-' },
-                            { key: 'booking_completed_date', label: 'Booking Completed Date', format: (date) => date ? moment(date).format('DD MMM YYYY') : '-' },
                             { key: 'request_id', label: 'Order ID' },
                             { key: 'name', label: 'Customer Name' },
                             { key: 'price', label: 'Price', format: (price) => (price != null && price !== '' ? `AED ${Number(price).toFixed(2)}` : '0') },
