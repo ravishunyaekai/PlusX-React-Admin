@@ -579,6 +579,37 @@ const EditPartnerStation = () => {
         event.target.value = '';
     };
 
+    const handleImagesChange = (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (!files.length) return;
+
+        const list = [...files];
+        if (!coverImage) {
+            setCoverImage(list.shift());
+        }
+        setGalleryFiles((prev) => [...prev, ...list]);
+    };
+
+    const handleSelectCover = (galleryIndex) => {
+        const newCover = galleryFiles[galleryIndex];
+        setGalleryFiles((prev) => {
+            const copy = [...prev];
+            copy[galleryIndex] = coverImage;
+            return copy;
+        });
+        setCoverImage(newCover);
+    };
+
+    const handleRemoveCover = () => {
+        if (galleryFiles.length) {
+            setCoverImage(galleryFiles[0]);
+            setGalleryFiles((prev) => prev.slice(1));
+        } else {
+            setCoverImage(null);
+        }
+    };
+
     const handleRemoveGalleryImage = (index) => {
         setGalleryFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
     };
@@ -1058,6 +1089,67 @@ const EditPartnerStation = () => {
                     )}
 
                     <div className={styles.fileUpload}>
+                        <label className={styles.fileLabel}>Cover &amp; Station Gallery</label>
+                        <input type="file" id="imagesUpload" accept=".jpeg,.jpg" multiple onChange={handleImagesChange} style={{ display: 'none' }} />
+
+                        {!coverImage ? (
+                            <div className={styles.fileDropZone}>
+                                <label htmlFor="imagesUpload" className={styles.fileUploadLabel}>
+                                    <img src={UploadIcon} alt="Upload Icon" className={styles.uploadIcon} />
+                                    <p>Select Files to Upload <br /> or Drag & Drop, Copy & Paste Files</p>
+                                </label>
+                            </div>
+                        ) : (
+                            <div className={styles.gallerySection}>
+                                <p className={styles.galleryHint}>
+                                    Upload images ( jpg/jpeg/png format) and choose one as the cover.
+                                </p>
+
+                                <div className={styles.galleryGrid}>
+                                    <div className={styles.card}>
+                                        <div className={`${styles.slot} ${styles.coverSlot}`}>
+                                            <img src={stationImageUrl(coverImage)} alt="Cover" className={styles.slotImage} />
+                                            <span className={styles.coverBadge}>Cover</span>
+                                            <button type="button" className={styles.removeButton} onClick={handleRemoveCover}>
+                                                <AiOutlineClose size={20} style={{ padding: '2px' }} />
+                                            </button>
+                                        </div>
+                                        <label className={styles.radioLabel}>
+                                            <input type="radio" name="coverImage" checked readOnly />
+                                            Use as cover
+                                        </label>
+                                    </div>
+
+                                    {galleryFiles.map((image, index) => (
+                                        <div className={styles.card} key={index}>
+                                            <div className={`${styles.slot} ${styles.gallerySlot}`}>
+                                                <img src={stationImageUrl(image)} alt={`Gallery ${index + 1}`} className={styles.slotImage} />
+                                                <button type="button" className={styles.removeButton} onClick={() => handleRemoveGalleryImage(index)}>
+                                                    <AiOutlineClose size={20} style={{ padding: '2px' }} />
+                                                </button>
+                                            </div>
+                                            <label className={styles.radioLabel}>
+                                                <input
+                                                    type="radio"
+                                                    name="coverImage"
+                                                    checked={false}
+                                                    onChange={() => handleSelectCover(index)}
+                                                />
+                                                Use as cover Image
+                                            </label>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <label htmlFor="imagesUpload" className={styles.uploadButton}>
+                                    <img src={UploadIcon} alt="" className={styles.uploadBtnIcon} />
+                                    Upload image
+                                </label>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* <div className={styles.fileUpload}>
                         <label className={styles.fileLabel}>Cover Image</label>
                         <div className={styles.fileDropZone}>
                             <input
@@ -1111,7 +1203,7 @@ const EditPartnerStation = () => {
                                 ))}
                             </div>
                         )}
-                    </div>
+                    </div> */}
 
                     <div className={styles.editButton}>
                         <button type="button" className={styles.editCancelBtn} onClick={() => handleCancel()}>Cancel</button>

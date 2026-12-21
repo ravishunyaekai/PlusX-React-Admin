@@ -157,7 +157,8 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
     const [sessionAllocation, setSessionAllocation] = useState('');
     const [allocatedTime, setAllocatedTime] = useState('');
     const [kwhAllocated, setKwhAllocated] = useState('');
-    // const [extraCharge, setExtraCharge] = useState('');
+    const [sessionTimeLimit, setSessionTimeLimit] = useState('');
+    const [sessionkwhLimit, setSessionkwhLimit] = useState('');
 
     const getLocalMobile = (phone = contactNumber, country = phoneCountry) => {
         if (!phone || !country?.dialCode) return '';
@@ -338,6 +339,8 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
             monthly_session_allocation : sessionAllocation,
             allocated_time_minutes     : allocatedTime,
             kwh_allocation_per_month   : kwhAllocated,
+            session_time_limit         : sessionTimeLimit,
+            session_kwh_limit          : sessionkwhLimit,
             // extra_charge_per_min_aed   : extraCharge,
         };
         if (isEdit) payload.customer_id = String(routeCustomerId).trim();
@@ -785,13 +788,39 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                     onChange={(e) => handleDecimalInput(e.target.value, setKwhAllocated)}
                                 />
                             </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="sessionTimeLimit">Per Session Time Limit</label>
+                                <input
+                                    id="sessionTimeLimit"
+                                    type="text"
+                                    autoComplete="off"
+                                    placeholder="Per Session Time Limit"
+                                    className={styles.inputField}
+                                    value={sessionTimeLimit}
+                                    onChange={(e) => handleDecimalInput(e.target.value, setSessionTimeLimit)}
+                                />
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                                <label className={styles.addShopLabel} htmlFor="sessionkwhLimit">Per Session KWh Limit</label>
+                                <input
+                                    id="sessionkwhLimit"
+                                    type="text"
+                                    autoComplete="off"
+                                    placeholder="Per Session KWh Limit"
+                                    className={styles.inputField}
+                                    value={sessionkwhLimit}
+                                    onChange={(e) => handleDecimalInput(e.target.value, setSessionkwhLimit)}
+                                />
+                            </div>
                             {/* <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel} htmlFor="extraCharge">Extra Charge/Min Over Allocated Time (AED)</label>
+                                <label className={styles.addShopLabel} htmlFor="extraCharge">Per Session Time Limit</label>
                                 <input
                                     id="extraCharge"
                                     type="text"
                                     autoComplete="off"
-                                    placeholder="Extra Charge/Min Over Allocated Time (AED)"
+                                    placeholder="Per Session Time Limit"
                                     className={styles.inputField}
                                     value={extraCharge}
                                     onChange={(e) => handleDecimalInput(e.target.value, setExtraCharge)}
