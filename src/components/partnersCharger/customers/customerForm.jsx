@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Select from 'react-select';
 import { MultiSelect } from 'react-multi-select-component';
 import { AiOutlineClose } from 'react-icons/ai';
@@ -100,6 +100,8 @@ const matchSelectOption = (options, candidate) => {
     return options.find((option) => (
         String(option.value ?? '').trim().toLowerCase() === normalized
         || String(option.label ?? '').trim().toLowerCase() === normalized
+        || String(option.name ?? '').trim().toLowerCase() === normalized
+        || String(option.code ?? '').trim().toLowerCase() === normalized
     )) || null;
 };
 
@@ -158,6 +160,19 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
     const [allocatedTime, setAllocatedTime] = useState('');
     const [kwhAllocated, setKwhAllocated] = useState('');
     // const [extraCharge, setExtraCharge] = useState('');
+    const formValuesRef = useRef({});
+    const lastLookupKeyRef = useRef('');
+    const lookupTimerRef = useRef(null);
+    const lookupSeqRef = useRef(0);
+    const autoFilledRef = useRef({
+        customerName : false,
+        email        : false,
+        emirates     : false,
+        address      : false,
+        contactNumber: false,
+        vehicles     : false,
+    });
+    const lastLookupVehiclesRef = useRef(null);
 
     const getLocalMobile = (phone = contactNumber, country = phoneCountry) => {
         if (!phone || !country?.dialCode) return '';
@@ -170,6 +185,12 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
             next[index] = { ...next[index], ...updates };
             return next;
         });
+    };
+
+    const handleVehicleFieldChange = (index, updates, errorFields = []) => {
+        markFieldEdited('vehicles');
+        updateVehicleAt(index, updates);
+        if (errorFields.length) clearVehicleFieldErrors(index, errorFields);
     };
 
     const clearVehicleFieldErrors = (index, fields = []) => {
@@ -205,6 +226,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
     };
 
     const handleVehicleTypeChange = (index, selectedOption) => {
+        markFieldEdited('vehicles');
         updateVehicleAt(index, {
             vehicleType        : selectedOption,
             vehicleMake        : null,
@@ -217,6 +239,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
     };
 
     const handleVehicleMakeChange = (index, selectedOption) => {
+        markFieldEdited('vehicles');
         updateVehicleAt(index, {
             vehicleMake        : selectedOption,
             vehicleModel       : null,
@@ -225,9 +248,13 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
         clearVehicleFieldErrors(index, ['vehicleMake', 'vehicleModel']);
     };
 
-    const addVehicle = () => setVehicles((prev) => [...prev, createEmptyVehicle()]);
+    const addVehicle = () => {
+        markFieldEdited('vehicles');
+        setVehicles((prev) => [...prev, createEmptyVehicle()]);
+    };
 
     const handleRemoveVehicle = (index) => {
+        markFieldEdited('vehicles');
         setVehicles((prev) => prev.filter((_, i) => i !== index));
     };
 
@@ -369,15 +396,16 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
         }
         setVehicles(rawList.map(() => createEmptyVehicle()));
         rawList.forEach((raw, index) => {
+            const vehicleType = String(raw.vehicle_type || '').trim();
             updateVehicleAt(index, {
-                vehicleType          : matchSelectOption(vehicleTypeOptions, raw.vehicle_type),
+                vehicleType          : matchSelectOption(vehicleTypeOptions, vehicleType),
                 vehicleSpecification : matchSelectOption(vehicleSpecificationOptions, raw.vehicle_specification),
                 plateEmirates        : matchSelectOption(plateOptions, raw.vehicle_emirates || raw.emirates),
                 plateCode            : raw.vehicle_code || raw.plate_code || '',
                 plateNumber          : raw.vehicle_number || raw.plate_number || '',
             });
-            if (raw.vehicle_type) {
-                fetchVehicleList(raw.vehicle_type, index, raw.vehicle_make, raw.vehicle_model);
+            if (vehicleType && vehicleType.toLowerCase() !== 'none') {
+                fetchVehicleList(vehicleType, index, raw.vehicle_make, raw.vehicle_model);
             }
         });
     };
@@ -411,6 +439,166 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
         hydrateVehicles(data, plateOptions);
     };
 
+    const vehiclesAreEmpty = (rows = []) => (
+        !rows.length || rows.every((vehicle) => !isVehicleRowPartial(vehicle))
+    );
+
+    const markFieldEdited = (field) => {
+        autoFilledRef.current[field] = false;
+    };
+
+    const applyRiderLookupData = (rider) => {
+        if (!rider) return;
+        const current = formValuesRef.current;
+        const filled = autoFilledRef.current;
+        const cleared = {};
+
+        const riderName = String(rider.customer_name || '').trim();
+        if (riderName && (!String(current.customerName || '').trim() || filled.customerName)) {
+            setCustomerName(riderName);
+            filled.customerName = true;
+            cleared.customerName = '';
+        }
+
+        const riderEmail = String(rider.email || rider.customer_email || '').trim();
+        if (riderEmail && (!String(current.email || '').trim() || filled.email)) {
+            setEmail(riderEmail.slice(0, 50));
+            filled.email = true;
+            cleared.email = '';
+        }
+
+        const riderAddress = String(rider.address || '').trim();
+        if (riderAddress && (!String(current.address || '').trim() || filled.address)) {
+            setAddress(riderAddress);
+            filled.address = true;
+        }
+
+        const riderEmirates = String(rider.emirates || '').trim();
+        if (riderEmirates && (!current.emirates || filled.emirates)) {
+            const match = matchSelectOption(emiratesOptions, riderEmirates);
+            if (match) {
+                setEmirates(match);
+                filled.emirates = true;
+            }
+        }
+
+        const localMobile = getLocalMobile(current.contactNumber, current.phoneCountry);
+        const riderMobile = String(rider.mobile_number || '').replace(/\D/g, '');
+        if (riderMobile && (!localMobile || filled.contactNumber)) {
+            const riderDial = String(rider.country_code || '+971').replace(/\D/g, '') || '971';
+            setContactNumber(`${riderDial}${riderMobile}`);
+            setPhoneCountry((prev) => ({ ...prev, dialCode: riderDial }));
+            filled.contactNumber = true;
+            cleared.contactNumber = '';
+        }
+
+        const riderVehicles = parseList(rider.vehicles);
+        if (riderVehicles.length && (vehiclesAreEmpty(current.vehicles) || filled.vehicles)) {
+            lastLookupVehiclesRef.current = riderVehicles;
+            hydrateVehicles({ vehicles: riderVehicles }, current.plateEmiratesOptions || plateEmiratesOptions);
+            filled.vehicles = true;
+            cleared.vehicles = '';
+        }
+
+        if (Object.keys(cleared).length > 0) {
+            setErrors((prev) => ({ ...prev, ...cleared }));
+        }
+    };
+
+    const lookupRider = ({ mobile, customerEmail }) => {
+        if (isEdit) return;
+        const mobileNo = String(mobile || '').trim();
+        const emailId  = String(customerEmail || '').trim();
+        const hasMobile = mobileNo.length >= MIN_MOBILE_DIGITS;
+        const hasEmail  = EMAIL_REGEX.test(emailId);
+        if (!hasMobile && !hasEmail) return;
+
+        const key = `${hasMobile ? mobileNo : ''}|${hasEmail ? emailId.toLowerCase() : ''}`;
+        if (key === lastLookupKeyRef.current) return;
+        lastLookupKeyRef.current = key;
+
+        const seq = ++lookupSeqRef.current;
+        const payload = {
+            userId : userDetails?.user_id,
+            email  : userDetails?.email,
+        };
+        if (hasMobile) payload.mobile_number = mobileNo;
+        if (hasEmail) payload.customer_email = emailId;
+
+        postRequestWithToken('partner-customer-rider-lookup', payload, (response) => {
+            if (seq !== lookupSeqRef.current) return;
+            if (response.code === 200 && Number(response.found) === 1 && response.data) {
+                applyRiderLookupData(response.data);
+            }
+        });
+    };
+
+    const scheduleRiderLookup = (payload) => {
+        if (isEdit) return;
+        if (lookupTimerRef.current) clearTimeout(lookupTimerRef.current);
+        lookupTimerRef.current = setTimeout(() => lookupRider(payload), 400);
+    };
+
+    const handlePhoneChange = (phone, country) => {
+        setContactNumber(phone);
+        setPhoneCountry(country);
+        markFieldEdited('contactNumber');
+        setErrors((prev) => ({ ...prev, contactNumber: '' }));
+        const localMobile = phone.startsWith(country.dialCode)
+            ? phone.slice(country.dialCode.length)
+            : phone;
+        if (localMobile.length >= MIN_MOBILE_DIGITS || EMAIL_REGEX.test(email)) {
+            scheduleRiderLookup({ mobile: localMobile, customerEmail: email });
+        } else {
+            lastLookupKeyRef.current = '';
+            lookupSeqRef.current += 1;
+        }
+    };
+
+    const handlePhoneBlur = () => {
+        lookupRider({ mobile: getLocalMobile(), customerEmail: email });
+    };
+
+    const handleEmailChange = (e) => {
+        const value = e.target.value.slice(0, 50);
+        setEmail(value);
+        markFieldEdited('email');
+        setErrors((prev) => ({ ...prev, email: '' }));
+        if (EMAIL_REGEX.test(value) || getLocalMobile().length >= MIN_MOBILE_DIGITS) {
+            scheduleRiderLookup({ mobile: getLocalMobile(), customerEmail: value });
+        } else {
+            lastLookupKeyRef.current = '';
+        }
+    };
+
+    const handleEmailBlur = () => {
+        lookupRider({ mobile: getLocalMobile(), customerEmail: email });
+    };
+
+    useEffect(() => {
+        formValuesRef.current = {
+            customerName,
+            email,
+            emirates,
+            address,
+            contactNumber,
+            phoneCountry,
+            vehicles,
+            plateEmiratesOptions,
+        };
+    }, [customerName, email, emirates, address, contactNumber, phoneCountry, vehicles, plateEmiratesOptions]);
+
+    useEffect(() => () => {
+        if (lookupTimerRef.current) clearTimeout(lookupTimerRef.current);
+    }, []);
+
+    useEffect(() => {
+        if (isEdit || !autoFilledRef.current.vehicles || !lastLookupVehiclesRef.current || !plateEmiratesOptions.length) {
+            return;
+        }
+        hydrateVehicles({ vehicles: lastLookupVehiclesRef.current }, plateEmiratesOptions);
+    }, [plateEmiratesOptions]);
+
     useEffect(() => {
         if (!userDetails || !userDetails.access_token) {
             navigate('/login');
@@ -432,6 +620,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                     ...item,
                     value : item.code || item.value,
                     label : item.code || item.label,
+                    name  : item.label || item.location_name || '',
                 })));
             }
         });
@@ -485,7 +674,10 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                     placeholder="Customer Name"
                                     className={styles.inputField}
                                     value={customerName}
-                                    onChange={(e) => setCustomerName(e.target.value)}
+                                    onChange={(e) => {
+                                        setCustomerName(e.target.value);
+                                        markFieldEdited('customerName');
+                                    }}
                                 />
                                 {errors.customerName && !customerName && <p className={styles.error} style={{ color: 'red' }}>{errors.customerName}</p>}
                             </div>
@@ -494,11 +686,8 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                 <PhoneInput
                                     country="ae"
                                     value={contactNumber}
-                                    onChange={(phone, country) => {
-                                        setContactNumber(phone);
-                                        setPhoneCountry(country);
-                                        setErrors((prev) => ({ ...prev, contactNumber: '' }));
-                                    }}
+                                    onChange={handlePhoneChange}
+                                    onBlur={handlePhoneBlur}
                                     enableSearch
                                     countryCodeEditable={false}
                                     containerClass={styles.phoneInputContainer}
@@ -519,7 +708,8 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                     placeholder="Email Address"
                                     className={styles.inputField}
                                     value={email}
-                                    onChange={(e) => setEmail(e.target.value.slice(0, 50))}
+                                    onChange={handleEmailChange}
+                                    onBlur={handleEmailBlur}
                                 />
                                 {errors.email && <p className={styles.error} style={{ color: 'red' }}>{errors.email}</p>}
                             </div>
@@ -529,7 +719,10 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                     className={styles.addShopSelect}
                                     options={emiratesOptions}
                                     value={emirates}
-                                    onChange={setEmirates}
+                                    onChange={(selected) => {
+                                        setEmirates(selected);
+                                        markFieldEdited('emirates');
+                                    }}
                                     placeholder="Select Emirates"
                                     isClearable
                                     menuPortalTarget={document.body}
@@ -548,7 +741,10 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                     placeholder="Address"
                                     className={styles.inputField}
                                     value={address}
-                                    onChange={(e) => setAddress(e.target.value)}
+                                    onChange={(e) => {
+                                        setAddress(e.target.value);
+                                        markFieldEdited('address');
+                                    }}
                                 />
                             </div>
                             <div className={styles.addShopInputContainer}>
@@ -656,8 +852,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                             options={vehicle.vehicleModelOption}
                                             value={vehicle.vehicleModel}
                                             onChange={(selectedOption) => {
-                                                updateVehicleAt(index, { vehicleModel: selectedOption });
-                                                clearVehicleFieldErrors(index, ['vehicleModel']);
+                                                handleVehicleFieldChange(index, { vehicleModel: selectedOption }, ['vehicleModel']);
                                             }}
                                             placeholder="Select Vehicle Model"
                                             isClearable
@@ -677,8 +872,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                                     options={plateEmiratesOptions}
                                                     value={vehicle.plateEmirates}
                                                     onChange={(selectedOption) => {
-                                                        updateVehicleAt(index, { plateEmirates: selectedOption });
-                                                        clearVehicleFieldErrors(index, ['plateEmirates']);
+                                                        handleVehicleFieldChange(index, { plateEmirates: selectedOption }, ['plateEmirates']);
                                                     }}
                                                     placeholder="Emirates"
                                                     isClearable
@@ -695,8 +889,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                                     className={styles.vehicleSpecInput}
                                                     value={vehicle.plateCode}
                                                     onChange={(e) => {
-                                                        updateVehicleAt(index, { plateCode: e.target.value });
-                                                        clearVehicleFieldErrors(index, ['plateCode']);
+                                                        handleVehicleFieldChange(index, { plateCode: e.target.value }, ['plateCode']);
                                                     }}
                                                 />
                                                 <input
@@ -706,8 +899,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                                     className={styles.vehicleSpecInput}
                                                     value={vehicle.plateNumber}
                                                     onChange={(e) => {
-                                                        updateVehicleAt(index, { plateNumber: e.target.value });
-                                                        clearVehicleFieldErrors(index, ['plateNumber']);
+                                                        handleVehicleFieldChange(index, { plateNumber: e.target.value }, ['plateNumber']);
                                                     }}
                                                 />
                                             </div>
@@ -727,8 +919,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                                             options={vehicleSpecificationOptions}
                                             value={vehicle.vehicleSpecification}
                                             onChange={(selectedOption) => {
-                                                updateVehicleAt(index, { vehicleSpecification: selectedOption });
-                                                clearVehicleFieldErrors(index, ['vehicleSpecification']);
+                                                handleVehicleFieldChange(index, { vehicleSpecification: selectedOption }, ['vehicleSpecification']);
                                             }}
                                             placeholder="Select Vehicle Specification"
                                             isClearable
