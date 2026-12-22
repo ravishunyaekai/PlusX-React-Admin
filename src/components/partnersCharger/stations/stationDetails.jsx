@@ -12,6 +12,8 @@ import { PARTNER_STATION_IMAGE_BASE } from '../../../utils/partnerChargerFormHel
 import { readPartnerStationDetails } from '../../../utils/partnerChargerFormHelpers';
 import BookingDetailsButtons from '../../SharedComponent/BookingDetails/PartnerBookingDetailsButtons.jsx';
 import 'react-toastify/dist/ReactToastify.css';
+import CoverStationGallery from '../../SharedComponent/Details/BookingDetails/BookingCoverStationGallery.jsx';
+import DetailsCard from '../../SharedComponent/BookingDetails/CardDetails.jsx';
 
 const display = (value) => (value == null || value === '' ? '—' : value);
 
@@ -131,16 +133,16 @@ const StationDetails = () => {
 
     const sectionTitles5 = {
         emirate : 'Emirates',
-        address : 'Address',
         lat     : 'Latitude',
         long    : 'Longitude',
+        address : 'Address',
     };
 
     const sectionContent5 = {
         emirate : display(fields.emirate),
-        address : display(fields.address),
         lat     : display(fields.lat),
         long    : display(fields.long),
+        address : display(fields.address),
     };
 
     const sectionTitles6 = {
@@ -171,57 +173,29 @@ const StationDetails = () => {
         <div className="main-container">
             <ToastContainer />
             <BookingDetailsHeader titles={headerTitles} content={content} type="partnersStation" />
-            <div className={styles.bookingLeftContainer}>
-                <BookingLeftDetails
-                    sectionHeading1={sectionHeading1}
-                    sectionHeading2={sectionHeading2}
-                    sectionHeading3={sectionHeading3}
-                    sectionHeading4={sectionHeading4}
-                    sectionHeading5={sectionHeading5}
-                    sectionHeading6={sectionHeading6}
-
-                    titles={sectionTitles1}
-                    content={sectionContent1}
-                    sectionTitles2={sectionTitles2}
-                    sectionContent2={sectionContent2}
-                    sectionTitles3={sectionTitles3}
-                    sectionContent3={sectionContent3}
-                    sectionTitles4={sectionTitles4}
-                    sectionContent4={sectionContent4}
-                    sectionTitles5={sectionTitles5}
-                    sectionContent5={sectionContent5}
-                    sectionTitles6={sectionTitles6}
-                    sectionContent6={sectionContent6}
-                    type="partnersStation"
-                />
-                {agreementFile && (
-                    <BookingMultipleImages
-                        titles={{ evChargerFiles: 'Agreement Document' }}
-                        content={{
-                            evChargerFiles: agreementFile,
-                            baseUrl: agreementBaseUrl,
-                        }}
-                        type="evGuide"
-                    />
-                )}
-                <BookingImageSection
-                    titles={{ coverImage: 'Cover Gallery' }}
-                    content={{
-                        coverImage: fields.cover_image || stationDetails?.station_image || stationDetails?.cover_image || '',
-                        baseUrl: stationDetails?.base_url || PARTNER_STATION_IMAGE_BASE,
-                    }}
-                    type="publicChargingStation"
-                />
-                <BookingMultipleImages
-                    titles={{ galleryImages: 'Station Gallery' }}
-                    content={{
-                        galleryImages: stationDetails?.gallery_data || [],
-                        baseUrl: stationDetails?.base_url || PARTNER_STATION_IMAGE_BASE,
-                    }}
-                    type="publicChargingStation"
-                />
-                <BookingDetailsButtons stationId={stationId} />
+            
+            <div className={styles.newBookingContainer}>
+                <div className="row">
+                    <div className="col-xl-6">
+                        <DetailsCard heading={sectionHeading1} titles={sectionTitles1} content={sectionContent1} />
+                        <DetailsCard heading={sectionHeading2} titles={sectionTitles2} content={sectionContent2} 
+                                     subHeading={sectionHeading3} subTitles={sectionTitles3} subContent={sectionContent3} />
+                        <DetailsCard heading={sectionHeading4} titles={sectionTitles4} content={sectionContent4}
+                                     fileUrl={agreementFile ? `${agreementBaseUrl}${agreementFile}` : ''} fileName="Agreement Document" />
+                    </div>
+                    <div className="col-xl-6">
+                        <DetailsCard heading={sectionHeading5} titles={sectionTitles5} content={sectionContent5} />
+                        <DetailsCard heading={sectionHeading6} titles={sectionTitles6} content={sectionContent6} />
+                        <CoverStationGallery
+                            coverImage={fields.cover_image || stationDetails?.station_image || stationDetails?.cover_image || ''}
+                            galleryImages={stationDetails?.gallery_data || []} baseUrl={stationDetails?.base_url || PARTNER_STATION_IMAGE_BASE} />
+                    </div>
+                </div>
             </div>
+            
+            <div className={styles.newBookingContainer}>
+            </div>
+                <BookingDetailsButtons stationId={stationId} />
         </div>
     );
 };

@@ -11,7 +11,8 @@ const BookingDetailsButtons = ({ stationId }) => {
     const [activeSection, setActiveSection] = useState('chargerList');
 
     return (
-        <div className={styles.brandButtonContainer}>
+        <>
+        <div className={styles.partnerButtonContainer}>
             <span className={styles.brandMainHeading}>Other Details</span>
             <div className={styles.iconContainer}>
                 <button
@@ -38,12 +39,12 @@ const BookingDetailsButtons = ({ stationId }) => {
                 >
                     <span>Customers</span>
                 </button>
-                <button
+                {/* <button
                     className={`${styles.iconButton} ${activeSection === 'invoiceList' ? styles.active : ''}`}
                     onClick={() => setActiveSection('invoiceList')}
                 >
                     <span>Invoices </span>
-                </button>
+                </button> */}
                 {/* <button
                     className={`${styles.iconButton} ${activeSection === 'podBatteryData' ? styles.active : ''}`}
                     onClick={() => setActiveSection('podBatteryData')}
@@ -51,15 +52,16 @@ const BookingDetailsButtons = ({ stationId }) => {
                     <span>Battery Data</span>
                 </button> */}
             </div>
-            <div className={styles.sectionContent}>
-                { activeSection === 'chargerList' && <ChargerList key={stationId} stationId={stationId} /> }
-                { activeSection === 'sessionList' && <StationSessionList key={stationId} stationId={stationId} /> }
-                { activeSection === 'customerList' && <StationCustomerList key={stationId} stationId={stationId} /> }
-                { activeSection === 'invoiceList' && <StationInvoiceList key={stationId} stationId={stationId} /> }
-                {/* { activeSection === 'podOutputHistory' && <PODOutput podId={stationId} /> } */}
-                {/* { activeSection === 'podBatteryData' && <PODBatteryData podId={stationId} deviceBatteryData={deviceBatteryData} /> } */}
-            </div>
         </div>
+        <div className={styles.sectionContent}>
+            { activeSection === 'chargerList' && <ChargerList key={stationId} stationId={stationId} /> }
+            { activeSection === 'sessionList' && <StationSessionList key={stationId} stationId={stationId} /> }
+            { activeSection === 'customerList' && <StationCustomerList key={stationId} stationId={stationId} /> }
+            {/* { activeSection === 'invoiceList' && <StationInvoiceList key={stationId} stationId={stationId} /> } */}
+            {/* { activeSection === 'podOutputHistory' && <PODOutput podId={stationId} /> } */}
+            {/* { activeSection === 'podBatteryData' && <PODBatteryData podId={stationId} deviceBatteryData={deviceBatteryData} /> } */}
+        </div>
+        </>
     );
 };
 

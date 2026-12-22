@@ -49,6 +49,12 @@
   flex-direction: column;
   row-gap: 20px;
 }
+.partnerButtonContainer{
+  display: flex;
+  flex-direction: column;
+  row-gap: 20px;
+  padding: 20px;
+}
 .brandMainHeading{
   font-size: 28px;
   font-weight: 600;
