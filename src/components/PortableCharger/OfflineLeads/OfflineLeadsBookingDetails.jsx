@@ -141,6 +141,12 @@ const OfflineLeadsBookingDetails = () => {
     if (bookingDetails?.booking_completed_date) {
         addField('bookingCompletedDate', 'Booking Completed Date', moment(bookingDetails.booking_completed_date).format('DD MMM YYYY'));
     }
+    if (bookingDetails?.booking_completed_date) {
+        addField('bookingCompletedTime', 'Booking Completed Date', moment(bookingDetails.booking_completed_date).format('DD MMM YYYY'));
+    }
+    if (bookingDetails?.booking_completed_time) {
+        addField('bookingCompletedTime', 'Booking Completed Time', moment(bookingDetails.booking_completed_time, "HH:mm:ss").format('hh:mm A'));
+    }
     if (hasValue(bookingDetails?.price) || bookingDetails?.price === 0) {
         addField('price', 'Price', bookingDetails.price);
     }

@@ -12,6 +12,7 @@ import UploadIcon from '../../../assets/images/uploadicon.svg';
 import PdfIcon from '../../../assets/images/PdfIcon.svg';
 import { onUploadImageError } from '../../../utils/uploadUrl';
 import { applyBackendFieldErrors, getBackendErrorMessage, OFFLINE_RSA_ERROR_FIELDS } from '../../../utils/mapBackendErrorsToFields';
+import InputMask from 'react-input-mask';
 import {
     findReasonForNonConversionOption,
     reasonForNonConversionOptions,
@@ -143,6 +144,7 @@ const EditOfflineLead = () => {
     const [rsaDriverOption, setRsaDriverOption]               = useState([]);
     const [bookingStatus, setBookingStatus]                   = useState(null);
     const [bookingCompletedDate, setBookingCompletedDate]     = useState('');
+    const [bookingCompletedTime, setBookingCompletedTime]     = useState(''); 
     const [bookingCompletedBy, setBookingCompletedBy]         = useState(null);
     const [cancellationRemarks, setCancellationRemarks]       = useState('');
     const [reasonForNonConversion, setReasonForNonConversion] = useState(null);
@@ -696,6 +698,7 @@ const EditOfflineLead = () => {
 
                     if (bookingStatus?.value === 'PU' && bookingCompletedDate) {
                         formData.append("booking_completed_date", bookingCompletedDate);
+                        formData.append("booking_completed_time", bookingCompletedTime);
                     }
 
                     if (proofOfTransaction && typeof proofOfTransaction !== 'string') {
@@ -1208,24 +1211,37 @@ const EditOfflineLead = () => {
                                 <p className={styles.error}>{errors.cancellationRemarks}</p>
                             )}
                         </div>
-                        ) : (
-                        <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Booking Completed Date</label>
-                            <input
-                                type="date"
-                                className={styles.inputField}
-                                value={bookingCompletedDate}
-                                onChange={(e) => {
-                                    setBookingCompletedDate(e.target.value);
-                                    setErrors((prev) => ({ ...prev, bookingCompletedDate: '' }));
-                                }}
-                                disabled={bookingStatus?.value !== 'PU'}
-                            />
-                            {errors.bookingCompletedDate && (
-                                <p className={styles.error}>{errors.bookingCompletedDate}</p>
-                            )}
-                        </div>
-                        )}
+                        ) : (<>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Booking Completed Date</label>
+                                <input
+                                    type="date"
+                                    className={styles.inputField}
+                                    value={bookingCompletedDate}
+                                    onChange={(e) => {
+                                        setBookingCompletedDate(e.target.value);
+                                        setErrors((prev) => ({ ...prev, bookingCompletedDate: '' }));
+                                    }}
+                                    disabled={bookingStatus?.value !== 'PU'}
+                                />
+                                {errors.bookingCompletedDate && (
+                                    <p className={styles.error}>{errors.bookingCompletedDate}</p>
+                                )}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Booking Completed Time</label>
+                                <InputMask
+                                    mask="99:99"
+                                    className={styles.inputField}
+                                    value={bookingCompletedTime}
+                                    onChange={(e) => setBookingCompletedTime(e.target.value)}
+                                    placeholder="HH:MM"
+                                />
+                                {errors.bookingCompletedTime && (
+                                    <p className={styles.error}>{errors.bookingCompletedTime}</p>
+                                )}
+                            </div>
+                        </>)}
                     </div>
                     {bookingStatus?.value !== 'C' && (
                     <div className={styles.row}>

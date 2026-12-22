@@ -11,7 +11,7 @@ export const menuItems = {
         { id: "chargerBooking", label: "Bookings", path: "/portable-charger/charger-booking-list" },
         { id: "timeSlot",       label: "Time Slot", path: "/portable-charger/charger-booking-time-slot-list" },
         { id: "chargingPackage", label: "Charging Packages", path: "/portable-charger/charging-package-list" },
-        { id: "deviceList", label: "Mobile Charging Van", path: "/portable-charger/device-list" },
+        { id: "deviceList",      label: "Mobile Charging Van", path: "/portable-charger/device-list" },
         { id: "failedBookingList", label: "Failed Booking", path: "/portable-charger/failed-booking-list" },
         { id: "offlineLeads",      label: "Offline Leads", path: "/portable-charger/offline-leads" },
         // { id: "areaList", label: "Area List", path: "/portable-charger/area-list" },

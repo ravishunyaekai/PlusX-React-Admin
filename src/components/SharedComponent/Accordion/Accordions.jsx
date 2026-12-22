@@ -190,29 +190,7 @@ const AccordionFilter = ({ type, isOpen, fetchFilteredData, dynamicFilters, filt
                                                         />
                                                     )}
                                                 </div>
-                                            ))}
-                                            {/* type == 'Portable Charger Booking List' */}
-                                            { (type == 'Mobile & Portable EV Charging Service Booking List' ) && (
-                                                <div className={`col-xl-4 col-lg-6 col-12 ${styles.selectItem}`} >
-                                                    <label className={styles.filterLabel} htmlFor="date_filter">Search Area</label>
-                                                    <div className={styles.selectSearch}>
-                                                        <Select
-                                                            options={(areaOptions || []).map((option) => ({
-                                                                value : option.value,
-                                                                label : option.name
-                                                            }))}
-                                                            value={(areaOptions || [])
-                                                                .map((option) => ({ value : option.value, label : option.name }))
-                                                                .find((option) => String(option.value) === String(areaSelected)) || null}
-                                                            onChange={(selectedOption) => handleAreaa(selectedOption?.value || '')}
-                                                            placeholder="Search"
-                                                            isClearable
-                                                            isSearchable
-                                                            name="areaSearch"
-                                                        />
-                                                    </div>
-                                                </div>  
-                                            )}
+                                            ))}                                     
                                             {/* type == 'Portable Charger Booking List' */}
                                             { (type == 'Mobile & Portable EV Charging Service Booking List' || type == "Pick & Drop Booking List" || type == "EV Road Assitance Booking List") && (
                                                 <div className={`col-xl-4 col-lg-6 col-12 ${styles.selectItem}`}  style={{ position: 'relative', }}>
