@@ -223,8 +223,14 @@ const EditPartnerCharger = () => {
         });
     };
 
+    const stationDetailsPath = (stationId) => {
+        const id = String(stationId ?? '').trim();
+        if (!id) return '/partners/charger-list';
+        return `/partners/stations-details/${encodeURIComponent(id)}?tab=chargers`;
+    };
+
     const handleCancel = () => {
-        navigate('/partners/charger-list')
+        navigate(stationDetailsPath(station?.value))
     }
     
     const validateForm = () => {
@@ -319,7 +325,7 @@ const EditPartnerCharger = () => {
                     toast(getBackendErrorMessage(response, 'Charger updated successfully!'), { type: 'success' });
                     setTimeout(() => {
                         setLoading(false);
-                        navigate('/partners/charger-list');
+                        navigate(stationDetailsPath(station?.value));
                     }, 1000);
                 } else {
                     const applied = applyBackendFieldErrors(

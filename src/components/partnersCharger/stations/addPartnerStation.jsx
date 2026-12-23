@@ -3,7 +3,12 @@ import Select from "react-select";
 import styles from './addPartnerStation.module.css';
 import { useNavigate } from 'react-router-dom';
 import { postRequestWithToken, postRequestWithTokenAndFile } from '../../../api/Requests';
-import { PARTNER_STATION_IMAGE_BASE, submitPartnerStationRequest } from '../../../utils/partnerChargerFormHelpers';
+import {
+    collectValidStationImages,
+    STATION_IMAGE_ACCEPT,
+    stationImageUrl,
+    submitPartnerStationRequest,
+} from '../../../utils/partnerChargerFormHelpers';
 import { toast, ToastContainer } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 import ReactInputMask from "react-input-mask";
@@ -326,44 +331,21 @@ const AddPartnerStation = () => {
     };
     const handleRemoveAgreementDocs = () => setAgreementDocs(null);
 
-    const stationImageUrl = (file) => (
-        file instanceof File
-            ? URL.createObjectURL(file)
-            : `${PARTNER_STATION_IMAGE_BASE}${file}`
-    );
-
-    const handleCoverChange = (event) => {
-        const selectedFile = event.target.files[0];
-        if (selectedFile && selectedFile.type.startsWith('image/')) {
-            setCoverImage(selectedFile);
-        } else {
-            toast('Please upload a valid image file.', { type: 'error' });
-        }
-        event.target.value = '';
-    };
-
-    const handleGalleryChange = (event) => {
-        const selectedFiles = Array.from(event.target.files || []);
-        const validFiles = selectedFiles.filter((item) => item.type.startsWith('image/'));
-        if (validFiles.length !== selectedFiles.length) {
-            toast('Please upload only valid image files.', { type: 'error' });
-            event.target.value = '';
-            return;
-        }
-        setGalleryFiles((prevFiles) => [...prevFiles, ...validFiles]);
-        event.target.value = '';
-    };
-
     const handleImagesChange = (e) => {
-        const files = Array.from(e.target.files || []);
+        const { validFiles, hasInvalid } = collectValidStationImages(e.target.files);
         e.target.value = '';
-        if (!files.length) return;
+        if (hasInvalid) {
+            toast('Please upload only jpg, jpeg, or png image files.', { type: 'error' });
+        }
+        if (!validFiles.length) return;
 
-        const list = [...files];
+        const list = [...validFiles];
         if (!coverImage) {
             setCoverImage(list.shift());
         }
-        setGalleryFiles((prev) => [...prev, ...list]);
+        if (list.length) {
+            setGalleryFiles((prev) => [...prev, ...list]);
+        }
     };
 
     const handleSelectCover = (galleryIndex) => {
@@ -865,7 +847,7 @@ const AddPartnerStation = () => {
 
                     <div className={styles.fileUpload}>
                         <label className={styles.fileLabel}>Cover &amp; Station Gallery</label>
-                        <input type="file" id="imagesUpload" accept=".jpeg,.jpg" multiple onChange={handleImagesChange} style={{ display: 'none' }} />
+                        <input type="file" id="imagesUpload" accept={STATION_IMAGE_ACCEPT} multiple onChange={handleImagesChange} style={{ display: 'none' }} />
 
                         {!coverImage ? (
                             <div className={styles.fileDropZone}>

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import styles from './bookingdetails.module.css';
 import ChargerList from './StationChargerList';
 import StationSessionList from './StationSessionList';
@@ -8,7 +9,19 @@ import StationInvoiceList from './StationInvoiceList';
 // import PODBatteryData from './PODBatteryData';
 
 const BookingDetailsButtons = ({ stationId }) => {
-    const [activeSection, setActiveSection] = useState('chargerList');
+    const [searchParams] = useSearchParams();
+    const requestedTab = searchParams.get('tab');
+    const [activeSection, setActiveSection] = useState(
+        requestedTab === 'sessions' ? 'sessionList'
+            : requestedTab === 'customers' ? 'customerList'
+                : 'chargerList'
+    );
+
+    useEffect(() => {
+        if (requestedTab === 'chargers') setActiveSection('chargerList');
+        if (requestedTab === 'sessions') setActiveSection('sessionList');
+        if (requestedTab === 'customers') setActiveSection('customerList');
+    }, [requestedTab, stationId]);
 
     return (
         <>

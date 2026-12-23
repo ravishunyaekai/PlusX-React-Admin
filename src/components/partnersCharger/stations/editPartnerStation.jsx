@@ -4,7 +4,15 @@ import styles from './addPartnerStation.module.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import Loader from '../../SharedComponent/Loader/Loader';
 import { postRequestWithToken, postRequestWithTokenAndFile } from '../../../api/Requests';
-import { PARTNER_STATION_IMAGE_BASE, submitPartnerStationRequest } from '../../../utils/partnerChargerFormHelpers';
+import {
+    collectValidStationImages,
+    PARTNER_STATION_IMAGE_BASE,
+    STATION_IMAGE_ACCEPT,
+    stationImageId,
+    stationImageName,
+    stationImageUrl,
+    submitPartnerStationRequest,
+} from '../../../utils/partnerChargerFormHelpers';
 import { toast, ToastContainer } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 import ReactInputMask from "react-input-mask";
@@ -368,15 +376,15 @@ const EditPartnerStation = () => {
                 plusx_revenue_share : plusxRevenue === '' ? null : Number(plusxRevenue),
                 customer_revenue_share : custRevenue === '' ? null : Number(custRevenue),
                 agreement_document  : agreementDocs instanceof File ? '' : (agreementDocs || ''),
-                cover_image         : coverImage instanceof File ? '' : (typeof coverImage === 'string' ? coverImage : (coverImage?.name || '')),
+                cover_image         : coverImage instanceof File ? '' : stationImageName(coverImage),
                 remove_cover_image  : coverImage ? 0 : 1,
-                gallery_images      : galleryFiles
-                    .filter((item) => !(item instanceof File))
-                    .map((item) => (typeof item === 'string' ? item : item?.name))
-                    .filter(Boolean),
-                deleted_gallery_ids : loadedGalleryIds.filter((id) => !galleryFiles.some((item) => (
-                    !(item instanceof File) && String(item?.id || '') === String(id)
-                ))),
+                cover_gallery_id    : stationImageId(coverImage),
+                gallery_images      : galleryFiles.map(stationImageName).filter(Boolean),
+                deleted_gallery_ids : loadedGalleryIds.filter((id) => {
+                    const keptInGallery = galleryFiles.some((item) => stationImageId(item) === String(id));
+                    const usedAsCover = stationImageId(coverImage) === String(id);
+                    return !keptInGallery && !usedAsCover;
+                }),
                 always_open         : hours.always_open,
                 days                : hours.days,
                 operating_hours     : hours.operating_hours,
@@ -481,14 +489,15 @@ const EditPartnerStation = () => {
         }
         const fee = data.parking_fee_per_hour ?? data.parking_fee ?? '';
         setParkingFee(parkingIsPaid && fee != null && fee !== '' ? String(fee) : '');
-        setCoverImage(data.cover_image || data.station_image || null);
+        const coverName = data.cover_image || data.station_image || null;
+        setCoverImage(coverName);
         const galleryNames = Array.isArray(data.gallery_data) ? data.gallery_data : [];
         const galleryIds = Array.isArray(data.gallery_id) ? data.gallery_id : [];
         setLoadedGalleryIds(galleryIds.map((id) => String(id)).filter(Boolean));
         setGalleryFiles(galleryNames.map((name, index) => ({
             id: galleryIds[index] != null ? String(galleryIds[index]) : null,
             name: typeof name === 'string' ? name : (name?.name || name?.image_name || ''),
-        })));
+        })).filter((item) => item.name && item.name !== coverName));
 
         const hours = readOperatingHours(data);
         setIsAlwaysOpen(hours.isAlwaysOpen);
@@ -551,44 +560,21 @@ const EditPartnerStation = () => {
     };
     const handleRemoveAgreementDocs = () => setAgreementDocs(null);
 
-    const stationImageUrl = (file) => {
-        if (file instanceof File) return URL.createObjectURL(file);
-        const name = typeof file === 'string' ? file : (file?.name || '');
-        return name ? `${PARTNER_STATION_IMAGE_BASE}${name}` : '';
-    };
-
-    const handleCoverChange = (event) => {
-        const selectedFile = event.target.files[0];
-        if (selectedFile && selectedFile.type.startsWith('image/')) {
-            setCoverImage(selectedFile);
-        } else {
-            toast('Please upload a valid image file.', { type: 'error' });
-        }
-        event.target.value = '';
-    };
-
-    const handleGalleryChange = (event) => {
-        const selectedFiles = Array.from(event.target.files || []);
-        const validFiles = selectedFiles.filter((item) => item.type.startsWith('image/'));
-        if (validFiles.length !== selectedFiles.length) {
-            toast('Please upload only valid image files.', { type: 'error' });
-            event.target.value = '';
-            return;
-        }
-        setGalleryFiles((prevFiles) => [...prevFiles, ...validFiles]);
-        event.target.value = '';
-    };
-
     const handleImagesChange = (e) => {
-        const files = Array.from(e.target.files || []);
+        const { validFiles, hasInvalid } = collectValidStationImages(e.target.files);
         e.target.value = '';
-        if (!files.length) return;
+        if (hasInvalid) {
+            toast('Please upload only jpg, jpeg, or png image files.', { type: 'error' });
+        }
+        if (!validFiles.length) return;
 
-        const list = [...files];
+        const list = [...validFiles];
         if (!coverImage) {
             setCoverImage(list.shift());
         }
-        setGalleryFiles((prev) => [...prev, ...list]);
+        if (list.length) {
+            setGalleryFiles((prev) => [...prev, ...list]);
+        }
     };
 
     const handleSelectCover = (galleryIndex) => {
@@ -1090,7 +1076,7 @@ const EditPartnerStation = () => {
 
                     <div className={styles.fileUpload}>
                         <label className={styles.fileLabel}>Cover &amp; Station Gallery</label>
-                        <input type="file" id="imagesUpload" accept=".jpeg,.jpg" multiple onChange={handleImagesChange} style={{ display: 'none' }} />
+                        <input type="file" id="imagesUpload" accept={STATION_IMAGE_ACCEPT} multiple onChange={handleImagesChange} style={{ display: 'none' }} />
 
                         {!coverImage ? (
                             <div className={styles.fileDropZone}>
