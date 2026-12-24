@@ -4,6 +4,7 @@ import Plus from '../../../assets/images/Plus.svg';
 import Filter from '../../../assets/images/Filter.svg';
 import Search from '../../../assets/images/Search.svg';
 import Download from '../../../assets/images/Download.svg'
+import Upload from '../../../assets/images/Upload.svg'
 import SearchAccordion from '../Accordion/SearchAccodion';
 import AccordionFilter from '../Accordion/Accordions';
 import { Link } from 'react-router-dom';
@@ -14,7 +15,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { postRequestWithToken } from '../../../api/Requests';
 import { useNavigate } from 'react-router-dom';
 
-const SubHeader = ({ heading, fetchFilteredData, dynamicFilters, filterValues, addButtonProps, searchTerm, count, modalTitle, setRefresh,apiEndPoint, nameKey, setDownloadClicked, handleDownloadClick, scheduleDateChange, scheduleFilters, areaOptions, areaSelected, handleArea, rowOptions, rowSelected, handleRowperPagePage }) => {
+const SubHeader = ({ heading, fetchFilteredData, dynamicFilters, filterValues, addButtonProps, searchTerm, count, modalTitle, setRefresh,apiEndPoint, nameKey, setDownloadClicked, handleDownloadClick, handleBulkUpload, scheduleDateChange, scheduleFilters, areaOptions, areaSelected, handleArea, rowOptions, rowSelected, handleRowperPagePage, hideFilterButton, hideAddButton, hideSearchButton }) => {
 
     const userDetails = JSON.parse(sessionStorage.getItem('userDetails'));
     const navigate    = useNavigate();
@@ -76,14 +77,14 @@ const SubHeader = ({ heading, fetchFilteredData, dynamicFilters, filterValues, a
         setIsSearchAccordionOpen(false);
     };
     const shouldShowFilterButtonArr = [  "Offer List", "Time Slot List" , "Register Interest List","Ev Buy & Sell List","Mobile & Portable EV Charging Service List",'Ev Specialized Shop List', "Ev Specialized Shop Service List", "Ev Specialized Shop Brand List","Ev Discussion Board List", "Ev Rider Clubs List" ,  "Notification List", "Electric Cars Leasing List", "Electric Bikes Leasing List", "EV Guide List", 'Bike List', 'Swipe Station List', 'EV Charger Brand List',"Community List", "Vendor List", "Charging Sessions", "Charger List", "Session List", "Customers List"]
-    const shouldShowFilterButton = !shouldShowFilterButtonArr.includes(heading)
+    const shouldShowFilterButton = !hideFilterButton &&!shouldShowFilterButtonArr.includes(heading)
 
     const shouldShowSearchButtonArr = [ "Ev Road Assistance Invoice List" , "Pick & Drop Invoice List", "Notification List", "Ev Buy Sell List", "Offer List", "Pick & Drop Time Slot List","Mobile & Portable EV Charging Service Slot List" ,"Time Slot List",'Top Rated Area',"Community List", "Vendor List", "Charging Sessions"]
-    const shouldShowSearchButton = !shouldShowSearchButtonArr.includes(heading)
+    const shouldShowSearchButton = !hideSearchButton && !shouldShowSearchButtonArr.includes(heading)
 
     // "Portable Charger Booking List" / "Portable Charger Invoice List"
-    const shouldShowAddButtonArr = ["App Signup List", "Mobile & Portable EV Charging Service Booking List", "Pick & Drop Booking List", "Mobile & Portable EV Charging Service Invoice List", "Notification List", "Pick & Drop Invoice List", "Charger Installation Booking List", "EV Road Assitance Booking List","Road Assistance Invoice List", "Board List", "Insurance List", "Buy Sell List", "Interest List","Subscription List", "EV Pre-Sale Testing Booking List", "Ev Road Assistance Invoice List", "Ev Discussion Board List","Ev Insurance List", "Ev Buy & Sell List", "Register Interest List", "Customer POD Booking List", "Failed POD Booking List", "Failed Pick & Drop Booking List", "Deleted Account List", "Failed RSA Booking List", "EV Accessories Bookings", "Fixed Charger Bookings", "Charger Share List",'Top Rated Area', "Session History", "Invoice History", 'Live Sessions', "Alerts & Notifications", "Charging Sessions", "Invoices", "Session List"] ; 
-        
+    const shouldShowAddButtonArr = ["App Signup List", "Mobile & Portable EV Charging Service Booking List", "Pick & Drop Booking List", "Mobile & Portable EV Charging Service Invoice List", "Notification List", "Pick & Drop Invoice List", "Charger Installation Booking List", "EV Road Assitance Booking List","Road Assistance Invoice List", "Board List", "Insurance List", "Buy Sell List", "Interest List","Subscription List", "EV Pre-Sale Testing Booking List", "Ev Road Assistance Invoice List", "Ev Discussion Board List","Ev Insurance List", "Ev Buy & Sell List", "Register Interest List", "Customer POD Booking List", "Failed POD Booking List", "Failed Pick & Drop Booking List", "Deleted Account List", "Failed RSA Booking List", "EV Accessories Bookings", "Fixed Charger Bookings", "Charger Share List",'Top Rated Area', "Session History", "Invoice History", 'Live Sessions', "Alerts & Notifications", "Charging Sessions", "Invoices", "Session List",] ; 
+    
     // "Portable Charger Booking List"
     const shouldShowDownloadButtonArr = [
         "App Signup List",
@@ -92,9 +93,13 @@ const SubHeader = ({ heading, fetchFilteredData, dynamicFilters, filterValues, a
         "Customer POD Booking List",
         "Failed POD Booking List",
     ];
+    const shouldShowUploadButtonArr = [
+        "Customers List",
+    ];
     const shouldShowDownloadButton = shouldShowDownloadButtonArr.includes(heading)
+    const shouldShowUploadButton   = shouldShowUploadButtonArr.includes(heading)
 
-    const shouldShowAddButton = !shouldShowAddButtonArr.includes(heading);
+    const shouldShowAddButton = !hideAddButton && !shouldShowAddButtonArr.includes(heading);
     // "Portable Charger Booking List"
 
     const cardArray = [ "App Signup List", "Mobile & Portable EV Charging Service Booking List", "Offer List", "Subscription List", "Coupon List", "Register Interest List", "Ev Buy & Sell List", "Ev Specialized Shop List", "Ev Insurance List", "Ev Discussion Board List", "Ev Rider Clubs List", "EV Guide List", "Electric Bikes Leasing List", "Electric Cars Leasing List", "Public Chargers List", "Failed POD Booking List", "Failed Pick & Drop Booking List", "Deleted Account List", "Failed RSA Booking List", 'EV Charger List', 'EV Accessories List', 'EV Road Assitance Booking List', "RSA Offline Leads", "Pick & Drop Booking List", "Community List", "Resident List", "Invoice List", "Session History", "Invoice History", "Charger Installation Inquiry Tracking", "Vendor List", "Customer List", "Live Sessions", "Stations", "Chargers", "Customers", "Clients", "Invoices", "Alerts & Notifications", "Charging Sessions", "POD Offline Leads", "Charger List", "Session List", "Customers List"]
@@ -166,6 +171,15 @@ const SubHeader = ({ heading, fetchFilteredData, dynamicFilters, filterValues, a
                                 <img src={Download} alt='Download' />
                             </div>
                             <div className={styles.addButtonText}>Download</div>
+                        </div>
+                    )}
+
+                    {shouldShowUploadButton && typeof handleBulkUpload === 'function' && (
+                        <div className={styles.addButtonSection} onClick={handleBulkUpload}>
+                            <div className={styles.addButtonImg}>
+                                <img src={Upload} alt='Bulk Upload' />
+                            </div>
+                            <div className={styles.addButtonText}>Bulk Upload</div>
                         </div>
                     )}
                 </div>

@@ -175,7 +175,7 @@ const StationDetails = () => {
             <BookingDetailsHeader titles={headerTitles} content={content} type="partnersStation" />
             
             <div className={styles.newBookingContainer}>
-                <div className="row">
+                <div className="row mt-3">
                     <div className="col-xl-6">
                         <DetailsCard heading={sectionHeading1} titles={sectionTitles1} content={sectionContent1} />
                         <DetailsCard heading={sectionHeading2} titles={sectionTitles2} content={sectionContent2} 
@@ -193,9 +193,7 @@ const StationDetails = () => {
                 </div>
             </div>
             
-            <div className={styles.newBookingContainer}>
-            </div>
-                <BookingDetailsButtons stationId={stationId} />
+            <BookingDetailsButtons stationId={stationId} />
         </div>
     );
 };
