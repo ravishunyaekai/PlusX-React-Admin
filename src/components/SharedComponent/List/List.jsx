@@ -42,7 +42,7 @@ const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteS
         'Pick & Drop Invoice List' : {
             edit_url : '', detail_url : '/pick-and-drop/invoice-details', detail_id : 'invoice_id' 
         },
-        'Add POD List' : {
+        'Add Mobile Charging List' : {
             edit_url : '/editpod-form', detail_url : '/addpod-details', detail_id : 'slot_id' 
         },
         'Public Chargers List' : {
@@ -69,7 +69,7 @@ const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteS
         'Subscription List' : {
             edit_url : '', detail_url : '/subscription/subscription-details', detail_id : 'subscription_id' 
         },
-        'POD Area List' : {
+        'Mobile Charging Area List' : {
             edit_url : '', detail_url : '/portable-charger/edit-area', detail_id : 'area_id' 
         },
         'Fixed Charger Bookings' : {

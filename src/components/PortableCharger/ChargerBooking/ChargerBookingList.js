@@ -168,7 +168,7 @@ const ChargerBookingList = () => {
             navigate('/login');
             return;
         }
-        allAreaList();
+        // allAreaList();
     }, []);
     const fetchList = (page, appliedFilters = {}, scheduleFilters = {}, areaSelected='', rowSelected=10) => {
         if (page === 1 && Object.keys(appliedFilters).length === 0) {
@@ -182,7 +182,7 @@ const ChargerBookingList = () => {
             page_no : page,
             ...appliedFilters,
             scheduleFilters,
-            areaSelected,
+            // areaSelected,
             rowSelected,
         };
         postRequestWithToken('charger-booking-list', obj, async (response) => {
@@ -387,19 +387,30 @@ const ChargerBookingList = () => {
             {loading ? <Loader /> :
                 chargerBookingList.length === 0 ? (
                     <EmptyList
-                        tableHeaders={["Booking Date", "Schedule Date", "Schedule Time", "Booking ID", "Customer Name", "Area", "Status", "Driver Name", "Driver Assign", "Van Assign","Action", ""]}
+                        tableHeaders={["Booking Date", "Schedule Date", "Schedule Time", "Booking ID", "Customer Name", "Area", "Status", "Driver Assign", "Van Assign","Action", ""]}
                         message="No data available"
                     />
                 ) : (  // "Service Name", , format : (time) => moment(time).format('hh:mm A')  area
                 <>
                     <List
-                        tableHeaders={["Booking Date", "Schedule Date", "Schedule Time", "Booking ID", "Customer Name", "Area", "Status", "Driver Name", "Driver Assign", "Van Assign","Action",""]}
+                        tableHeaders={["Booking Date", "Schedule Date", "Schedule Time", "Booking ID", "Customer Name", "Area", "Status", "Driver Assign", "Van Assign","Action",""]}
                         listData={chargerBookingList}
                         keyMapping={[
                             { key: 'created_at', label: 'Date & Time', format: (date) => moment(date).format('DD MMM YYYY') },
                             { key: 'slot_date', label: 'Schedule Date', format: (date) => moment(date).format('DD MMM YYYY') },
-                            { key: 'slot_time', label: 'Schedule Time', format: (date) => moment(date).format(' hh:mm A') },
-                            // { key: 'booking_id', label: 'ID' },
+                            { 
+                                key: 'slot_time', 
+                                label: 'Schedule Time',
+                                relatedKeys : ['booking_id', 'slot_time'],  
+                                format: (data, key, relatedKeys) => {
+                                    
+                                    if (data?.booking_id.startsWith('PCBO-')) {
+                                        return data?.slot_time ? moment(data.slot_time, "HH:mm").format('hh:mm A') : "--";
+                                    } else {
+                                        return moment(data.slot_time).format(' hh:mm A');
+                                    }
+                                }
+                            },
                             {
                                 key         : 'booking_id',
                                 label       : 'ID',
@@ -450,12 +461,17 @@ const ChargerBookingList = () => {
                             { key: 'user_name', label: 'Customer Name' }, 
                             { key: 'area', label: 'Area' }, 
                             { key: 'status', label: 'Status', format: (status) => statusMapping[status] || status },                    
-                            { key: 'rsa_name', label: 'Driver Name' }, 
+                            
                             {
-                                key: 'driver_assign',
-                                label: 'Driver Assign',
-                                relatedKeys: ['status'], 
+                                key         : 'driver_assign',
+                                label       : 'Driver Assign',
+                                relatedKeys : ['status', 'rsa_name'], 
                                 format: (data, key, relatedKeys) => {
+                                    
+                                    const driverName = data.rsa_name;
+                                    if (driverName) {
+                                        return <span>{driverName}</span>;
+                                    }
                                     const isBookingConfirmed = ['CNF', 'A'].includes(data[relatedKeys[0]]);
                                     
                                     return isBookingConfirmed && userDetails.departmentId == 1 ? (
@@ -474,7 +490,6 @@ const ChargerBookingList = () => {
                                 format      : (data, key, relatedKeys) => {
                                     const isBookingConfirmed = ['CNF', 'A'].includes(data[relatedKeys[0]]);
                                     const vanId = data.pod_id;
-
                                     if (vanId) {
                                         return <span>{vanId}</span>;
                                     }

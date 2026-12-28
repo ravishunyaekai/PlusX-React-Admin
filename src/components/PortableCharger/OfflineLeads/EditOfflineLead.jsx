@@ -14,9 +14,7 @@ import { onUploadImageError } from '../../../utils/uploadUrl';
 import { applyBackendFieldErrors, getBackendErrorMessage, OFFLINE_RSA_ERROR_FIELDS } from '../../../utils/mapBackendErrorsToFields';
 import InputMask from 'react-input-mask';
 import {
-    findReasonForNonConversionOption,
-    reasonForNonConversionOptions,
-    shouldShowOfflineVanField,
+    findReasonForNonConversionOption, reasonForNonConversionOptions, shouldShowOfflineVanField,
 } from './offlineLeadConstants';
 import { sortSelectOptionsOtherLast, sortVehicleBrandList } from '../../../utils/sortVehicleBrandOptions';
 
@@ -547,20 +545,14 @@ const EditOfflineLead = () => {
         if (isBookingNotCompleted && bookingStatus?.value !== 'PU' && bookingStatus?.value !== 'C') {
             const newErrors = {};
             const hasMobile = Boolean(localMobile);
-            const hasEmail  = Boolean(customerEmail?.trim());
+            // const hasEmail  = Boolean(customerEmail?.trim());
             if (!hasMobile ) { //&& !hasEmail
                 newErrors.customerMobile = "Please enter Phone Number.";
                 // newErrors.customerEmail  = "Please enter Phone Number or Email ID.";
             }
-            // if (locationLink.trim() && !isValidLocationUrl(locationLink)) {
-            //     newErrors.locationLink = 'Please enter a valid URL.';
-            // }
             if (!bookingStatus) {
                 newErrors.bookingStatus = 'Lead Status is required.';
             }
-            // if (bookingStatus?.value === 'NC' && !reasonForNonConversion) {
-            //     newErrors.reasonForNonConversion = 'Reason for Non-Conversion is required.';
-            // }
             setErrors(newErrors);
             return Object.keys(newErrors).length === 0;
         }
@@ -599,15 +591,19 @@ const EditOfflineLead = () => {
                 { name : "bookingCompletedBy", value : bookingCompletedBy, errorMessage : "Booking Completed By is required." },
             );
         }
-
         if (bookingStatus?.value === 'PU') {
-            fields.push({
-                name         : "bookingCompletedDate",
-                value        : bookingCompletedDate,
-                errorMessage : "Booking Completed Date is required.",
-            });
+            fields.push(
+                {
+                    name         : "bookingCompletedDate",
+                    value        : bookingCompletedDate,
+                    errorMessage : "Booking Completed Date is required.",
+                }, {
+                    name         : "bookingCompletedTime",
+                    value        : bookingCompletedTime,
+                    errorMessage : "Booking Completed Time is required.",
+                },
+            );
         }
-
         if (bookingStatus?.value !== 'C' && modeOfPayment?.value === 'Online') {
             fields.push({
                 name         : "proofOfTransaction",
@@ -700,7 +696,6 @@ const EditOfflineLead = () => {
                         formData.append("booking_completed_date", bookingCompletedDate);
                         formData.append("booking_completed_time", bookingCompletedTime);
                     }
-
                     if (proofOfTransaction && typeof proofOfTransaction !== 'string') {
                         formData.append("proof_of_transaction", proofOfTransaction);
                     }
@@ -979,7 +974,7 @@ const EditOfflineLead = () => {
                             {errors.customerAddress && !customerAddress && <p className={styles.error}>{errors.customerAddress}</p>}
                         </div>
                         <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Price including VAT</label>
+                            <label className={styles.addShopLabel}>Price (AED) </label>
                             <input
                                 type="text"
                                 autoComplete="off"

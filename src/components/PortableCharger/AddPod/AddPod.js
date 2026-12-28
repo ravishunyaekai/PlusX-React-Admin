@@ -89,7 +89,7 @@ const AddPod = () => {
 
     return (
         <div className='main-container'>
-            <SubHeader heading = "Add POD List" 
+            <SubHeader heading = "Add Mobile Charging List" 
             addButtonProps={addButtonProps}
             filterValues={filters}
             fetchFilteredData={fetchFilteredData} 
@@ -108,7 +108,7 @@ const AddPod = () => {
                     { key: 'status', label: 'Status', format: (status) => (status === 1 ? "Active" : "Inactive") },
                     { key: 'charger_name', label: 'Charger Name' }, 
                 ]}
-                pageHeading="Add POD List"
+                pageHeading="Add Mobile Charging List"
                 onDeleteSlot={handleDeleteSlot}
             />
             )}

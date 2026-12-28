@@ -78,7 +78,7 @@ const DashboardCard = ({ details }) => {
         moduleKey : ADMIN_MODULE_KEYS.PORTABLE_CHARGER,
         icon  : PODBooking,
         count : details?.find((item) => item.module === "Today POD Failed Bookings")?.count || 0,
-        title : "Incomplete POD Bookings", 
+        title : "Incomplete Mobile Charging Bookings", 
         route : "/portable-charger/failed-booking-list",
     }, {
         moduleKey : ADMIN_MODULE_KEYS.PICK_DROP,

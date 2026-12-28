@@ -82,26 +82,26 @@ const SubHeader = ({ heading, fetchFilteredData, dynamicFilters, filterValues, a
     const shouldShowSearchButton = !shouldShowSearchButtonArr.includes(heading)
 
     // "Portable Charger Booking List" / "Portable Charger Invoice List"
-    const shouldShowAddButtonArr = ["App Signup List", "Mobile & Portable EV Charging Service Booking List", "Pick & Drop Booking List", "Mobile & Portable EV Charging Service Invoice List", "Notification List", "Pick & Drop Invoice List", "Charger Installation Booking List", "EV Road Assitance Booking List","Road Assistance Invoice List", "Board List", "Insurance List", "Buy Sell List", "Interest List","Subscription List", "EV Pre-Sale Testing Booking List", "Ev Road Assistance Invoice List", "Ev Discussion Board List","Ev Insurance List", "Ev Buy & Sell List", "Register Interest List", "Customer POD Booking List", "Failed POD Booking List", "Failed Pick & Drop Booking List", "Deleted Account List", "Failed RSA Booking List", "EV Accessories Bookings", "Fixed Charger Bookings", "Charger Share List",'Top Rated Area', "Session History", "Invoice History", 'Live Sessions', "Alerts & Notifications", "Charging Sessions"] ; 
+    const shouldShowAddButtonArr = ["App Signup List", "Mobile & Portable EV Charging Service Booking List", "Pick & Drop Booking List", "Mobile & Portable EV Charging Service Invoice List", "Notification List", "Pick & Drop Invoice List", "Charger Installation Booking List", "EV Road Assitance Booking List","Road Assistance Invoice List", "Board List", "Insurance List", "Buy Sell List", "Interest List","Subscription List", "EV Pre-Sale Testing Booking List", "Ev Road Assistance Invoice List", "Ev Discussion Board List","Ev Insurance List", "Ev Buy & Sell List", "Register Interest List", "Customer Mobile Charging Booking List", "Failed Mobile Charging Booking List", "Failed Pick & Drop Booking List", "Deleted Account List", "Failed RSA Booking List", "EV Accessories Bookings", "Fixed Charger Bookings", "Charger Share List",'Top Rated Area', "Session History", "Invoice History", 'Live Sessions', "Alerts & Notifications", "Charging Sessions"] ; 
         
     // "Portable Charger Booking List"
     const shouldShowDownloadButtonArr = [
         "App Signup List",
         "Deleted Account List",
         "Mobile & Portable EV Charging Service Booking List",
-        "Customer POD Booking List",
-        "Failed POD Booking List",
+        "Customer Mobile Charging Booking List",
+        "Failed Mobile Charging Booking List",
     ];
     const shouldShowDownloadButton = shouldShowDownloadButtonArr.includes(heading)
 
     const shouldShowAddButton = !shouldShowAddButtonArr.includes(heading);
     // "Portable Charger Booking List"
 
-    const cardArray = [ "App Signup List", "Mobile & Portable EV Charging Service Booking List", "Offer List", "Subscription List", "Coupon List", "Register Interest List", "Ev Buy & Sell List", "Ev Specialized Shop List", "Ev Insurance List", "Ev Discussion Board List", "Ev Rider Clubs List", "EV Guide List", "Electric Bikes Leasing List", "Electric Cars Leasing List", "Public Chargers List", "Failed POD Booking List", "Failed Pick & Drop Booking List", "Deleted Account List", "Failed RSA Booking List", 'EV Charger List', 'EV Accessories List', 'EV Road Assitance Booking List', "RSA Offline Leads", "Pick & Drop Booking List", "Community List", "Resident List", "Invoice List", "Session History", "Invoice History", "Charger Installation Inquiry Tracking", "Vendor List", "Customer List", "Live Sessions", "Stations", "Chargers", "Customers", "Invoices", "Alerts & Notifications", "Charging Sessions", "POD Offline Leads"]
+    const cardArray = [ "App Signup List", "Mobile & Portable EV Charging Service Booking List", "Offer List", "Subscription List", "Coupon List", "Register Interest List", "Ev Buy & Sell List", "Ev Specialized Shop List", "Ev Insurance List", "Ev Discussion Board List", "Ev Rider Clubs List", "EV Guide List", "Electric Bikes Leasing List", "Electric Cars Leasing List", "Public Chargers List", "Failed Mobile Charging Booking List", "Failed Pick & Drop Booking List", "Deleted Account List", "Failed RSA Booking List", 'EV Charger List', 'EV Accessories List', 'EV Road Assitance Booking List', "RSA Offline Leads", "Pick & Drop Booking List", "Community List", "Resident List", "Invoice List", "Session History", "Invoice History", "Charger Installation Inquiry Tracking", "Vendor List", "Customer List", "Live Sessions", "Stations", "Chargers", "Customers", "Invoices", "Alerts & Notifications", "Charging Sessions", "Mobile Charging Offline Leads"]
  
     const showCard = cardArray.includes(heading);
     // "Portable Charger List", "Portable Charger Invoice List", "Portable Charger Slot List"
-    const headingArray = [ "Drivers List",  "Mobile & Portable EV Charging Service List", "Mobile & Portable EV Charging Service Invoice List", "Mobile & Portable EV Charging Service Slot List", "Charging Packages List", "Pick & Drop Invoice List", "Pick & Drop Time Slot List", "Charger Installation Booking List", "Notification List", "EV Pre-Sale Testing Booking List", "Time Slot List", "Ev Road Assistance Invoice List", "Ev Specialized Shop Service List", "Ev Specialized Shop Brand List", "Add POD List", "POD Brand List", "Mobile Charging Van List","POD Area List", "Customer POD Booking List", "Partners List", "Truck List", 'Bike List', 'Swipe Station List', 'EV Charger Brand List', 'Roadside Assistance Slot List', 'EV Products & Installation', "EV Accessories Bookings", "Fixed Charger Bookings", "Charger Share List",'Top Rated Area', "RSA Van List"] //"EV Road Assitance Booking List", "Pick & Drop Booking List",
+    const headingArray = [ "Drivers List",  "Mobile & Portable EV Charging Service List", "Mobile & Portable EV Charging Service Invoice List", "Mobile & Portable EV Charging Service Slot List", "Charging Packages List", "Pick & Drop Invoice List", "Pick & Drop Time Slot List", "Charger Installation Booking List", "Notification List", "EV Pre-Sale Testing Booking List", "Time Slot List", "Ev Road Assistance Invoice List", "Ev Specialized Shop Service List", "Ev Specialized Shop Brand List", "Add Mobile Charging List", "Mobile Charging Brand List", "Mobile Charging Van List","Mobile Charging Area List", "Customer Mobile Charging Booking List", "Partners List", "Truck List", 'Bike List', 'Swipe Station List', 'EV Charger Brand List', 'Roadside Assistance Slot List', 'EV Products & Installation', "EV Accessories Bookings", "Fixed Charger Bookings", "Charger Share List",'Top Rated Area', "RSA Van List"] //"EV Road Assitance Booking List", "Pick & Drop Booking List",
 
     const showHeading = headingArray.includes(heading);  // "Portable Charger Booking List",
 
@@ -159,14 +159,14 @@ const SubHeader = ({ heading, fetchFilteredData, dynamicFilters, filterValues, a
                         </div>
                     )}
 
-                    {shouldShowDownloadButton && typeof handleDownloadClick === 'function' && (
+                    {/* {shouldShowDownloadButton && typeof handleDownloadClick === 'function' && (
                         <div className={styles.addButtonSection} onClick={handleDownloadClick}>
                             <div className={styles.addButtonImg}>
                                 <img src={Download} alt='Download' />
                             </div>
                             <div className={styles.addButtonText}>Download</div>
                         </div>
-                    )}
+                    )} */}
                 </div>
             </div>
 
