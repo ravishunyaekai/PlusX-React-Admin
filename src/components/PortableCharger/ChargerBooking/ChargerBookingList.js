@@ -364,7 +364,7 @@ const ChargerBookingList = () => {
     return (
         <div className='main-container'>
             <SubHeader
-                // heading           = "Portable Charger Booking List"
+                // heading              = "Portable Charger Booking List"
                 heading              = "Mobile & Portable EV Charging Service Booking List"
                 fetchFilteredData    = {fetchFilteredData}
                 dynamicFilters       = {dynamicFilters}
@@ -398,8 +398,19 @@ const ChargerBookingList = () => {
                         keyMapping={[
                             { key: 'created_at', label: 'Date & Time', format: (date) => moment(date).format('DD MMM YYYY') },
                             { key: 'slot_date', label: 'Schedule Date', format: (date) => moment(date).format('DD MMM YYYY') },
-                            { key: 'slot_time', label: 'Schedule Time', format: (date) => moment(date).format(' hh:mm A') },
-                            // { key: 'booking_id', label: 'ID' },
+                            { 
+                                key: 'slot_time', 
+                                label: 'Schedule Time',
+                                relatedKeys : ['booking_id', 'slot_time'],  
+                                format: (data, key, relatedKeys) => {
+                                    
+                                    if (data?.booking_id.startsWith('PCBO-')) {
+                                        return data?.slot_time ? moment(data.slot_time, "HH:mm").format('hh:mm A') : "--";
+                                    } else {
+                                        return moment(data.slot_time).format(' hh:mm A');
+                                    }
+                                }
+                            },
                             {
                                 key         : 'booking_id',
                                 label       : 'ID',
@@ -450,7 +461,7 @@ const ChargerBookingList = () => {
                             { key: 'user_name', label: 'Customer Name' }, 
                             { key: 'area', label: 'Area' }, 
                             { key: 'status', label: 'Status', format: (status) => statusMapping[status] || status },                    
-                            // { key: 'rsa_name', label: 'Driver Name' }, 
+                            
                             {
                                 key         : 'driver_assign',
                                 label       : 'Driver Assign',
@@ -479,7 +490,6 @@ const ChargerBookingList = () => {
                                 format      : (data, key, relatedKeys) => {
                                     const isBookingConfirmed = ['CNF', 'A'].includes(data[relatedKeys[0]]);
                                     const vanId = data.pod_id;
-
                                     if (vanId) {
                                         return <span>{vanId}</span>;
                                     }

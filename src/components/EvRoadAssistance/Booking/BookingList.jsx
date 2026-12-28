@@ -303,7 +303,6 @@ const RoadAssistanceBookingList = () => {
                                     if (driverName) {
                                         return <span>{driverName}</span>;
                                     }
-
                                     return isBookingConfirmed && userDetails.departmentId == 1 ? (
                                         <img
                                             src={AddDriver}
@@ -325,7 +324,6 @@ const RoadAssistanceBookingList = () => {
                                     if (vanId) {
                                         return <span>{vanId}</span>;
                                     }
-
                                     return isBookingConfirmed && userDetails.departmentId == 1 ? (
                                         <img
                                             src={AddDriver}

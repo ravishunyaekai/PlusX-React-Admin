@@ -85,6 +85,7 @@ const AddOfflineLead = () => {
             el.style.height = `${el.scrollHeight}px`;
         }
     }, [customerAddress]);
+
     const [locationLink, setLocationLink] = useState('');
     const [price, setPrice]               = useState('');
 
@@ -393,7 +394,7 @@ const AddOfflineLead = () => {
             { name : "batteryLevel",    value : batteryLevel,    errorMessage : "Battery Level is required." },
             { name : "bookingStatus",   value : bookingStatus, errorMessage : "Booking Status is required." },
             { name : "jumpStart",       value : jumpStart, errorMessage : "Jump Start Required is required." }
-        ); //
+        );
         }   
         if (bookingStatus?.value === 'C') {
             fields.push({
@@ -415,8 +416,8 @@ const AddOfflineLead = () => {
                     value : bookingCompletedDate, 
                     errorMessage : "Booking Completed Date is required.",
                 }, { 
-                    name : "bookingCompletedTime", 
-                    value : bookingCompletedTime, 
+                    name         : "bookingCompletedTime", 
+                    value        : bookingCompletedTime, 
                     errorMessage : "Booking Completed Time is required.",
                 }
             ); 
@@ -547,7 +548,11 @@ const AddOfflineLead = () => {
             setLoading(false);
         }
     };
-
+    
+    const handlePackage = (selectedPkg) =>{
+        setPackageData(selectedPkg);
+        setPrice(selectedPkg.price); // add VAt Amount 
+    }
     return (
         <div className={styles.addShopContainer}>
             <div className={styles.addHeading}>Add New Booking</div>
@@ -617,7 +622,7 @@ const AddOfflineLead = () => {
                                     className={styles.addShopSelect}
                                     options={packageOption}
                                     value={packageData}
-                                    onChange={(selectedOption) => setPackageData(selectedOption)}
+                                    onChange={(selectedOption) => handlePackage(selectedOption)}
                                     placeholder="Select Package"
                                     isClearable={true}
                                 />
@@ -733,7 +738,8 @@ const AddOfflineLead = () => {
                             {errors.customerAddress && !customerAddress && <p className={styles.error}>{errors.customerAddress}</p>}
                         </div>
                         <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Price including VAT</label>
+                            <label className={styles.addShopLabel}>Price (AED) </label>
+                            {/* including VAT */}
                             <input
                                 type="text"
                                 autoComplete="off"
@@ -973,6 +979,7 @@ const AddOfflineLead = () => {
                                     value={bookingCompletedTime}
                                     onChange={(e) => setBookingCompletedTime(e.target.value)}
                                     placeholder="HH:MM"
+                                    disabled={bookingStatus?.value !== 'PU'}
                                 />
                                 {errors.bookingCompletedTime && (
                                     <p className={styles.error}>{errors.bookingCompletedTime}</p>

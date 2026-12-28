@@ -130,7 +130,7 @@ const OfflineLeadsList = () => {
     return (
         <div className='main-container'>
             <SubHeader
-                heading              = "POD Offline Leads"
+                heading              = "Mobile Charging Offline Leads"
                 addButtonProps       = {addButtonProps}
                 fetchFilteredData    = {fetchFilteredData}
                 dynamicFilters       = {dynamicFilters}
@@ -200,7 +200,7 @@ const OfflineLeadsList = () => {
                                 )
                             }                
                         ]}
-                        pageHeading="POD Offline Leads"
+                        pageHeading="Mobile Charging Offline Leads"
                     />
                     <Pagination
                         currentPage={currentPage}
