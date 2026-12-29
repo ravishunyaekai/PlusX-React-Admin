@@ -77,6 +77,7 @@ const CustomerDetails = () => {
 
     const data = customer || {};
     const chargers = parseList(data.chargers || data.charger_ids || data.charger_list);
+    const stationId = parseList(data.station_id);
     const chargerLabel = chargers.map((item) => (
         typeof item === 'string' ? item : (item.charger_id || item.label || item.value || '')
     )).filter(Boolean).join(', ');
@@ -87,35 +88,47 @@ const CustomerDetails = () => {
         .join(' ');
 
     const sectionHeading1 = 'Customer Details';
-    const sectionTitles1 = {
-        emirates : 'Emirates',
-        station  : 'Station',
-        chargers : 'Chargers',
-        address  : 'Address',
+    const sectionTitles1  = {
+        customer_name : 'Customer Name',
+        mobile        : 'Mobile Number',
+        email         : 'Email Address',
+        emirates      : 'Emirates',
+        address       : 'Address',
+        // station       : 'Station',
+        // chargers      : 'Chargers',
     };
     const sectionContent1 = {
-        emirates : display(data.emirates || data.state_emirate),
-        station  : display(data.station_name || data.station_id),
-        chargers : display(chargerLabel),
-        address  : display(data.address),
+        customer_name : display(data.customer_name || data.name),
+        mobile        : display(mobile),
+        email         : display(data.email || data.customer_email),
+        emirates      : display(data.emirates || data.state_emirate),
+        address       : display(data.address),
+        // station       : display(data.station_name || data.station_id),
+        // chargers      : display(chargerLabel),
     };
 
     const vehicleTitles = {
+        type     : 'Vehicle Type',
         make     : 'Vehicle Make',
         model    : 'Vehicle Model',
         code     : 'Vehicle Code',
         number   : 'Vehicle Number',
-        emirates : 'Emirates',
+        plate    : 'Plate',
+        spec     : 'Vehicle Specification',
+        // emirates : 'Emirates',
     };
     const vehicleCards = vehicleList.map((vehicle, index) => ({
         key     : vehicle.vehicle_id || index,
         heading : vehicleList.length > 1 ? `Vehicle ${index + 1}` : 'Vehicle Details',
         content : {
+            type     : display(vehicle.vehicle_type),
             make     : display(vehicle.vehicle_make),
             model    : display(vehicle.vehicle_model),
             code     : display(vehicle.vehicle_code),
             number   : display(vehicle.vehicle_number),
-            emirates : display(vehicle.emirates),
+            plate    : display(vehicle.vehicle_plate),
+            spec     : display(vehicle.vehicle_specification),
+            // emirates : display(vehicle.emirates),
         },
     }));
 
@@ -147,206 +160,96 @@ const CustomerDetails = () => {
     // }));
 
     const allocationTitles = {
-    chargers   : 'Chargers',
-    sessions   : 'Sessions / Month',
-    minutes    : 'Min / Session',
-    kwh        : 'kWh / Month',
-    timeLimit  : 'Per Session Time Limit',
-    kwhLimit   : 'Per Session kWh Limit',
-    validUntil : 'Valid Until',
-};
+        chargers   : 'Chargers',
+        sessions   : 'Sessions / Month',
+        minutes    : 'Min / Session',
+        kwh        : 'kWh / Month',
+        timeLimit  : 'Per Session Time Limit',
+        kwhLimit   : 'Per Session kWh Limit',
+        validUntil : 'Valid Until',
+    };
 
-const dummyStations = [
-    {
-        id      : 'ST-07',
-        name    : 'DIFC Gate Avenue Station',
-        code    : 'ST-07',
-        status  : 'Active',
-        content : {
-            chargers   : 'DIFC-CH-01, DIFC-CH-02',
-            sessions   : 10,
-            minutes    : 120,
-            kwh        : '40 kWh',
-            timeLimit  : '120 min',
-            kwhLimit   : '15 kWh',
-            validUntil : '31 Mar 2027',
+    const dummyStations = [
+        {
+            id      : 'ST-07',
+            name    : 'DIFC Gate Avenue Station',
+            code    : 'ST-07',
+            status  : 'Active',
+            content : {
+                chargers   : 'DIFC-CH-01, DIFC-CH-02',
+                sessions   : 10,
+                minutes    : 120,
+                kwh        : '40 kWh',
+                timeLimit  : '120 min',
+                kwhLimit   : '15 kWh',
+                validUntil : '31 Mar 2027',
+            },
         },
-    },
-    {
-        id      : 'ST-03',
-        name    : 'Dubai Marina Charging Hub',
-        code    : 'ST-03',
-        status  : 'Active',
-        content : {
-            chargers   : 'CH-04',
-            sessions   : 8,
-            minutes    : 90,
-            kwh        : '30 kWh',
-            timeLimit  : '90 min',
-            kwhLimit   : '12 kWh',
-            validUntil : '30 Jun 2027',
+        {
+            id      : 'ST-03',
+            name    : 'Dubai Marina Charging Hub',
+            code    : 'ST-03',
+            status  : 'Active',
+            content : {
+                chargers   : 'CH-04',
+                sessions   : 8,
+                minutes    : 90,
+                kwh        : '30 kWh',
+                timeLimit  : '90 min',
+                kwhLimit   : '12 kWh',
+                validUntil : '30 Jun 2027',
+            },
         },
-    },
-    {
-        id      : 'ST-05',
-        name    : 'Business Bay Charge Point',
-        code    : 'ST-05',
-        status  : 'Expired',
-        content : {
-            chargers   : 'All chargers',
-            sessions   : 4,
-            minutes    : 60,
-            kwh        : '20 kWh',
-            timeLimit  : '60 min',
-            kwhLimit   : '10 kWh',
-            validUntil : '30 Nov 2026',
+        {
+            id      : 'ST-05',
+            name    : 'Business Bay Charge Point',
+            code    : 'ST-05',
+            status  : 'Expired',
+            content : {
+                chargers   : 'All chargers',
+                sessions   : 4,
+                minutes    : 60,
+                kwh        : '20 kWh',
+                timeLimit  : '60 min',
+                kwhLimit   : '10 kWh',
+                validUntil : '30 Nov 2026',
+            },
         },
-    },
-];
+    ];
 
     return (
         <>
-        {/* <div className="main-container">
-            <ToastContainer />
-            <BookingDetailsHeader
-                type="partnerCharger"
-                titles={{
-                    customer_id   : 'Customer ID',
-                    customer_name : 'Customer Name',
-                    mobile        : 'Mobile Number',
-                    email         : 'Email Address',
-                }}
-                content={{
-                    customer_id   : display(data.customer_id),
-                    customer_name : display(data.customer_name || data.name),
-                    mobile        : display(mobile),
-                    email         : display(data.email || data.customer_email),
-                }}
-            />
-            <div className={styles.bookingLeftContainer}>
-                <BookingLeftDetails
-                    titles={{
-                        emirates : 'Emirates',
-                        address  : 'Address',
-                        station  : 'Station',
-                    }}
-                    content={{
-                        emirates : display(data.emirates || data.state_emirate),
-                        address  : display(data.address),
-                        station  : display(data.station_name || data.station_id),
-                    }}
-                    sectionTitles2={{
-                        chargers : 'Chargers',
-                    }}
-                    sectionContent2={{
-                        chargers : display(chargerLabel),
-                    }}
-                />
-                <DetailsVehicleList vehicleList={vehicleList} />
-                <div className={bookingStyles.bookingStatusContainer}>
-                    <div className={`row ${bookingStyles.customRow}`}>
-                        {[
-                            ['monthly_session_allocation', 'Monthly Session Allocation', displayAmount(data.monthly_session_allocation)],
-                            ['allocated_time', 'Allocated Time In Minute', displayAmount(data.allocated_time_minutes ?? data.allocated_time_in_minute ?? data.allocated_time)],
-                            ['kwh_allocation', 'kWh Allocation/Month', displayAmount(data.kwh_allocation_per_month ?? data.kwh_allocation_month ?? data.kwh_allocated)],
-                            // ['extra_charge', 'Extra Charge/Min Over Allocated Time (AED)', displayAmount(data.extra_charge_per_min_aed ?? data.extra_charge_per_min ?? data.extra_charge)],
-                        ].map(([key, label, value]) => (
-                            <div className={`${bookingStyles.detailItem} col-xl-4 col-md-6 col-12`} key={key}>
-                                <span className={bookingStyles.label}>{label}</span>
-                                <span className={bookingStyles.value}>{value}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div> */}
         <div className="main-container">
             <ToastContainer />
             <BookingDetailsHeader
                  type="partnerCharger"
                  titles={{
-                     customer_id   : 'Customer ID',
-                     customer_name : 'Customer Name',
-                     mobile        : 'Mobile Number',
-                     email         : 'Email Address',
+                     allocated_station   : 'Allocated Stations',
+                     monthly_session_allocation   : 'Allocated Sessions - Used/Total',
+                    //  customer_id   : 'Customer ID',
+                    //  customer_name : 'Customer Name',
+                    //  mobile        : 'Mobile Number',
+                    //  email         : 'Email Address',
                  }}
                  content={{
-                     customer_id   : display(data.customer_id),
-                     customer_name : display(data.customer_name || data.name),
-                     mobile        : display(mobile),
-                     email         : display(data.email || data.customer_email),
+                     monthly_session_allocation   : displayAmount(data.monthly_session_allocation),
+                    //  customer_name : display(data.customer_name || data.name),
+                    //  mobile        : display(mobile),
+                    //  email         : display(data.email || data.customer_email),
                  }}
              />
-            
+
             <div className={styles.newBookingContainer}>
-                <div className="row">
+                <div className="row mt-3">
                     <div className="col-xl-6">
-                        {/* <DetailsCard
-                            heading="Customer Details"
-                            titles={{
-                                customer_name : 'Customer Name',
-                                mobile        : 'Mobile Number',
-                                email         : 'Email Address',
-                                emirates : 'Emirates',
-                                // station  : 'Station',
-                                // chargers : 'Chargers',
-                                address  : 'Address',
-                            }}
-                            content={{
-                                customer_name : display(data.customer_name || data.name),
-                                mobile        : display(mobile),
-                                email         : display(data.email || data.customer_email),
-                                emirates : display(data.emirates || data.state_emirate),
-                                // station  : display(data.station_name || data.station_id),
-                                // chargers : display(chargerLabel),
-                                address  : display(data.address),
-                            }}
-                        /> */}
-                        <DetailsCard
-                            heading={sectionHeading1}
-                            titles={sectionTitles1}
-                            content={sectionContent1}
-                        />
+                        <DetailsCard heading={sectionHeading1} titles={sectionTitles1} content={sectionContent1} />
                     </div>
                     <div className="col-xl-6">
-                        {/* {vehicleList.length === 0 ? (
-                            <DetailsCard heading="Vehicle List">
-                                <span>No data available</span>
-                            </DetailsCard>
-                        ) : (
-                            vehicleList.map((vehicle, index) => (
-                                <DetailsCard
-                                    key={vehicle.vehicle_id || index}
-                                    heading={vehicleList.length > 1 ? `Vehicle ${index + 1}` : 'Vehicle Details'}
-                                    titles={{
-                                        make     : 'Vehicle Make',
-                                        model    : 'Vehicle Model',
-                                        code     : 'Vehicle Code',
-                                        number   : 'Vehicle Number',
-                                        emirates : 'Emirates',
-                                    }}
-                                    content={{
-                                        make     : display(vehicle.vehicle_make),
-                                        model    : display(vehicle.vehicle_model),
-                                        code     : display(vehicle.vehicle_code),
-                                        number   : display(vehicle.vehicle_number),
-                                        emirates : display(vehicle.emirates),
-                                    }}
-                                />
-                            ))
-                        )} */}
-                         {vehicleCards.length === 0 ? (
-                            <DetailsCard heading="Vehicle List">
-                                <span>No data available</span>
-                            </DetailsCard>
+                            {vehicleCards.length === 0 ? (
+                            <DetailsCard heading="Vehicle List"><span>No data available</span></DetailsCard>
                         ) : (
                             vehicleCards.map((vehicle) => (
-                                <DetailsCard
-                                    key={vehicle.key}
-                                    heading={vehicle.heading}
-                                    titles={vehicleTitles}
-                                    content={vehicle.content}
-                                />
+                                <DetailsCard key={vehicle.key} heading={vehicle.heading} titles={vehicleTitles} content={vehicle.content} />
                             ))
                         )}
                     </div>
@@ -371,9 +274,8 @@ const dummyStations = [
                 />
             </div>
 
-            <div className={styles.newBookingContainer}>
-                <PartnerInvoiceList />,
-                {/* <StationInvoiceList key={stationId} stationId={stationId} /> */}
+            <div className={`py-8 mt-3`}>
+                <StationInvoiceList key={stationId} stationId={stationId} />
             </div>
         </div>
         </>

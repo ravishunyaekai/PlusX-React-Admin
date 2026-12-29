@@ -94,9 +94,13 @@ const StationCustomerList = ({ stationId }) => {
         { key: 'kwh_per_month', label: 'kWh / Month' },
     ];
 
+    function handleBulkUpload() {
+        alert('');
+    }
+
     return (
         <>
-            <SubHeader heading="Customers List" addButtonProps={addButtonProps} fetchFilteredData={fetchFilteredData} filterValues={filters} searchTerm={searchTerm} count={totalCount} />
+            <SubHeader heading="Customers List" addButtonProps={addButtonProps} fetchFilteredData={fetchFilteredData} filterValues={filters} searchTerm={searchTerm} count={totalCount} handleBulkUpload={handleBulkUpload} />
 
             {loading ? (
                 <Loader />
