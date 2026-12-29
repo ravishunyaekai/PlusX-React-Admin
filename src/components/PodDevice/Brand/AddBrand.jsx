@@ -149,7 +149,7 @@ const AddPodBrand = () => {
 
     return (
         <div className={styles.containerCharger}>
-            <h2 className={styles.title}>Add POD Brand</h2>
+            <h2 className={styles.title}>Add Mobile Charging Brand</h2>
             <div className={styles.chargerSection}>
                 <form className={styles.form} onSubmit={handleSubmit}>
                 <ToastContainer />

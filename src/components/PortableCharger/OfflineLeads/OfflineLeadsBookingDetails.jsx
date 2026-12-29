@@ -72,11 +72,12 @@ const OfflineLeadsBookingDetails = () => {
     };
     let rsa_data  = (bookingDetails?.rsa_data != null && bookingDetails?.rsa_data !== '')
         ? bookingDetails.rsa_data.split(",") : [];
+        
     const driverName = bookingDetails?.booking_completed_by
-        || bookingDetails?.rsa_name
-        || bookingDetails?.driver_name
-        || (rsa_data[0]?.trim() || '');
+        || bookingDetails?.rsa_name || bookingDetails?.driver_name || (rsa_data[0]?.trim() || '');
+
     const driverContact = `${bookingDetails?.driver_country_code || ''} ${bookingDetails?.driver_mobile_no || rsa_data[1]?.trim() || ''}`.trim();
+
     const content = {
         bookingId       : bookingDetails?.request_id,
         customerId      : bookingDetails?.rider_id,
@@ -140,6 +141,9 @@ const OfflineLeadsBookingDetails = () => {
     }
     if (bookingDetails?.booking_completed_date) {
         addField('bookingCompletedDate', 'Booking Completed Date', moment(bookingDetails.booking_completed_date).format('DD MMM YYYY'));
+    }
+    if (bookingDetails?.booking_completed_time) {
+        addField('bookingCompletedTime', 'Booking Completed Time', moment(bookingDetails.booking_completed_time, "HH:mm:ss").format('hh:mm A'));
     }
     if (hasValue(bookingDetails?.price) || bookingDetails?.price === 0) {
         addField('price', 'Price', bookingDetails.price);

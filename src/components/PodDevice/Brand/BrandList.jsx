@@ -64,7 +64,7 @@ const PodBrandList = () => {
 
     return (
         <div className='main-container'>
-            <SubHeader heading = "POD Brand List" 
+            <SubHeader heading = "Mobile Charging Brand List" 
                 addButtonProps={addButtonProps}
                 filterValues={filters}
                 fetchFilteredData={fetchFilteredData} 
@@ -90,7 +90,7 @@ const PodBrandList = () => {
                             format : (date) => moment(date).format('DD MMM YYYY') 
                         },
                     ]}
-                    pageHeading="POD Brand List"
+                    pageHeading="Mobile Charging Brand List"
                 />
             )}
             <Pagination 

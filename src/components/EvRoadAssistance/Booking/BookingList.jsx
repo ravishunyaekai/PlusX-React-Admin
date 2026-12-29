@@ -321,11 +321,9 @@ const RoadAssistanceBookingList = () => {
                                 format      : (data, key, relatedKeys) => {
                                     const isBookingConfirmed = ['CNF', 'A'].includes(data.order_status);
                                     const vanId = data.van_id ?? data.pod_id;
-
                                     if (vanId) {
                                         return <span>{vanId}</span>;
                                     }
-
                                     return isBookingConfirmed && userDetails.departmentId == 1 ? (
                                         <img
                                             src={AddDriver}
