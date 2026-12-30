@@ -13,6 +13,7 @@ import PdfIcon from '../../../assets/images/PdfIcon.svg';
 import { applyBackendFieldErrors, getBackendErrorMessage, OFFLINE_RSA_ERROR_FIELDS } from '../../../utils/mapBackendErrorsToFields';
 import { reasonForNonConversionOptions, shouldShowOfflineVanField } from './offlineLeadConstants';
 import { sortSelectOptionsOtherLast, sortVehicleBrandList } from '../../../utils/sortVehicleBrandOptions';
+import InputMask from 'react-input-mask';
 
 const batteryLevelOption = [
     { value : '0',  label : '0%' },
@@ -85,6 +86,7 @@ const AddOfflineLead = () => {
             el.style.height = `${el.scrollHeight}px`;
         }
     }, [customerAddress]);
+
     const [locationLink, setLocationLink] = useState('');
     const [price, setPrice]               = useState('');
 
@@ -105,6 +107,7 @@ const AddOfflineLead = () => {
         isBookingCompleted ? null : defaultIncompleteBookingStatus
     );
     const [bookingCompletedDate, setBookingCompletedDate] = useState('');
+    const [bookingCompletedTime, setBookingCompletedTime] = useState('');
     const [bookingCompletedBy, setBookingCompletedBy]     = useState(null);
     const [cancellationRemarks, setCancellationRemarks]   = useState('');
     const [reasonForNonConversion, setReasonForNonConversion] = useState(null);
@@ -397,7 +400,7 @@ const AddOfflineLead = () => {
             { name : "batteryLevel",    value : batteryLevel,    errorMessage : "Battery Level is required." },
             { name : "bookingStatus",   value : bookingStatus, errorMessage : "Booking Status is required." },
             { name : "jumpStart",       value : jumpStart, errorMessage : "Jump Start Required is required." }
-        ); 
+        );
         }   
         if (bookingStatus?.value === 'C') {
             fields.push({
@@ -413,11 +416,17 @@ const AddOfflineLead = () => {
             );
         }
         if (bookingStatus?.value === 'PU') {
-            fields.push({
-                name         : "bookingCompletedDate",
-                value        : bookingCompletedDate,
-                errorMessage : "Booking Completed Date is required.",
-            });
+            fields.push(
+                { 
+                    name : "bookingCompletedDate", 
+                    value : bookingCompletedDate, 
+                    errorMessage : "Booking Completed Date is required.",
+                }, { 
+                    name         : "bookingCompletedTime", 
+                    value        : bookingCompletedTime, 
+                    errorMessage : "Booking Completed Time is required.",
+                }
+            ); 
         }
         if (bookingStatus?.value !== 'C' && modeOfPayment?.value === 'Online') {
             fields.push({
@@ -506,6 +515,7 @@ const AddOfflineLead = () => {
 
                 if (bookingStatus?.value === 'PU' && bookingCompletedDate) {
                     formData.append("booking_completed_date", bookingCompletedDate);
+                    formData.append("booking_completed_time", bookingCompletedTime);
                 }
 
                 if (proofOfTransaction) {
@@ -546,7 +556,11 @@ const AddOfflineLead = () => {
             setLoading(false);
         }
     };
-
+    
+    const handlePackage = (selectedPkg) =>{
+        setPackageData(selectedPkg);
+        setPrice(selectedPkg.price); // add VAt Amount 
+    }
     return (
         <div className={styles.addShopContainer}>
             <div className={styles.addHeading}>Add New Booking</div>
@@ -616,7 +630,7 @@ const AddOfflineLead = () => {
                                     className={styles.addShopSelect}
                                     options={packageOption}
                                     value={packageData}
-                                    onChange={(selectedOption) => setPackageData(selectedOption)}
+                                    onChange={(selectedOption) => handlePackage(selectedOption)}
                                     placeholder="Select Package"
                                     isClearable={true}
                                 />
@@ -732,7 +746,8 @@ const AddOfflineLead = () => {
                             {errors.customerAddress && !customerAddress && <p className={styles.error}>{errors.customerAddress}</p>}
                         </div>
                         <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Price including VAT</label>
+                            <label className={styles.addShopLabel}>Price (AED) </label>
+                            {/* including VAT */}
                             <input
                                 type="text"
                                 autoComplete="off"
@@ -934,37 +949,51 @@ const AddOfflineLead = () => {
                             {errors.bookingStatus && <p className={styles.error}>{errors.bookingStatus}</p>}
                         </div>
                         {bookingStatus?.value === 'C' ? (
-                        <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Cancellation Remarks</label>
-                            <textarea
-                                rows="2"
-                                placeholder="Enter Cancellation Remarks"
-                                className={styles.textAreaField}
-                                value={cancellationRemarks}
-                                onChange={(e) => setCancellationRemarks(e.target.value)}
-                            />
-                            {errors.cancellationRemarks && !cancellationRemarks && (
-                                <p className={styles.error}>{errors.cancellationRemarks}</p>
-                            )}
-                        </div>
-                        ) : (
-                        <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Booking Completed Date</label>
-                            <input
-                                type="date"
-                                className={styles.inputField}
-                                value={bookingCompletedDate}
-                                onChange={(e) => {
-                                    setBookingCompletedDate(e.target.value);
-                                    setErrors((prev) => ({ ...prev, bookingCompletedDate: '' }));
-                                }}
-                                disabled={bookingStatus?.value !== 'PU'}
-                            />
-                            {errors.bookingCompletedDate && (
-                                <p className={styles.error}>{errors.bookingCompletedDate}</p>
-                            )}
-                        </div>
-                        )}
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Cancellation Remarks</label>
+                                <textarea
+                                    rows="2"
+                                    placeholder="Enter Cancellation Remarks"
+                                    className={styles.textAreaField}
+                                    value={cancellationRemarks}
+                                    onChange={(e) => setCancellationRemarks(e.target.value)}
+                                />
+                                {errors.cancellationRemarks && !cancellationRemarks && (
+                                    <p className={styles.error}>{errors.cancellationRemarks}</p>
+                                )}
+                            </div>
+                        ) : (<>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Booking Completed Date</label>
+                                <input
+                                    type="date"
+                                    className={styles.inputField}
+                                    value={bookingCompletedDate}
+                                    onChange={(e) => {
+                                        setBookingCompletedDate(e.target.value);
+                                        setErrors((prev) => ({ ...prev, bookingCompletedDate: '' }));
+                                    }}
+                                    disabled={bookingStatus?.value !== 'PU'}
+                                />
+                                {errors.bookingCompletedDate && (
+                                    <p className={styles.error}>{errors.bookingCompletedDate}</p>
+                                )}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Booking Completed Time</label>
+                                <InputMask
+                                    mask="99:99"
+                                    className={styles.inputField}
+                                    value={bookingCompletedTime}
+                                    onChange={(e) => setBookingCompletedTime(e.target.value)}
+                                    placeholder="HH:MM"
+                                    disabled={bookingStatus?.value !== 'PU'}
+                                />
+                                {errors.bookingCompletedTime && (
+                                    <p className={styles.error}>{errors.bookingCompletedTime}</p>
+                                )}
+                            </div>
+                        </>)}
                     </div>
                     {bookingStatus?.value !== 'C' && (
                     <div className={styles.row}>

@@ -1,5 +1,41 @@
 export const PARTNER_STATION_IMAGE_BASE = 'https://plusx.s3.ap-south-1.amazonaws.com/_uploads/partner-station-images/';
 
+export const STATION_IMAGE_ACCEPT = '.jpg,.jpeg,.png,image/jpeg,image/png';
+
+export const isAllowedStationImage = (file) => {
+    if (!file) return false;
+    const name = String(file.name ?? '').toLowerCase();
+    const type = String(file.type ?? '').toLowerCase();
+    return /\.(jpe?g|png)$/.test(name) || type === 'image/jpeg' || type === 'image/jpg' || type === 'image/png';
+};
+
+export const stationImageName = (item) => {
+    if (!item || item instanceof File) return '';
+    if (typeof item === 'string') return item;
+    return item.name || item.image_name || '';
+};
+
+export const stationImageId = (item) => {
+    if (!item || item instanceof File || typeof item === 'string') return '';
+    return item.id != null && item.id !== '' ? String(item.id) : '';
+};
+
+export const stationImageUrl = (file, baseUrl = PARTNER_STATION_IMAGE_BASE) => {
+    if (!file) return '';
+    if (file instanceof File) return URL.createObjectURL(file);
+    const name = stationImageName(file);
+    return name ? `${baseUrl}${name}` : '';
+};
+
+export const collectValidStationImages = (fileList) => {
+    const files = Array.from(fileList || []);
+    const validFiles = files.filter(isAllowedStationImage);
+    return {
+        validFiles,
+        hasInvalid: validFiles.length !== files.length,
+    };
+};
+
 export const findSelectOption = (options, value) => {
     const v = String(value ?? '').trim();
     if (!v) return null;

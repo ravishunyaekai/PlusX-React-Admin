@@ -138,7 +138,7 @@ const FailedChargerBookingList = () => {
     return (
         <div className='main-container'>
             <SubHeader
-                heading             = "Failed POD Booking List"
+                heading             = "Failed Mobile Charging Booking List"
                 fetchFilteredData   = {fetchFilteredData}
                 filterValues        = {filters}
                 searchTerm          = {searchTerm}
@@ -182,7 +182,7 @@ const FailedChargerBookingList = () => {
                                 }
                             }
                         ]}
-                        pageHeading="Failed POD Booking List"
+                        pageHeading="Failed Mobile Charging Booking List"
                     />
                     <Pagination
                         currentPage={currentPage}

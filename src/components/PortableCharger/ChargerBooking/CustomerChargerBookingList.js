@@ -168,7 +168,7 @@ const CustomerChargerBookingList = () => {
     return (
         <div className='main-container'>
             <SubHeader
-                heading             = "Customer POD Booking List"
+                heading             = "Customer Mobile Charging Booking List"
                 fetchFilteredData   = {fetchFilteredData}
                 dynamicFilters      = {dynamicFilters}
                 filterValues        = {filters}
@@ -246,7 +246,7 @@ const CustomerChargerBookingList = () => {
                                 }
                             }
                         ]}
-                        pageHeading="Customer POD Booking List"
+                        pageHeading="Customer Mobile Charging Booking List"
                     />
                     <Pagination
                         currentPage={currentPage}

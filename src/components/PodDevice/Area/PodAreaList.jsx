@@ -76,7 +76,7 @@ const PodAreaList = () => {
     return (
         <div className='main-container'>
             <SubHeader
-                heading="POD Area List"
+                heading="Mobile Charging Area List"
                 fetchFilteredData={fetchFilteredData}
                 addButtonProps={addButtonProps}
                 filterValues={filters}
@@ -100,7 +100,7 @@ const PodAreaList = () => {
                             { key: 'created_at', label: 'Created Date', format: (date) => moment(date).format('DD MMM YYYY')  },
                             { key: 'status', label: 'Status', format: (status) => status == 1 ? 'Active' : 'Inactive' },
                         ]}
-                        pageHeading="POD Area List"
+                        pageHeading="Mobile Charging Area List"
                     />
                     <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
                 </>

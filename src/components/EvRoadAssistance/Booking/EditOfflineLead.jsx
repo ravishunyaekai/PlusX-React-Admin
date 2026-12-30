@@ -13,11 +13,11 @@ import PdfIcon from '../../../assets/images/PdfIcon.svg';
 import { onUploadImageError } from '../../../utils/uploadUrl';
 import { applyBackendFieldErrors, getBackendErrorMessage, OFFLINE_RSA_ERROR_FIELDS } from '../../../utils/mapBackendErrorsToFields';
 import {
-    findReasonForNonConversionOption,
-    reasonForNonConversionOptions,
-    shouldShowOfflineVanField,
+    findReasonForNonConversionOption, reasonForNonConversionOptions, shouldShowOfflineVanField,
 } from './offlineLeadConstants';
+
 import { sortSelectOptionsOtherLast, sortVehicleBrandList } from '../../../utils/sortVehicleBrandOptions';
+import InputMask from 'react-input-mask';
 
 const batteryLevelOption = [
     { value : '0',  label : '0%' },
@@ -141,6 +141,7 @@ const EditOfflineLead = () => {
     const [rsaDriverOption, setRsaDriverOption]               = useState([]);
     const [bookingStatus, setBookingStatus]                   = useState(null);
     const [bookingCompletedDate, setBookingCompletedDate]     = useState('');
+    const [bookingCompletedTime, setBookingCompletedTime]     = useState(''); 
     const [bookingCompletedBy, setBookingCompletedBy]         = useState(null);
     const [cancellationRemarks, setCancellationRemarks]       = useState('');
     const [reasonForNonConversion, setReasonForNonConversion]   = useState(null);
@@ -579,92 +580,88 @@ const EditOfflineLead = () => {
         if (isBookingNotCompleted && bookingStatus?.value !== 'PU' && bookingStatus?.value !== 'C') {
             const newErrors = {};
             const hasMobile = Boolean(localMobile);
-            const hasEmail  = Boolean(customerEmail?.trim());
-            if (!hasMobile && !hasEmail) {
-                newErrors.customerMobile = "Please enter Phone Number or Email ID.";
-                newErrors.customerEmail  = "Please enter Phone Number or Email ID.";
+            // const hasEmail  = Boolean(customerEmail?.trim());
+            if (!hasMobile ) { // && !hasEmail
+                newErrors.customerMobile = "Please enter Phone Number.";
+                // newErrors.customerEmail  = "Please enter Phone Number or Email ID.";
             }
-            if (locationLink.trim() && !isValidLocationUrl(locationLink)) {
-                newErrors.locationLink = 'Please enter a valid URL.';
-            }
+            // if (locationLink.trim() && !isValidLocationUrl(locationLink)) {
+            //     newErrors.locationLink = 'Please enter a valid URL.';
+            // }
             if (!bookingStatus) {
                 newErrors.bookingStatus = 'Lead Status is required.';
             }
-            if (bookingStatus?.value === 'NC' && !reasonForNonConversion) {
-                newErrors.reasonForNonConversion = 'Reason for Non-Conversion is required.';
-            }
+            // if (bookingStatus?.value === 'NC' && !reasonForNonConversion) {
+            //     newErrors.reasonForNonConversion = 'Reason for Non-Conversion is required.';
+            // }
             setErrors(newErrors);
             return Object.keys(newErrors).length === 0;
         }
-
         const fields = [
-            { name : "customerName",       value : customerName,       errorMessage : "Customer Name is required." },
-            { name : "customerMobile",     value : localMobile,        errorMessage : "Phone Number is required." },
-            { name : "customerEmail",         value : customerEmail,         errorMessage : "Email ID is required." },
-            { name : "emirates",              value : emirates,              errorMessage : "Emirates is required." },
-            { name : "bookingDate",           value : bookingDate,           errorMessage : "Booking Date is required." },
-            { name : "customerAddress",       value : customerAddress,       errorMessage : "Address is required." },
-            { name : "locationLink",          value : locationLink,          errorMessage : "Location Link is required." },
-            { name : "price",                 value : price,                 errorMessage : "Price is required." },
-
-            { name : "vehicleMake",           value : vehicleMake,           errorMessage : "Vehicle Make is required." },
-            { name : "vehicleModel",          value : vehicleModel,          errorMessage : "Vehicle Model is required." },
-            { name : "batteryLevel",          value : batteryLevel,          errorMessage : "Battery Level is required." },
-            { name : "jumpStart",             value : jumpStart,             errorMessage : "Jump Start Required is required." },
-
-            { name : "bookingStatus",         value : bookingStatus,         errorMessage : "Booking Status is required." },
+            { name : "customerName",    value : customerName,    errMessage : "Customer Name is required." },
+            { name : "customerMobile",  value : localMobile,     errMessage : "Phone Number is required." },
+            { name : "customerEmail",   value : customerEmail,   errMessage : "Email ID is required." },
+            { name : "emirates",        value : emirates,        errMessage : "Emirates is required." },
+            { name : "bookingDate",     value : bookingDate,     errMessage : "Booking Date is required." },
+            { name : "customerAddress", value : customerAddress, errMessage : "Address is required." },
+            { name : "locationLink",    value : locationLink,    errMessage : "Location Link is required." },
+            { name : "price",           value : price,           errMessage : "Price is required." },
+            { name : "vehicleMake",     value : vehicleMake,     errMessage : "Vehicle Make is required." },
+            { name : "vehicleModel",    value : vehicleModel,    errMessage : "Vehicle Model is required." },
+            { name : "batteryLevel",    value : batteryLevel,    errMessage : "Battery Level is required." },
+            { name : "jumpStart",      value : jumpStart,     errMessage : "Jump Start Required is required."},
+            { name : "bookingStatus",  value : bookingStatus, errMessage : "Booking Status is required."},
         ];
-
         if (bookingStatus?.value === 'C') {
             fields.push({
                 name         : "cancellationRemarks",
                 value        : cancellationRemarks,
-                errorMessage : "Cancellation Remarks is required.",
+                errMessage : "Cancellation Remarks is required.",
             });
         }
-
         if (bookingStatus?.value !== 'C') {
             fields.push(
-                { name : "modeOfPayment",      value : modeOfPayment,      errorMessage : "Mode of Payment is required." },
-                { name : "bookingCompletedBy", value : bookingCompletedBy, errorMessage : "Booking Completed By is required." },
+                { name : "modeOfPayment",      value : modeOfPayment,      errMessage : "Mode of Payment is required." },
+                { name : "bookingCompletedBy", value : bookingCompletedBy, errMessage : "Booking Completed By is required." },
             );
         }
-
         if (bookingStatus?.value === 'PU') {
-            fields.push({
-                name         : "bookingCompletedDate",
-                value        : bookingCompletedDate,
-                errorMessage : "Booking Completed Date is required.",
-            });
+            fields.push(
+                {
+                    name         : "bookingCompletedDate",
+                    value        : bookingCompletedDate,
+                    errMessage : "Booking Completed Date is required.",
+                }, {
+                    name         : "bookingCompletedTime",
+                    value        : bookingCompletedTime,
+                    errMessage : "Booking Completed Time is required.",
+                }
+            );
         }
-
         if (bookingStatus?.value !== 'C' && modeOfPayment?.value === 'Online') {
             fields.push({
                 name         : "proofOfTransaction",
                 value        : proofOfTransaction,
-                errorMessage : "Payment Proof is required for Online payment.",
+                errMessage : "Payment Proof is required for Online payment.",
             });
         }
-
         if (bookingStatus?.value !== 'C' && (!isBookingNotCompleted || bookingStatus?.value === 'PU')) {
             fields.push({
                 name         : "serviceTermsCondition",
                 value        : serviceTermsCondition,
-                errorMessage : "Service Terms & Condition is required.",
+                errMessage : "Service Terms & Condition is required.",
             });
         }
-
         if (shouldShowOfflineVanField(isStoredAsCompletedBooking, bookingStatus?.value)) {
             fields.push({
                 name         : "vanId",
                 value        : vanId,
-                errorMessage : "Select Van is required.",
+                errMessage : "Select Van is required.",
             });
         }
-
-        const newErrors = fields.reduce((errors, { name, value, errorMessage }) => {
+        const newErrors = fields.reduce((errors, { name, value, errMessage }) => {
             if (!value || (typeof value === 'string' && value.trim() === '')) {
-                errors[name] = errorMessage;
+                errors[name] = errMessage;
             }
             return errors;
         }, {});
@@ -728,8 +725,8 @@ const EditOfflineLead = () => {
 
                     if (bookingStatus?.value === 'PU' && bookingCompletedDate) {
                         formData.append("booking_completed_date", bookingCompletedDate);
+                        formData.append("booking_completed_time", bookingCompletedTime);
                     }
-
                     if (proofOfTransaction && typeof proofOfTransaction !== 'string') {
                         formData.append("proof_of_transaction", proofOfTransaction);
                     }
@@ -1223,24 +1220,38 @@ const EditOfflineLead = () => {
                                 <p className={styles.error}>{errors.cancellationRemarks}</p>
                             )}
                         </div>
-                        ) : (
-                        <div className={styles.addShopInputContainer}>
-                            <label className={styles.addShopLabel}>Booking Completed Date</label>
-                            <input
-                                type="date"
-                                className={styles.inputField}
-                                value={bookingCompletedDate}
-                                onChange={(e) => {
-                                    setBookingCompletedDate(e.target.value);
-                                    setErrors((prev) => ({ ...prev, bookingCompletedDate: '' }));
-                                }}
-                                disabled={bookingStatus?.value !== 'PU'}
-                            />
-                            {errors.bookingCompletedDate && (
-                                <p className={styles.error}>{errors.bookingCompletedDate}</p>
-                            )}
-                        </div>
-                        )}
+                        ) : (<>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Booking Completed Date</label>
+                                <input
+                                    type="date"
+                                    className={styles.inputField}
+                                    value={bookingCompletedDate}
+                                    onChange={(e) => {
+                                        setBookingCompletedDate(e.target.value);
+                                        setErrors((prev) => ({ ...prev, bookingCompletedDate: '' }));
+                                    }}
+                                    disabled={bookingStatus?.value !== 'PU'}
+                                />
+                                {errors.bookingCompletedDate && (
+                                    <p className={styles.error}>{errors.bookingCompletedDate}</p>
+                                )}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Booking Completed Time</label>
+                                <InputMask
+                                    mask="99:99"
+                                    className={styles.inputField}
+                                    value={bookingCompletedTime}
+                                    onChange={(e) => setBookingCompletedTime(e.target.value)}
+                                    placeholder="HH:MM"
+                                    disabled={bookingStatus?.value !== 'PU'}
+                                />
+                                {errors.bookingCompletedTime && (
+                                    <p className={styles.error}>{errors.bookingCompletedTime}</p>
+                                )}
+                            </div>
+                        </>)}
                     </div>
                     {bookingStatus?.value !== 'C' && (
                     <div className={styles.row}>

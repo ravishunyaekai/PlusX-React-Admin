@@ -305,6 +305,12 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
         return Object.keys(newErrors).length === 0;
     };
 
+    const stationCustomersPath = (stationId) => {
+        const id = String(stationId ?? '').trim();
+        if (!id) return '/partners/customer-list';
+        return `/partners/stations-details/${encodeURIComponent(id)}?tab=customers`;
+    };
+
     const handleSubmit = (event) => {
         event.preventDefault();
         setLoading(true);
@@ -351,7 +357,7 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
                 toast(getBackendErrorMessage(response, isEdit ? 'Customer updated successfully!' : 'Customer added successfully!'), { type: 'success' });
                 setTimeout(() => {
                     setLoading(false);
-                    navigate('/partners/customer-list');
+                    navigate(isEdit ? stationCustomersPath(station?.value) : '/partners/customer-list');
                 }, 1000);
             } else {
                 const applied = applyBackendFieldErrors(response, setErrors, {
@@ -410,6 +416,8 @@ const PartnerCustomerForm = ({ mode = 'add' }) => {
         setSessionAllocation(asFieldValue(data.monthly_session_allocation));
         setAllocatedTime(asFieldValue(data.allocated_time_minutes ?? data.allocated_time_in_minute ?? data.alloted_time ?? data.allocated_time));
         setKwhAllocated(asFieldValue(data.kwh_allocation_per_month ?? data.kwh_allocation_month ?? data.kwh_allocated));
+        setSessionTimeLimit(asFieldValue(data.session_time_limit ?? data.sessionTimeLimit ?? data.per_session_time_limit));
+        setSessionkwhLimit(asFieldValue(data.session_kwh_limit ?? data.sessionkwhLimit ?? data.per_session_kwh_limit));
         // setExtraCharge(asFieldValue(data.extra_charge_per_min_aed ?? data.extra_charge_per_min ?? data.extra_charge));
         hydrateVehicles(data, plateOptions);
     };

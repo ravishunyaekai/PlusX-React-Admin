@@ -25,7 +25,7 @@ const addButtonProps = {
     link    : "/partners/add-charger"
 };
 
-const tableHeaders = ['Charger ID', 'Type', 'Connectors', 'Rated Power', 'Guns', 'Charging Type', 'Charging Mode', 'Status', 'Action'];
+const tableHeaders = ['Charger ID', 'Type', 'Connector Type', 'Connectors', 'Rated Power', 'Charging Type', 'Unit Price', 'Status', 'Action'];
 
 const StationChargerList = ({ stationId }) => {
     const userDetails = JSON.parse(sessionStorage.getItem('userDetails'));
@@ -53,16 +53,15 @@ const StationChargerList = ({ stationId }) => {
             if (ok) {
                 const list = Array.isArray(response?.data) ? response.data : [];
                 setRows(list.map((row) => ({
-                    charger_id  : display(row.charger_id ?? row.id),
-                    type        : display(row.charger_type ?? row.type),
-                    connectors  : display(row.connector_count ?? row.no_of_connector ?? row.number_of_connectors ?? row.connectors),
-                    rated_power : display(row.rated_power_kw ?? row.rated_power),
-                    guns        : display(row.guns),
-                    charging_type : display(row.rated_power_kw),
-                    charging_mode : display(row.rated_power_kw),
-                    // station     : display(row.station_name ?? row.station_id ?? row.station),
-                    status      : display(row.charger_status ?? row.status),
-                    raw_id      : row.charger_id ?? row.id,
+                    charger_id     : display(row.charger_id ?? row.id),
+                    type           : display(row.charger_type ?? row.type),
+                    connector_type : display(row.connector_type),
+                    connectors     : display(row.connector_count ?? row.no_of_connector ?? row.number_of_connectors ?? row.connectors),
+                    rated_power    : display(row.rated_power_kw ?? row.rated_power),
+                    charging_type  : display(row.charging_type),
+                    unit_price     : display(row.unit_price),
+                    status         : display(row.charger_status ?? row.status),
+                    raw_id         : row.charger_id ?? row.id,
                 })));
                 setTotalPages(response?.total_page || 1);
                 setTotalCount(response?.total || list.length);
@@ -96,12 +95,11 @@ const StationChargerList = ({ stationId }) => {
     const keyMapping = [
         { key: 'charger_id', label: 'Charger ID' },
         { key: 'type', label: 'Type' },
+        { key: 'connector_type', label: 'Connector Type' },
         { key: 'connectors', label: 'Connectors' },
-        // { key: 'station', label: 'Station' },
         { key: 'rated_power', label: 'Rated Power' },
-        { key: 'guns', label: 'Guns' },
         { key: 'charging_type', label: 'Charging Type' },
-        { key: 'charging_mode', label: 'Charging Mode' },
+        { key: 'unit_price', label: 'Unit Price' },
         { key: 'status', label: 'Status' },
         {
             key    : 'raw_id',

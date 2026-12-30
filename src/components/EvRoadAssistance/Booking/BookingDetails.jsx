@@ -104,6 +104,10 @@ const RoadAssistanceBookingDetails = () => {
         parkingFloor  : bookingDetails?.parking_floor,
         battery       : bookingDetails?.current_percent == 1 ? 'More than 5%' : '0%'
     }
+    if (bookingDetails?.booking_completed_time) {
+        sectionTitles1.bookingCompletedTime  = 'Booking Completed Time';
+        sectionContent1.bookingCompletedTime = moment(bookingDetails.booking_completed_time, "HH:mm:ss").format('hh:mm A');
+    }
     return (
         <div className='main-container'>
             <BookingDetailsHeader content={content} titles={headerTitles} sectionContent={sectionContent1}

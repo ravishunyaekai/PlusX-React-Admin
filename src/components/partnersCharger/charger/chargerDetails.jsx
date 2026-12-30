@@ -5,7 +5,7 @@ import styles from './charger.module.css';
 import detailStyles from '../../SharedComponent/Details/details.module.css';
 import Eye from '../../../assets/images/ViewEye.svg';
 import BookingDetailsHeader from '../../SharedComponent/Details/BookingDetails/BookingDetailsHeader.jsx';
-import BookingLeftDetails from '../../SharedComponent/BookingDetails/BookingLeftDetails.jsx';
+import DetailsCard from '../../SharedComponent/BookingDetails/CardDetails.jsx';
 import PartnerChargingSession from '../../SharedComponent/Details/PartnerChargingSession.jsx';
 import Loader from '../../SharedComponent/Loader/Loader';
 import { postRequestWithToken } from '../../../api/Requests.js';
@@ -186,6 +186,11 @@ const ChargerDetails = () => {
 
     const fields = readPartnerChargerDetails(details || {});
     const isPaid = String(fields.chargingType ?? '').trim().toLowerCase() === 'paid';
+    const hasIot = String(fields.iotType ?? '').trim() !== '';
+    const connection = String(fields.connectionType ?? '').trim().toLowerCase();
+    const isWifi = connection === 'wifi';
+    const isSim = connection === 'sim';
+    const isEthernet = connection === 'ethernet';
 
     const topHeaderTitles = {
         charger_id         : 'Charger ID',
@@ -203,48 +208,71 @@ const ChargerDetails = () => {
 
     const topHeaderContent = mapPartnerChargerDetailsHeaderContent(fields, display);
 
-    const sectionTitles1 = {
-        manufacturer  : 'Manufacturer',
-        model         : 'Model',
-        serial_number : 'Serial Number',
-        charger_type  : 'Charger Type',
-        input_supply  : 'Input Supply',
-        sim_iccid     : 'SIM ICCID',
-        imei          : 'IMEI',
-    };
-
-    const sectionContent1 = {
-        manufacturer  : display(fields.manufacturer),
-        model         : display(fields.model),
-        serial_number : display(fields.serialNumber),
-        charger_type  : display(fields.chargerType),
-        input_supply  : display(fields.inputSupply),
-        sim_iccid     : display(fields.sim),
-        imei          : display(fields.imei),
-    };
-
-    const sectionTitles2 = {
+    const generalTitles = {
         rated_power    : 'Rated Power (kW)',
+        manufacturer   : 'Manufacturer',
+        model          : 'Model',
+        serial_number  : 'Serial Number',
+        charger_type   : 'Charger Type',
         connector_type : 'Connector Type',
+        no_of_guns     : 'Number of Guns',
+        input_supply   : 'Input Supply',
     };
 
-    const sectionContent2 = {
+    const generalContent = {
         rated_power    : display(fields.ratedPower),
+        manufacturer   : display(fields.manufacturer),
+        model          : display(fields.model),
+        serial_number  : display(fields.serialNumber),
+        charger_type   : display(fields.chargerType),
         connector_type : display(fields.connectorType),
+        no_of_guns     : display(fields.noOfConnector),
+        input_supply   : display(fields.inputSupply),
     };
 
-    const sectionTitles3 = {
-        no_of_connector   : 'Number of Connectors',
+    const iotTitles = {
+        iot_type : 'IoT Type',
+        ...(hasIot ? { device_id: 'Device ID', iot_installation_date: 'Installation Date' } : {}),
+    };
+
+    const iotContent = {
+        iot_type : display(fields.iotType),
+        ...(hasIot ? {
+            device_id             : display(fields.deviceId),
+            iot_installation_date : installationDateFromApi(fields.iotInstDate) || '—',
+        } : {}),
+    };
+
+    const connectionTitles = {
+        connection : 'Connection',
+        ...(isWifi ? { wifi_id: 'WiFi ID', wifi_provider: 'WiFi Provider', mac_address: 'MAC Address' } : {}),
+        ...(isSim ? { sim_iccid: 'SIM ICCID', imei: 'IMEI' } : {}),
+        ...(isEthernet ? { mac_address: 'MAC Address' } : {}),
+    };
+
+    const connectionContent = {
+        connection : display(fields.connectionType),
+        ...(isWifi ? {
+            wifi_id       : display(fields.wifiId),
+            wifi_provider : display(fields.wifiProvide),
+            mac_address   : display(fields.macAddress),
+        } : {}),
+        ...(isSim ? {
+            sim_iccid : display(fields.sim),
+            imei      : display(fields.imei),
+        } : {}),
+        ...(isEthernet ? { mac_address: display(fields.macAddress) } : {}),
+    };
+
+    const installationTitles = {
         installation_date : 'Installation Date',
+        installed_by      : 'Installed By',
     };
 
-    const sectionContent3 = {
-        no_of_connector   : display(fields.noOfConnector),
+    const installationContent = {
         installation_date : installationDateFromApi(fields.installationDate) || '—',
+        installed_by      : display(fields.installedBy),
     };
-
-    const sectionTitles4 = {};
-    const sectionContent4 = {};
 
     const metricTitles = {
         voltage          : 'Voltage',
@@ -289,16 +317,10 @@ const ChargerDetails = () => {
                 type="partnerCharger"
             />
             <div className={styles.bookingLeftContainer}>
-                <BookingLeftDetails
-                    titles={sectionTitles1}
-                    content={sectionContent1}
-                    sectionTitles2={sectionTitles2}
-                    sectionContent2={sectionContent2}
-                    sectionTitles3={sectionTitles3}
-                    sectionContent3={sectionContent3}
-                    sectionTitles4={sectionTitles4}
-                    sectionContent4={sectionContent4}
-                />
+                <DetailsCard heading="General Information" titles={generalTitles} content={generalContent} />
+                <DetailsCard heading="IoT" titles={iotTitles} content={iotContent} />
+                <DetailsCard heading="Connecting Details" titles={connectionTitles} content={connectionContent} />
+                <DetailsCard heading="Installation Details" titles={installationTitles} content={installationContent} />
                 <div className={detailStyles.addressListContainer}>
                     <div className={detailStyles.bookingHeadCard}>
                         <div className={detailStyles.bookingHeadCardNumber}>{customerCount}</div>

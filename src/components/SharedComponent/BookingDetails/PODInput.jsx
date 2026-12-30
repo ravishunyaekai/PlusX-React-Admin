@@ -49,7 +49,7 @@ const PODInput = ({podId}) => {
             kilowatt   : ( item.end_charging_level - item.start_charging_level ) * 0.25 +' kw'
         });
     });
-    console.log(tableVal.length)
+    // console.log(tableVal.length)
     return (
         <div className={styles.addressListContainer}>
             <div className={styles.brandHistorySection}>
