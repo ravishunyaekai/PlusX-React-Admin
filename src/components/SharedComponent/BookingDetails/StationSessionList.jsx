@@ -20,7 +20,7 @@ const searchTerm = [
     },
 ];
 const display = (value) => (value == null || value === '' ? '—' : value);
-const tableHeaders = ['Session ID', 'Customer', 'Charger', 'Start', 'End', 'Duration', 'kWh', 'Amount', 'Status'];
+const tableHeaders = ['Session ID', 'Customer', 'Charger', 'Start', 'End', 'Duration', 'VC', 'kWh', 'Amount', 'Status', 'Action'];
 
 const StationSessionList = ({ stationId }) => {
     const userDetails = JSON.parse(sessionStorage.getItem('userDetails'));
@@ -58,6 +58,7 @@ const StationSessionList = ({ stationId }) => {
                         start          : display(item.start_time),
                         end            : display(item.end_time),
                         duration       : display(item.duration),
+                        vc             : display(item.vc),
                         kwh            : display(item.kwh ?? item.energy_kwh),
                         amount         : display(item.amount ?? item.total_amount),
                         status         : display(item.status),
@@ -101,9 +102,28 @@ const StationSessionList = ({ stationId }) => {
         { key: 'start', label: 'Start' },
         { key: 'end', label: 'End' },
         { key: 'duration', label: 'Duration' },
+        { key: 'VC', label: 'VC' },
         { key: 'kwh', label: 'kWh' },
         { key: 'amount', label: 'Amount' },
         { key: 'status', label: 'Status' },
+        {
+            key    : 'raw_id',
+            label  : 'Action',
+            format : (rawId) => (
+                <div className={styles.editContent}>
+                    <img
+                        src={Eye}
+                        alt="View charger"
+                        onClick={() => rawId && navigate(`/partners/session-details/${rawId}`)}
+                    />
+                    {/* <img
+                        src={Edit}
+                        alt='edit'
+                        onClick={() => rawId && navigate(`/partners/edit-charger/${rawId}`)}
+                    /> */}
+                </div>
+            ),
+        },
     ];
 
     const fetchFilteredData = (newFilters = {}) => {

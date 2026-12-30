@@ -3,6 +3,8 @@ import styles from './bookingdetails.module.css';
 import ChargerList from './StationChargerList';
 import StationSessionList from './StationSessionList';
 import StationCustomerList from './StationCustomerList';
+import StationMaintenanceList from './StationMaintenanceList';
+import StationValetChargingList from './StationValetChargingList';
 import StationInvoiceList from './StationInvoiceList';
 // import PODOutput from './PODOutput';
 // import PODBatteryData from './PODBatteryData';
@@ -39,6 +41,20 @@ const BookingDetailsButtons = ({ stationId }) => {
                 >
                     <span>Customers</span>
                 </button>
+                <button
+                    className={`${styles.iconButton} ${activeSection === 'Maintenance' ? styles.active : ''
+                        }`}
+                    onClick={() => setActiveSection('Maintenance')}
+                >
+                    <span>Maintenance</span>
+                </button>
+                <button
+                    className={`${styles.iconButton} ${activeSection === 'valetCharging' ? styles.active : ''
+                        }`}
+                    onClick={() => setActiveSection('valetCharging')}
+                >
+                    <span>Valet Charging</span>
+                </button>
                 {/* <button
                     className={`${styles.iconButton} ${activeSection === 'invoiceList' ? styles.active : ''}`}
                     onClick={() => setActiveSection('invoiceList')}
@@ -57,6 +73,8 @@ const BookingDetailsButtons = ({ stationId }) => {
             { activeSection === 'chargerList' && <ChargerList key={stationId} stationId={stationId} /> }
             { activeSection === 'sessionList' && <StationSessionList key={stationId} stationId={stationId} /> }
             { activeSection === 'customerList' && <StationCustomerList key={stationId} stationId={stationId} /> }
+            { activeSection === 'maintenance' && <StationMaintenanceList key={stationId} stationId={stationId} /> }
+            { activeSection === 'valetCharging' && <StationValetChargingList key={stationId} stationId={stationId} /> }
             {/* { activeSection === 'invoiceList' && <StationInvoiceList key={stationId} stationId={stationId} /> } */}
             {/* { activeSection === 'podOutputHistory' && <PODOutput podId={stationId} /> } */}
             {/* { activeSection === 'podBatteryData' && <PODBatteryData podId={stationId} deviceBatteryData={deviceBatteryData} /> } */}

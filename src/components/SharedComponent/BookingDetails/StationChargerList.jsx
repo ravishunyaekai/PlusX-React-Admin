@@ -9,6 +9,7 @@ import EmptyList from '../EmptyList/EmptyList';
 import Loader from '../Loader/Loader';
 import { postRequestWithToken } from '../../../api/Requests';
 import Eye from '../../../assets/images/ViewEye.svg';
+import Edit from '../../../assets/images/Pen.svg';
 
 const display = (value) => (value == null || value === '' ? '—' : value);
 
@@ -111,6 +112,11 @@ const StationChargerList = ({ stationId }) => {
                         src={Eye}
                         alt="View charger"
                         onClick={() => rawId && navigate(`/partners/charger-details/${rawId}`)}
+                    />
+                    <img
+                        src={Edit}
+                        alt='edit'
+                        onClick={() => rawId && navigate(`/partners/edit-charger/${rawId}`)}
                     />
                 </div>
             ),

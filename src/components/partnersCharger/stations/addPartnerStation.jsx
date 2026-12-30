@@ -11,7 +11,27 @@ import { getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields'
 import UploadIcon from '../../../assets/images/uploadicon.svg';
 import PdfIcon from "../../../assets/images/PdfIcon.svg";
 import { AiOutlineClose } from 'react-icons/ai';
+import Add from '../../../assets/images/Add.svg';
 
+const countryOptions = [
+    { value: 'United Arab Emirates',      label: 'United Arab Emirates' },
+    { value: 'Saudi Arabia',          label: 'Saudi Arabia' },
+    { value: 'Oman',          label: 'Oman' },
+    { value: 'India',       label: 'India' },
+];
+const stateOptions = [
+    { value: 'Abu Dhabi',      label: 'Abu Dhabi' },
+    { value: 'Dubai',          label: 'Dubai' },
+    { value: 'Riyadh ',          label: 'Riyadh ' },
+    { value: 'Maharashtra',       label: 'Maharashtra' },
+    { value: 'Karnataka', label: 'Karnataka' },
+];
+const cityOptions = [
+    { value: 'Mumbai',      label: 'Mumbai' },
+    { value: 'Bengaluru',          label: 'Bengaluru' },
+    { value: 'Muscat',          label: 'Muscat' },
+    { value: 'Riyadh',       label: 'Riyadh' },
+];
 const emiratesOptions = [
     { value: 'Abu Dhabi',      label: 'Abu Dhabi' },
     { value: 'Ajman',          label: 'Ajman' },
@@ -36,6 +56,11 @@ const stationStatusOptions = [
     { value: 'Active',             label: 'Active' },
     { value: 'Inactive',           label: 'Inactive' },
     { value: 'Under maintenance',  label: 'Under Maintenance' },
+];
+
+const valatChargingOptions = [
+    { value: 'Yes', label: 'Yes' },
+    { value: 'No',  label: 'No' },
 ];
 
 const showOnPublicListOptions = [
@@ -126,10 +151,16 @@ const AddPartnerStation = () => {
     const [plusxRevenue, setPlusxRevenue]                   = useState('');
     const [custRevenue, setCustRevenue]                     = useState('');
     const [address, setAddress]                             = useState('');
+    const [country, setCountry]                             = useState(null);
+    const [state, setState]                                 = useState(null);
+    const [city, setCity]                                   = useState(null);
+    const [postalCode, setPostalCode]                       = useState(null);
     const [emirates, setEmirates]                           = useState(null);
     const [latitude, setLatitude]                           = useState('');
     const [longitude, setLongitude]                         = useState('');
     const [stationStatus, setStationStatus]                 = useState(null);
+    const [valetCharging, setValetCharging]                 = useState(null);
+    const [vcPrice, setVcPrice]                             = useState('');
     const [showOnPublicList, setShowOnPublicList]           = useState({ value: 'No', label: 'No' });
     const [operatedBy, setOperatedBy]                       = useState('');
     const [amenities, setAmenities]                         = useState('');
@@ -183,8 +214,12 @@ const AddPartnerStation = () => {
             { name: "remarks",             value: remarks,              errorMessage: "Remarks is required." },
             { name: "plusxRevenue",        value: plusxRevenue,         errorMessage: "Plusx Revenue is required." },
             { name: "custRevenue",         value: custRevenue,          errorMessage: "Customer Revenue is required." },
+            { name: "country",             value: country,              errorMessage: "Country is required." },
+            { name: "city",                value: city,                 errorMessage: "City is required." },
+            { name: "state",               value: state,                errorMessage: "State is required." },
             { name: "emirates",            value: emirates,             errorMessage: "Emirates is required." },
             { name: "address",             value: address,              errorMessage: "Address is required." },
+            { name: "postalCode",          value: postalCode,           errorMessage: "Postal Code is required." },
             { name: "latitude",            value: latitude,             errorMessage: "Latitude is required." },
             { name: "longitude",           value: longitude,            errorMessage: "Longitude is required." },
             { name: "stationStatus",       value: stationStatus,        errorMessage: "Station Status is required." },
@@ -387,6 +422,51 @@ const AddPartnerStation = () => {
 
     const handleRemoveGalleryImage = (index) => {
         setGalleryFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+    };
+
+    const emptyDriver = () => ({ id: `${Date.now()}-${Math.random()}`, name: '', contact: '', email: '' });
+    const [drivers, setDrivers]                             = useState([emptyDriver()]);
+    
+    const isValetAvailable = valetCharging?.label === 'Yes';
+
+    const addDriver = () => setDrivers((prev) => [...prev, emptyDriver()]);
+
+    const removeDriver = (id) => {
+        setDrivers((prev) => prev.filter((d) => d.id !== id));
+        setErrors((prev) => {
+            const next = { ...prev };
+            ['name', 'contact', 'email'].forEach((f) => delete next[`${f}-${id}`]);
+            return next;
+        });
+    };
+
+    const updateDriver = (id, field, value) => {
+        setDrivers((prev) => prev.map((d) => (d.id === id ? { ...d, [field]: value } : d)));
+        setErrors((prev) => ({ ...prev, [`${field}-${id}`]: '' }));
+    };
+
+    // Digits with up to 2 decimals
+    const handlePriceChange = (e) => {
+        const value = e.target.value;
+        if (/^\d*(\.\d{0,2})?$/.test(value)) {
+            setVcPrice(value);
+            setErrors((prev) => ({ ...prev, vcPrice: '' }));
+        }
+    };
+
+    // Merge the result into your existing form validation
+    const validateValet = () => {
+        const errs = {};
+        if (!valetCharging) errs.valetCharging = 'Please select valet charging';
+        if (!isValetAvailable) return errs;
+
+        if (!(Number(vcPrice) > 0)) errs.vcPrice = 'Enter a valid price';
+        drivers.forEach(({ id, name, contact, email }) => {
+            if (!name.trim()) errs[`name-${id}`] = 'Driver name is required';
+            if (!/^\+?\d{7,15}$/.test(contact)) errs[`contact-${id}`] = 'Enter a valid contact number';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs[`email-${id}`] = 'Enter a valid email ID';
+        });
+        return errs;
     };
 
     return (
@@ -634,7 +714,7 @@ const AddPartnerStation = () => {
                     <div className={styles.formSectionBlock}>
                         <div className={styles.formSectionHeading}>Location Details</div>
                         <div className={styles.row}>
-                            <div className={styles.addShopInputContainer}>
+                            {/* <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Emirates</label>
                                 <Select
                                     className={styles.addShopSelect}
@@ -651,7 +731,99 @@ const AddPartnerStation = () => {
                                     styles={selectMenuStyles}
                                 />
                                 {errors.emirates && !emirates && <p className={styles.error} style={{ color: 'red' }}>{errors.emirates}</p>}
+                            </div> */}
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Country</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={countryOptions}
+                                    value={country}
+                                    onChange={(selectedOption) => {
+                                        setCountry(selectedOption);
+                                        setErrors((prev) => ({ ...prev, country: '' }));
+                                    }}
+                                    placeholder="Select Country"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.country && !country && <p className={styles.error} style={{ color: 'red' }}>{errors.country}</p>}
                             </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>State</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={stateOptions}
+                                    value={state}
+                                    onChange={(selectedOption) => {
+                                        setState(selectedOption);
+                                        setErrors((prev) => ({ ...prev, state: '' }));
+                                    }}
+                                    placeholder="Select State"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.state && !state && <p className={styles.error} style={{ color: 'red' }}>{errors.state}</p>}
+                            </div>
+                            {/* <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="address">Address</label>
+                                <input
+                                    className={styles.inputField}
+                                    type="text"
+                                    autoComplete='off'
+                                    id="address"
+                                    placeholder="Enter Address"
+                                    value={address}
+                                    onChange={(e) => setAddress(e.target.value)}
+                                    onBlur={(e) => handleOnBlur(e.target.value)}
+                                />
+                                {errors.address && address === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.address}</p>}
+                            </div> */}
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>City</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={cityOptions}
+                                    value={city}
+                                    onChange={(selectedOption) => {
+                                        setCity(selectedOption);
+                                        setErrors((prev) => ({ ...prev, city: '' }));
+                                    }}
+                                    placeholder="Select City"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.city && !city && <p className={styles.error} style={{ color: 'red' }}>{errors.city}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="postalCode">Postal Code</label>
+                                <input
+                                    className={styles.inputField}
+                                    type="text"
+                                    autoComplete='off'
+                                    id="postalCode"
+                                    placeholder="Enter Postal Code"
+                                    value={postalCode}
+                                    // onChange={(e) => setPostalCode(e.target.value)}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                            setPostalCode(value);
+                                        }
+                                    }}
+                                    onBlur={(e) => handleOnBlur(e.target.value)}
+                                />
+                                {errors.postalCode && postalCode === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.postalCode}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="address">Address</label>
                                 <input
@@ -666,8 +838,6 @@ const AddPartnerStation = () => {
                                 />
                                 {errors.address && address === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.address}</p>}
                             </div>
-                        </div>
-                        <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="latitude">Latitude</label>
                                 <input
@@ -686,7 +856,9 @@ const AddPartnerStation = () => {
                                 />
                                 {errors.latitude && latitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.latitude}</p>}
                             </div>
-                            <div className={styles.addShopInputContainer}>
+                        </div>
+                        <div className={styles.row}>
+                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="longitude">Longitude</label>
                                 <input
                                     type="text"
@@ -704,6 +876,7 @@ const AddPartnerStation = () => {
                                 />
                                 {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
                             </div>
+                            <div className={styles.addShopInputContainer}></div>
                         </div>
                     </div>
 
@@ -862,6 +1035,108 @@ const AddPartnerStation = () => {
                             </div> */}
                         </div>
                     )}
+
+
+                    <div className={styles.formSectionBlock}>
+                        <div className={styles.formSectionHeading}>Valet Charging</div>
+                        <div className={styles.row}>
+                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                                <label className={styles.addShopLabel}>Valet Charging Available</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={valatChargingOptions}
+                                    value={valetCharging}
+                                    onChange={(selectedOption) => {
+                                        setValetCharging(selectedOption);
+                                        setErrors((prev) => ({ ...prev, valetCharging: '' }));
+                                    }}
+                                    placeholder="Select Valet Charging"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.valetCharging && !valetCharging && <p className={styles.error} style={{ color: 'red' }}>{errors.valetCharging}</p>}
+                            </div>
+
+                            {isValetAvailable && (
+                                <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                                    <label className={styles.addShopLabel} htmlFor="vcPrice">Valet Service Price</label>
+                                    <div style={{ position: 'relative' }}>
+                                        <input
+                                            type="text"
+                                            inputMode="decimal"
+                                            autoComplete="off"
+                                            id="vcPrice"
+                                            placeholder="Valet Service Price"
+                                            className={styles.inputField}
+                                            // style={{ width: '100%', paddingRight: 56, boxSizing: 'border-box' }}
+                                            value={vcPrice}
+                                            onChange={handlePriceChange}
+                                        />
+                                        {/* <span style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', opacity: 0.7, pointerEvents: 'none' }}>
+                                            AED
+                                        </span> */}
+                                    </div>
+                                    {errors.vcPrice && <p className={styles.error} style={{ color: 'red' }}>{errors.vcPrice}</p>}
+                                </div>
+                            )}
+                        </div>
+
+                        {isValetAvailable && (
+                            <>
+                                <div className={styles.sectionHeadingRow}>
+                                    <div className={styles.formSectionHeading}>Valet Drivers</div>
+                                    <button type="button" onClick={addDriver} className={styles.featureButton}>
+                                        <img src={Add} alt="" className={styles.addImg} />
+                                        <span>Add Driver</span>
+                                    </button>
+                                </div>
+
+                                {drivers.map((driver, index) => (
+                                    <div key={driver.id} className={styles.vehicleEntryBlock}>
+                                        {index > 0 && (
+                                            <div className={styles.vehicleEntryHeader}>
+                                                <button
+                                                    type="button"
+                                                    aria-label="Remove driver"
+                                                    className={styles.removeButton}
+                                                    style={{ position: 'static' }}
+                                                    onClick={() => removeDriver(driver.id)}
+                                                >
+                                                    <AiOutlineClose size={20} style={{ padding: '2px' }} />
+                                                </button>
+                                            </div>
+                                        )}
+                                        <div className={styles.row}>
+                                            {[
+                                                { field: 'name', label: 'Driver Name', type: 'text' },
+                                                { field: 'contact', label: 'Contact Number', type: 'tel' },
+                                                { field: 'email', label: 'Email ID', type: 'email' },
+                                            ].map(({ field, label, type }) => {
+                                                const key = `${field}-${driver.id}`;
+                                                return (
+                                                    <div key={field} className={styles.addShopInputContainer}>
+                                                        <label className={styles.addShopLabel} htmlFor={key}>{label}</label>
+                                                        <input
+                                                            type={type}
+                                                            autoComplete="off"
+                                                            id={key}
+                                                            placeholder={label}
+                                                            className={styles.inputField}
+                                                            value={driver[field]}
+                                                            onChange={(e) => updateDriver(driver.id, field, e.target.value)}
+                                                        />
+                                                        {errors[key] && <p className={styles.error} style={{ color: 'red' }}>{errors[key]}</p>}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                ))}
+                            </>
+                        )}
+                    </div>
 
                     <div className={styles.fileUpload}>
                         <label className={styles.fileLabel}>Cover &amp; Station Gallery</label>

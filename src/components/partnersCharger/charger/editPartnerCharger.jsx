@@ -77,6 +77,20 @@ const connectionTypeOptions = [
     { value: 'Ethernet', label: 'Ethernet' },
 ];
 
+const simProviderOptions = [
+    { value: 'e& (Etisalat)', label: 'e& (Etisalat)' },
+    { value: 'du',    label: 'du' },
+    { value: 'Other',     label: 'Other' },
+];
+
+const emptyConnection = {
+    connectionType: null, wifiId: '', wifiProvide: '', macAddress: '',
+    simProvider: null, simNumber: '', sim: '', imei: '',
+};
+
+const createSensor = () => ({
+    id: Date.now() + Math.random(), iotType: null, deviceId: '', iotInstDate: '', ...emptyConnection,
+});
 // const MIN_MOBILE_DIGITS = 9;
 // const EMAIL_REGEX = /\S+@\S+\.\S+/;
 
@@ -120,6 +134,8 @@ const EditPartnerCharger = () => {
     const [unitPrice, setUnitPrice]                   = useState('');
     const [overstayCharges , setOverstayCharges]      = useState('');
     const [overstayStart, setOverstayStart]           = useState('');
+    const [kwhLimit, setKwhLimit]                     = useState('');
+    const [timeLimit, setTimeLimit]                   = useState('');
     const [chargingMode, setChargingMode]             = useState(null);
     const [latitude, setLatitude]                     = useState('');
     const [longitude, setLongitude]                   = useState('');
@@ -136,12 +152,12 @@ const EditPartnerCharger = () => {
     const [adminStatus, setAdminStatus]               = useState(null);
     const [sim, setSim]                               = useState('');
     const [imei, setImei]                             = useState('');
+    const [simProvider, setSimProvider]               = useState(null);
+    const [simNumber, setSimNumber]                   = useState('');
     const [stationOptions, setStationOptions]         = useState([]);
     const [chargerDetailsCache, setChargerDetailsCache] = useState(null);
 
-    const [iotType, setIotType]                       = useState(null);
-    const [deviceId, setDeviceId]                     = useState('');
-    const [iotInstDate, setIotInstDate]               = useState('');
+    const [sensors, setSensors]                       = useState(() => [createSensor()]);
     
     const [connectionType, setConnectionType]         = useState(null);
     const [wifiId, setWifiId]                         = useState('');
@@ -150,6 +166,21 @@ const EditPartnerCharger = () => {
 
     const [installedBy, setInstalledBy]               = useState('');
 
+
+    const addSensor = () => {
+        setSensors((prev) => [...prev, createSensor()]);
+    };
+
+    const removeSensor = (id) => {
+        setSensors((prev) => prev.filter((s) => s.id !== id));
+    };
+
+    const updateSensor = (id, changes) => {
+        setSensors((prev) => prev.map((s) => (s.id === id ? { ...s, ...changes } : s)));
+        setErrors((prev) => ({ ...prev, sensors: '' }));
+    };
+
+    const filledSensors = sensors.filter((s) => s.iotType || s.deviceId || s.iotInstDate || s.connectionType);
 
     const fetchStationOptions = () => {
         postRequestWithToken('all-partner-station-list', {
@@ -188,11 +219,40 @@ const EditPartnerCharger = () => {
         setAdminStatus(findSelectOption(initialAdministrativeStatusOption, statusValue));
         setSim(fields.sim);
         setImei(fields.imei);
-        setOverstayCharges(fields.overstayCharges !== '' && fields.overstayCharges != null ? String(fields.overstayCharges) : '');
-        setOverstayStart(fields.overstayStart !== '' && fields.overstayStart != null ? String(fields.overstayStart) : '');
-        setIotType(findSelectOption(iotTypeOptions, fields.iotType));
-        setDeviceId(fields.deviceId || '');
-        setIotInstDate(fields.iotInstDate || '');
+        // overstay values apply only to Free chargers
+        const savedPaid = String(fields.chargingType || '').toLowerCase() === 'paid';
+        setOverstayCharges(!savedPaid && fields.overstayCharges != null ? String(fields.overstayCharges) : '');
+        setOverstayStart(!savedPaid && fields.overstayStart != null ? String(fields.overstayStart) : '');
+        setKwhLimit(data.per_session_kwh_limit != null ? String(data.per_session_kwh_limit) : '');
+        setTimeLimit(data.per_session_time_limit != null ? String(data.per_session_time_limit) : '');
+        setSimProvider(findSelectOption(simProviderOptions, data.sim_provider));
+        setSimNumber(data.sim_number || '');
+        if (Array.isArray(data.iot_sensors) && data.iot_sensors.length) {
+            setSensors(data.iot_sensors.map((item) => ({
+                ...createSensor(),
+                iotType        : findSelectOption(iotTypeOptions, item.iot_type),
+                deviceId       : item.device_id || '',
+                iotInstDate    : item.installation_date || '',
+                connectionType : findSelectOption(connectionTypeOptions, item.connection_type),
+                wifiId         : item.wifi_id || '',
+                wifiProvide    : item.wifi_provider || '',
+                macAddress     : item.mac_address || '',
+                simProvider    : findSelectOption(simProviderOptions, item.sim_provider),
+                simNumber      : item.sim_number || '',
+                sim            : item.sim_iccid || '',
+                imei           : item.imei || '',
+            })));
+        } else if (fields.iotType || fields.deviceId) {
+            // older records have a single sensor
+            setSensors([{
+                ...createSensor(),
+                iotType     : findSelectOption(iotTypeOptions, fields.iotType),
+                deviceId    : fields.deviceId || '',
+                iotInstDate : fields.iotInstDate || '',
+            }]);
+        } else {
+            setSensors([]);
+        }
         setConnectionType(findSelectOption(connectionTypeOptions, fields.connectionType));
         setWifiId(fields.wifiId || '');
         setWifiProvide(fields.wifiProvide || '');
@@ -230,13 +290,12 @@ const EditPartnerCharger = () => {
     const validateForm = () => {
         // const mobileNo = getLocalMobile();
         const isPaid = String(chargingType?.value || '').toLowerCase() === 'paid';
+        const isFree = String(chargingType?.value || '').toLowerCase() === 'free';
         const fields = [
             { name: "chargerId",           value: chargerId,            errorMessage: "Charger ID is required." },
             { name: "ratedPower",          value: ratedPower,           errorMessage: "Rated Power is required." },
             { name: "chargingType",        value: chargingType,         errorMessage: "Charging Type is required." },
             { name: "chargingMode",        value: chargingMode,         errorMessage: "Charging Mode is required." },
-            { name: "overstayStart",       value: overstayStart,        errorMessage: "Overstay Starts In is required." },
-            { name: "overstayCharges",     value: overstayCharges,      errorMessage: "Overstay Charge per Min is required." },
             { name: "station",             value: station,              errorMessage: "Station is required." },
             { name: "latitude",            value: latitude,             errorMessage: "Latitude is required." },
             { name: "longitude",           value: longitude,            errorMessage: "Longitude is required." },
@@ -253,6 +312,12 @@ const EditPartnerCharger = () => {
         ];
         if (isPaid) {
             fields.push({ name: "unitPrice", value: unitPrice, errorMessage: "Unit Price per kW is required." });
+            fields.push({ name: "kwhLimit",  value: kwhLimit,  errorMessage: "Per Session kWh Limit is required." });
+            fields.push({ name: "timeLimit", value: timeLimit, errorMessage: "Per Session Time Limit is required." });
+        }
+        if (isFree) {
+            fields.push({ name: "overstayStart",   value: overstayStart,   errorMessage: "Overstay Starts In is required." });
+            fields.push({ name: "overstayCharges", value: overstayCharges, errorMessage: "Overstay Charge per Min is required." });
         }
 
         const newErrors = fields.reduce((errors, { name, value, errorMessage, isEmail, isMobile, isPasswordMatch, isArray }) => {
@@ -272,6 +337,10 @@ const EditPartnerCharger = () => {
             // }
             return errors;
         }, {});
+
+        if (filledSensors.some((s) => !s.iotType || !s.deviceId)) {
+            newErrors.sensors = "Sensor Type and Device ID are required for each sensor you fill in.";
+        }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -304,15 +373,35 @@ const EditPartnerCharger = () => {
                 adminStatus,
                 sim,
                 imei,
-                iotType,
-                deviceId,
-                iotInstDate,
+                // the existing helper takes one sensor, so it gets the first one
+                iotType     : filledSensors[0]?.iotType || null,
+                deviceId    : filledSensors[0]?.deviceId || '',
+                iotInstDate : filledSensors[0]?.iotInstDate || '',
                 connectionType,
                 wifiId,
                 wifiProvide,
                 macAddress,
                 installedBy,
             }, userDetails);
+
+            // Confirm these new key names with your backend
+            obj.per_session_kwh_limit  = kwhLimit;
+            obj.per_session_time_limit = timeLimit;
+            obj.sim_provider           = simProvider?.value || '';
+            obj.sim_number             = simNumber;
+            obj.iot_sensors            = filledSensors.map((s) => ({
+                iot_type          : s.iotType?.value || '',
+                device_id         : s.deviceId,
+                installation_date : s.iotInstDate,
+                connection_type   : s.connectionType?.value || '',
+                wifi_id           : s.wifiId,
+                wifi_provider     : s.wifiProvide,
+                mac_address       : s.macAddress,
+                sim_provider      : s.simProvider?.value || '',
+                sim_number        : s.simNumber,
+                sim_iccid         : s.sim,
+                imei              : s.imei,
+            }));
 
             postRequestWithToken('partner-charger-edit', obj, async (response) => {
                 if (response.status === 1 || response.code === 200) {
@@ -377,7 +466,7 @@ const EditPartnerCharger = () => {
     useEffect(() => {
         if (!chargerDetailsCache) return;
         hydrateForm(chargerDetailsCache);
-    }, [stationOptions]);
+    }, [stationOptions, chargerDetailsCache]);
 
     if (detailsLoading) {
         return (
@@ -441,9 +530,11 @@ const EditPartnerCharger = () => {
                                     value={chargingType}
                                     onChange={(selectedOption) => {
                                         setChargingType(selectedOption);
-                                        if (selectedOption?.value !== 'Paid') {
-                                            setUnitPrice('');
-                                        }
+                                        setUnitPrice('');
+                                        setKwhLimit('');
+                                        setTimeLimit('');
+                                        setOverstayStart('');
+                                        setOverstayCharges('');
                                         setErrors((prev) => ({ ...prev, chargingType: '', unitPrice: '' }));
                                     }}
                                     placeholder="Select Charging Type"
@@ -454,7 +545,27 @@ const EditPartnerCharger = () => {
                                 />
                                 {errors.chargingType && !chargingType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingType}</p>}
                             </div>
-                            {chargingType?.value === 'Paid' ? (
+                            {chargingType?.value === 'Free' && (
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel} htmlFor="overstayStart">Overstay Starts In</label>
+                                    <input
+                                        type="text"
+                                        autoComplete="off"
+                                        id="overstayStart"
+                                        placeholder="Overstay Starts In (minutes)"
+                                        className={styles.inputField}
+                                        value={overstayStart}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (/^\d*\.?\d*$/.test(value)) {
+                                                setOverstayStart(value);
+                                            }
+                                        }}
+                                    />
+                                    {errors.overstayStart && overstayStart === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayStart}</p>}
+                                </div>
+                            )}
+                            {chargingType?.value === 'Paid' && (
                                 <div className={styles.addShopInputContainer}>
                                     <label className={styles.addShopLabel} htmlFor="unitPrice">Unit Price per kW</label>
                                     <input
@@ -473,27 +584,101 @@ const EditPartnerCharger = () => {
                                     />
                                     {errors.unitPrice && unitPrice === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.unitPrice}</p>}
                                 </div>
-                            ) : (
-                                <div className={styles.addShopInputContainer}>
-                                    <label className={styles.addShopLabel}>Charging Mode</label>
-                                    <Select
-                                        className={styles.addShopSelect}
-                                        options={chargingModeOptions}
-                                        value={chargingMode}
-                                        onChange={(selectedOption) => {
-                                            setChargingMode(selectedOption);
-                                            setErrors((prev) => ({ ...prev, chargingMode: '' }));
-                                        }}
-                                        placeholder="Select Charging Mode"
-                                        isClearable={true}
-                                        menuPortalTarget={document.body}
-                                        menuPosition="fixed"
-                                        styles={selectMenuStyles}
-                                    />
-                                    {errors.chargingMode && !chargingMode && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingMode}</p>}
-                                </div>
                             )}
                         </div>
+
+                        {chargingType?.value === 'Free' && (
+                            <div className={styles.row}>
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel} htmlFor="overstayCharges">Overstay Charge per Min</label>
+                                    <input
+                                        type="text"
+                                        autoComplete="off"
+                                        id="overstayCharges"
+                                        placeholder="Overstay Charge per Min"
+                                        className={styles.inputField}
+                                        value={overstayCharges}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (/^\d*\.?\d*$/.test(value)) {
+                                                setOverstayCharges(value);
+                                            }
+                                        }}
+                                    />
+                                    {errors.overstayCharges && overstayCharges === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayCharges}</p>}
+                                </div>
+                                <div className={styles.addShopInputContainer}></div>
+                            </div>
+                        )}
+
+                        {chargingType?.value === 'Paid' && (
+                            <div className={styles.row}>
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel} htmlFor="kwhLimit">Per Session kWh Limit</label>
+                                    <input
+                                        type="text"
+                                        autoComplete="off"
+                                        id="kwhLimit"
+                                        placeholder="Per Session kWh Limit"
+                                        className={styles.inputField}
+                                        value={kwhLimit}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (/^\d*\.?\d*$/.test(value)) {
+                                                setKwhLimit(value);
+                                            }
+                                        }}
+                                    />
+                                    {errors.kwhLimit && kwhLimit === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.kwhLimit}</p>}
+                                </div>
+                                <div className={styles.addShopInputContainer}>
+                                    <label className={styles.addShopLabel} htmlFor="timeLimit">Per Session Time Limit</label>
+                                    <input
+                                        type="text"
+                                        autoComplete="off"
+                                            id="timeLimit"
+                                            placeholder="Per Session Time Limit"
+                                            className={styles.inputField}
+                                            value={timeLimit}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                if (/^\d*\.?\d*$/.test(value)) {
+                                                    setTimeLimit(value);
+                                                }
+                                            }}
+                                        />
+                                        {errors.timeLimit && timeLimit === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.timeLimit}</p>}
+                                </div>
+                            </div>
+                        )}
+
+                        
+                        
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Charging Mode</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={chargingModeOptions}
+                                    value={chargingMode}
+                                    onChange={(selectedOption) => {
+                                        setChargingMode(selectedOption);
+                                        setErrors((prev) => ({ ...prev, chargingMode: '' }));
+                                    }}
+                                    placeholder="Select Charging Mode"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.chargingMode && !chargingMode && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingMode}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}></div>
+                        </div>
+                    </div>
+
+                    <div className={styles.formSectionBlock}>
+                        <div className={styles.formSectionHeading}>Free Access User Details</div>
                         <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel} htmlFor="overstayStart">Overstay Starts In</label>
@@ -532,490 +717,246 @@ const EditPartnerCharger = () => {
                                 {errors.overstayCharges && overstayCharges === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayCharges}</p>}
                             </div>
                         </div>
-                        {chargingType?.value === 'Paid' ? (
-                            <>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Charging Mode</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={chargingModeOptions}
-                                            value={chargingMode}
-                                            onChange={(selectedOption) => {
-                                                setChargingMode(selectedOption);
-                                                setErrors((prev) => ({ ...prev, chargingMode: '' }));
-                                            }}
-                                            placeholder="Select Charging Mode"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.chargingMode && !chargingMode && <p className={styles.error} style={{ color: 'red' }}>{errors.chargingMode}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Station</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={stationOptions}
-                                            value={station}
-                                            onChange={(selectedOption) => {
-                                                setStation(selectedOption);
-                                                setErrors((prev) => ({ ...prev, station: '' }));
-                                            }}
-                                            placeholder="Select Station"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.station && !station && <p className={styles.error} style={{ color: 'red' }}>{errors.station}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="manufacturer">Manufacturer</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="manufacturer"
-                                            placeholder="Manufacturer"
-                                            className={styles.inputField}
-                                            value={manufacturer}
-                                            onChange={(e) => setManufacturer(e.target.value)}
-                                        />
-                                        {errors.manufacturer && manufacturer === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.manufacturer}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="model">Model</label>
-                                        <input
-                                            className={styles.inputField}
-                                            type="text"
-                                            autoComplete='off'
-                                            placeholder="Model"
-                                            value={model}
-                                            onChange={(e) => setModel(e.target.value)}
-                                        />
-                                        {errors.model && model === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.model}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="serialNumber">Serial Number</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="serialNumber"
-                                            placeholder="Serial Number"
-                                            className={styles.inputField}
-                                            value={serialNumber}
-                                            onChange={(e) => setSerialNumber(e.target.value)}
-                                        />
-                                        {errors.serialNumber && serialNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.serialNumber}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Charger Type</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={chargerTypeOptions}
-                                            value={chargerType}
-                                            onChange={(selectedOption) => {
-                                                setChargerType(selectedOption);
-                                                setErrors((prev) => ({ ...prev, chargerType: '' }));
-                                            }}
-                                            placeholder="Select Charger Type"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.chargerType && !chargerType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerType}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Connector Type</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={connectorTypeOptions}
-                                            value={connectorType}
-                                            onChange={(selectedOption) => {
-                                                setConnectorType(selectedOption);
-                                                setErrors((prev) => ({ ...prev, connectorType: '' }));
-                                            }}
-                                            placeholder="Select Connector Type"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.connectorType && !connectorType && <p className={styles.error} style={{ color: 'red' }}>{errors.connectorType}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="noOfConnectors">Number of Guns</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="noOfConnector"
-                                            placeholder="Number of Guns"
-                                            className={styles.inputField}
-                                            value={noOfConnector}
-                                            onChange={(e) => {
-                                            const value = e.target.value;
-                                                if (/^\d*\.?\d*$/.test(value)) {
-                                                    setNoOfConnector(value);
-                                                }
-                                            }}
-                                        />
-                                        {errors.noOfConnector && noOfConnector === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.noOfConnector}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Input Supply</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={inputSupplyOption}
-                                            value={inputSupply}
-                                            onChange={(selectedOption) => {
-                                                setInputSupply(selectedOption);
-                                                setErrors((prev) => ({ ...prev, inputSupply: '' }));
-                                            }}
-                                            placeholder="Select Input Supply"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.inputSupply && !inputSupply && <p className={styles.error} style={{ color: 'red' }}>{errors.inputSupply}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="outputVoltage">Maximum Output Voltage (V)</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="outputVoltage"
-                                            placeholder="Maximum Output Voltage (V)"
-                                            className={styles.inputField}
-                                            value={outputVoltage}
-                                            onChange={(e) => {
-                                            const value = e.target.value;
-                                                if (/^\d*\.?\d*$/.test(value)) {
-                                                    setOutputVoltage(value);
-                                                }
-                                            }}
-                                        />
-                                        {errors.outputVoltage && outputVoltage === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.outputVoltage}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="latitude">Latitude</label>
-                                        <input
-                                            type="text"
-                                            id="latitude"
-                                            autoComplete="off"
-                                            placeholder="Latitude"
-                                            className={styles.inputField}
-                                            value={latitude}
-                                            onChange={(e) => {
-                                                const value = e.target.value;
-                                                if (/^-?\d*\.?\d{0,8}$/.test(value)) {
-                                                    setLatitude(value);
-                                                }
-                                            }}
-                                        />
-                                        {errors.latitude && latitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.latitude}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="longitude">Longitude</label>
-                                        <input
-                                            type="text"
-                                            id="longitude"
-                                            autoComplete="off"
-                                            placeholder="Longitude"
-                                            className={styles.inputField}
-                                            value={longitude}
-                                            onChange={(e) => {
-                                                const value = e.target.value;
-                                                if (/^-?\d*\.?\d{0,8}$/.test(value)) {
-                                                    setLongitude(value);
-                                                }
-                                            }}
-                                        />
-                                        {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
-                                    </div>
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Station</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={stationOptions}
-                                            value={station}
-                                            onChange={(selectedOption) => {
-                                                setStation(selectedOption);
-                                                setErrors((prev) => ({ ...prev, station: '' }));
-                                            }}
-                                            placeholder="Select Station"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.station && !station && <p className={styles.error} style={{ color: 'red' }}>{errors.station}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="manufacturer">Manufacturer</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="manufacturer"
-                                            placeholder="Manufacturer"
-                                            className={styles.inputField}
-                                            value={manufacturer}
-                                            onChange={(e) => setManufacturer(e.target.value)}
-                                        />
-                                        {errors.manufacturer && manufacturer === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.manufacturer}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="model">Model</label>
-                                        <input
-                                            className={styles.inputField}
-                                            type="text"
-                                            autoComplete='off'
-                                            placeholder="Model"
-                                            value={model}
-                                            onChange={(e) => setModel(e.target.value)}
-                                        />
-                                        {errors.model && model === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.model}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="serialNumber">Serial Number</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="serialNumber"
-                                            placeholder="Serial Number"
-                                            className={styles.inputField}
-                                            value={serialNumber}
-                                            onChange={(e) => setSerialNumber(e.target.value)}
-                                        />
-                                        {errors.serialNumber && serialNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.serialNumber}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Charger Type</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={chargerTypeOptions}
-                                            value={chargerType}
-                                            onChange={(selectedOption) => {
-                                                setChargerType(selectedOption);
-                                                setErrors((prev) => ({ ...prev, chargerType: '' }));
-                                            }}
-                                            placeholder="Select Charger Type"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.chargerType && !chargerType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerType}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Connector Type</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={connectorTypeOptions}
-                                            value={connectorType}
-                                            onChange={(selectedOption) => {
-                                                setConnectorType(selectedOption);
-                                                setErrors((prev) => ({ ...prev, connectorType: '' }));
-                                            }}
-                                            placeholder="Select Connector Type"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.connectorType && !connectorType && <p className={styles.error} style={{ color: 'red' }}>{errors.connectorType}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="noOfConnectors">Number of Guns</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="noOfConnector"
-                                            placeholder="Number of Guns"
-                                            className={styles.inputField}
-                                            value={noOfConnector}
-                                            onChange={(e) => {
-                                            const value = e.target.value;
-                                                if (/^\d*\.?\d*$/.test(value)) {
-                                                    setNoOfConnector(value);
-                                                }
-                                            }}
-                                        />
-                                        {errors.noOfConnector && noOfConnector === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.noOfConnector}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Input Supply</label>
-                                        <Select
-                                            className={styles.addShopSelect}
-                                            options={inputSupplyOption}
-                                            value={inputSupply}
-                                            onChange={(selectedOption) => {
-                                                setInputSupply(selectedOption);
-                                                setErrors((prev) => ({ ...prev, inputSupply: '' }));
-                                            }}
-                                            placeholder="Select Input Supply"
-                                            isClearable={true}
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={selectMenuStyles}
-                                        />
-                                        {errors.inputSupply && !inputSupply && <p className={styles.error} style={{ color: 'red' }}>{errors.inputSupply}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="outputVoltage">Maximum Output Voltage (V)</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="outputVoltage"
-                                            placeholder="Maximum Output Voltage (V)"
-                                            className={styles.inputField}
-                                            value={outputVoltage}
-                                            onChange={(e) => {
-                                            const value = e.target.value;
-                                                if (/^\d*\.?\d*$/.test(value)) {
-                                                    setOutputVoltage(value);
-                                                }
-                                            }}
-                                        />
-                                        {errors.outputVoltage && outputVoltage === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.outputVoltage}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel} htmlFor="latitude">Latitude</label>
-                                        <input
-                                            type="text"
-                                            id="latitude"
-                                            autoComplete="off"
-                                            placeholder="Latitude"
-                                            className={styles.inputField}
-                                            value={latitude}
-                                            onChange={(e) => {
-                                                const value = e.target.value;
-                                                if (/^-?\d*\.?\d{0,8}$/.test(value)) {
-                                                    setLatitude(value);
-                                                }
-                                            }}
-                                        />
-                                        {errors.latitude && latitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.latitude}</p>}
-                                    </div>
-                                </div>
-                                <div className={styles.row}>
-                                    <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
-                                        <label className={styles.addShopLabel} htmlFor="longitude">Longitude</label>
-                                        <input
-                                            type="text"
-                                            id="longitude"
-                                            autoComplete="off"
-                                            placeholder="Longitude"
-                                            className={styles.inputField}
-                                            value={longitude}
-                                            onChange={(e) => {
-                                                const value = e.target.value;
-                                                if (/^-?\d*\.?\d{0,8}$/.test(value)) {
-                                                    setLongitude(value);
-                                                }
-                                            }}
-                                        />
-                                        {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
-                                    </div>
-                                </div>
-                            </>
-                        )}
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="overstayStart">Per Session kWh Limit</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="overstayStart"
+                                    placeholder="Per Session kWh Limit"
+                                    className={styles.inputField}
+                                    value={overstayStart}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^\d*\.?\d*$/.test(value)) {
+                                            setOverstayStart(value);
+                                        }
+                                    }}
+                                />
+                                {errors.overstayStart && overstayStart === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayStart}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="overstayCharges">Per Session Time Limit</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="overstayCharges"
+                                    placeholder="Per Session Time Limit"
+                                    className={styles.inputField}
+                                    value={overstayCharges}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^\d*\.?\d*$/.test(value)) {
+                                            setOverstayCharges(value);
+                                        }
+                                    }}
+                                />
+                                {errors.overstayCharges && overstayCharges === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.overstayCharges}</p>}
+                            </div>
+                        </div>
                     </div>
 
                     <div className={styles.formSectionBlock}>
-                        <div className={styles.formSectionHeading}>IoT</div>
+                        <div className={styles.formSectionHeading}>Charger Details</div>
                         <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
-                                <label className={styles.addShopLabel}>IoT Type</label>
+                                <label className={styles.addShopLabel}>Station</label>
                                 <Select
                                     className={styles.addShopSelect}
-                                    options={iotTypeOptions}
-                                    value={iotType}
+                                    options={stationOptions}
+                                    value={station}
                                     onChange={(selectedOption) => {
-                                        setIotType(selectedOption);
-                                        setErrors((prev) => ({ ...prev, iotType: '' }));
+                                        setStation(selectedOption);
+                                        setErrors((prev) => ({ ...prev, station: '' }));
                                     }}
-                                    placeholder="Select IoT Type"
+                                    placeholder="Select Station"
                                     isClearable={true}
                                     menuPortalTarget={document.body}
                                     menuPosition="fixed"
                                     styles={selectMenuStyles}
                                 />
-                                {errors.iotType && !iotType && <p className={styles.error} style={{ color: 'red' }}>{errors.iotType}</p>}
+                                {errors.station && !station && <p className={styles.error} style={{ color: 'red' }}>{errors.station}</p>}
                             </div>
                             <div className={styles.addShopInputContainer}>
-                                {iotType && (
-                                    <>
-                                        <label className={styles.addShopLabel} htmlFor="deviceId">Device ID</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="deviceId"
-                                            placeholder="Charger ID"
-                                            className={styles.inputField}
-                                            value={deviceId}
-                                            onChange={(e) => {
-                                                setDeviceId(e.target.value);
-                                                setErrors((prev) => ({ ...prev, deviceId: '' }));
-                                            }}
-                                        />
-                                        {errors.deviceId && deviceId === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.deviceId}</p>}
-                                    </>
-                                )}
+                                <label className={styles.addShopLabel} htmlFor="manufacturer">Manufacturer</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="manufacturer"
+                                    placeholder="Manufacturer"
+                                    className={styles.inputField}
+                                    value={manufacturer}
+                                    onChange={(e) => setManufacturer(e.target.value)}
+                                />
+                                {errors.manufacturer && manufacturer === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.manufacturer}</p>}
                             </div>
                         </div>
-
-                        {iotType && (
-                            <>
-                                <div className={styles.row}>
-                                    <div className={styles.addShopInputContainer}>
-                                        <label className={styles.addShopLabel}>Installation Date</label>
-                                        <input
-                                            type="date"
-                                            className={styles.inputField}
-                                            value={iotInstDate}
-                                            onChange={(e) => {
-                                                setIotInstDate(e.target.value);
-                                                setErrors((prev) => ({ ...prev, iotInstDate: '' }));
-                                            }}
-                                        />
-                                        {errors.iotInstDate && <p className={styles.error}>{errors.iotInstDate}</p>}
-                                    </div>
-                                    <div className={styles.addShopInputContainer}>
-                                        
-                                    </div>
-                                </div>
-                            </>
-                        )}
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="model">Model</label>
+                                <input
+                                    className={styles.inputField}
+                                    type="text"
+                                    autoComplete='off'
+                                    placeholder="Model"
+                                    value={model}
+                                    onChange={(e) => setModel(e.target.value)}
+                                />
+                                {errors.model && model === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.model}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="serialNumber">Serial Number</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="serialNumber"
+                                    placeholder="Serial Number"
+                                    className={styles.inputField}
+                                    value={serialNumber}
+                                    onChange={(e) => setSerialNumber(e.target.value)}
+                                />
+                                {errors.serialNumber && serialNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.serialNumber}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Charger Type</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={chargerTypeOptions}
+                                    value={chargerType}
+                                    onChange={(selectedOption) => {
+                                        setChargerType(selectedOption);
+                                        setErrors((prev) => ({ ...prev, chargerType: '' }));
+                                    }}
+                                    placeholder="Select Charger Type"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.chargerType && !chargerType && <p className={styles.error} style={{ color: 'red' }}>{errors.chargerType}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Connector Type</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={connectorTypeOptions}
+                                    value={connectorType}
+                                    onChange={(selectedOption) => {
+                                        setConnectorType(selectedOption);
+                                        setErrors((prev) => ({ ...prev, connectorType: '' }));
+                                    }}
+                                    placeholder="Select Connector Type"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.connectorType && !connectorType && <p className={styles.error} style={{ color: 'red' }}>{errors.connectorType}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="noOfConnectors">Number of Guns</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="noOfConnector"
+                                    placeholder="Number of Guns"
+                                    className={styles.inputField}
+                                    value={noOfConnector}
+                                    onChange={(e) => {
+                                    const value = e.target.value;
+                                        if (/^\d*\.?\d*$/.test(value)) {
+                                            setNoOfConnector(value);
+                                        }
+                                    }}
+                                />
+                                {errors.noOfConnector && noOfConnector === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.noOfConnector}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel}>Input Supply</label>
+                                <Select
+                                    className={styles.addShopSelect}
+                                    options={inputSupplyOption}
+                                    value={inputSupply}
+                                    onChange={(selectedOption) => {
+                                        setInputSupply(selectedOption);
+                                        setErrors((prev) => ({ ...prev, inputSupply: '' }));
+                                    }}
+                                    placeholder="Select Input Supply"
+                                    isClearable={true}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={selectMenuStyles}
+                                />
+                                {errors.inputSupply && !inputSupply && <p className={styles.error} style={{ color: 'red' }}>{errors.inputSupply}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="outputVoltage">Maximum Output Voltage (V)</label>
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    id="outputVoltage"
+                                    placeholder="Maximum Output Voltage (V)"
+                                    className={styles.inputField}
+                                    value={outputVoltage}
+                                    onChange={(e) => {
+                                    const value = e.target.value;
+                                        if (/^\d*\.?\d*$/.test(value)) {
+                                            setOutputVoltage(value);
+                                        }
+                                    }}
+                                />
+                                {errors.outputVoltage && outputVoltage === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.outputVoltage}</p>}
+                            </div>
+                            <div className={styles.addShopInputContainer}>
+                                <label className={styles.addShopLabel} htmlFor="latitude">Latitude</label>
+                                <input
+                                    type="text"
+                                    id="latitude"
+                                    autoComplete="off"
+                                    placeholder="Latitude"
+                                    className={styles.inputField}
+                                    value={latitude}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                            setLatitude(value);
+                                        }
+                                    }}
+                                />
+                                {errors.latitude && latitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.latitude}</p>}
+                            </div>
+                        </div>
+                        <div className={styles.row}>
+                            <div className={`${styles.addShopInputContainer} ${styles.fieldHalfWidth}`}>
+                                <label className={styles.addShopLabel} htmlFor="longitude">Longitude</label>
+                                <input
+                                    type="text"
+                                    id="longitude"
+                                    autoComplete="off"
+                                    placeholder="Longitude"
+                                    className={styles.inputField}
+                                    value={longitude}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (/^-?\d*\.?\d{0,8}$/.test(value)) {
+                                            setLongitude(value);
+                                        }
+                                    }}
+                                />
+                                {errors.longitude && longitude === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.longitude}</p>}
+                            </div>
+                        </div>
                     </div>
 
                     <div className={styles.formSectionBlock}>
-                        <div className={styles.formSectionHeading}>Connecting Details</div>
+                        <div className={styles.formSectionHeading}>Charger Connectivity</div>
                         <div className={styles.row}>
                             <div className={styles.addShopInputContainer}>
                                 <label className={styles.addShopLabel}>Connection</label>
@@ -1025,6 +966,13 @@ const EditPartnerCharger = () => {
                                     value={connectionType}
                                     onChange={(selectedOption) => {
                                         setConnectionType(selectedOption);
+                                        setWifiId('');
+                                        setWifiProvide('');
+                                        setMacAddress('');
+                                        setSimProvider(null);
+                                        setSimNumber('');
+                                        setSim('');
+                                        setImei('');
                                         setErrors((prev) => ({ ...prev, connectionType: '' }));
                                     }}
                                     placeholder="Select Connection Type"
@@ -1056,17 +1004,18 @@ const EditPartnerCharger = () => {
                                 ) : (<></>)}
                                 {connectionType?.value === 'Sim' ? (
                                     <>
-                                        <label className={styles.addShopLabel} htmlFor="sim">SIM ICCID</label>
-                                        <input
-                                            type="text"
-                                            autoComplete="off"
-                                            id="sim"
-                                            placeholder="SIM ICCID"
-                                            className={styles.inputField}
-                                            value={sim}
-                                            onChange={(e) => setSim(e.target.value)}
+                                        <label className={styles.addShopLabel}>SIM Provider</label>
+                                        <Select
+                                            className={styles.addShopSelect}
+                                            options={simProviderOptions}
+                                            value={simProvider}
+                                            onChange={(selectedOption) => setSimProvider(selectedOption)}
+                                            placeholder="Select SIM Provider"
+                                            isClearable={true}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                            styles={selectMenuStyles}
                                         />
-                                        {errors.sim && sim === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.sim}</p>}
                                     </>
                                 ) : (<></>)}
                                 {connectionType?.value === 'Ethernet' ? (
@@ -1119,26 +1068,253 @@ const EditPartnerCharger = () => {
                         )}
 
                         {connectionType?.value === 'Sim' && (
-                            <div className={styles.row}>
-                                <div className={styles.addShopInputContainer}>
-                                    <label className={styles.addShopLabel} htmlFor="imei">IMEI</label>
-                                    <input
-                                        type="text"
-                                        autoComplete="off"
-                                        id="imei"
-                                        placeholder="IMEI"
-                                        className={styles.inputField}
-                                        value={imei}
-                                        onChange={(e) => setImei(e.target.value)}
-                                    />
-                                    {errors.imei && imei === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.imei}</p>}
+                            <>
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="simNumber">SIM Number</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="simNumber"
+                                            placeholder="SIM Number"
+                                            className={styles.inputField}
+                                            value={simNumber}
+                                            onChange={(e) => setSimNumber(e.target.value)}
+                                        />
+                                        {errors.simNumber && simNumber === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.simNumber}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="sim">SIM ICCID</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="sim"
+                                            placeholder="SIM ICCID"
+                                            className={styles.inputField}
+                                            value={sim}
+                                            onChange={(e) => setSim(e.target.value)}
+                                        />
+                                        {errors.sim && sim === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.sim}</p>}
+                                    </div>
                                 </div>
-                                <div className={styles.addShopInputContainer}>
-                                
+                                <div className={styles.row}>
+                                    <div className={styles.addShopInputContainer}>
+                                        <label className={styles.addShopLabel} htmlFor="imei">IMEI</label>
+                                        <input
+                                            type="text"
+                                            autoComplete="off"
+                                            id="imei"
+                                            placeholder="IMEI"
+                                            className={styles.inputField}
+                                            value={imei}
+                                            onChange={(e) => setImei(e.target.value)}
+                                        />
+                                        {errors.imei && imei === '' && <p className={styles.error} style={{ color: 'red' }}>{errors.imei}</p>}
+                                    </div>
+                                    <div className={styles.addShopInputContainer}></div>
                                 </div>
-                            </div>
+                            </>
                         )}
+                    </div>
 
+                    <div className={styles.formSectionBlock}>
+                        {/* <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div className={styles.formSectionHeading}>IoT</div>
+                            <button type="button" className={styles.editSubmitBtn} onClick={addSensor}>
+                                <img src={Add} alt="" /> Add Sensor
+                            </button>
+                        </div> */}
+                        <div className={styles.sectionHeadingRow}>
+                            <div className={styles.formSectionHeading}>IoT</div>
+                            <button type="button" onClick={addSensor} className={styles.featureButton}>
+                                <img src={Add} alt="" className={styles.addImg} />
+                                <span>Add Sensor</span>
+                            </button>
+                        </div>
+                        {errors.sensors && <p className={styles.error} style={{ color: 'red' }}>{errors.sensors}</p>}
+
+                        {sensors.map((sensor, index) => (
+                            <div key={sensor.id} className={styles.formSectionBlock}>
+                                <div className={styles.vehicleEntryHeader}>
+                                    <button
+                                        type="button"
+                                        aria-label="Remove driver"
+                                        className={styles.removeButton}
+                                        style={{ position: 'static' }}
+                                        onClick={() => removeSensor(sensor.id)}
+                                    >
+                                        <AiOutlineClose size={20} style={{ padding: '2px' }} />
+                                    </button>
+                                </div>
+                                    <div className={styles.row}>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>Sensor Type</label>
+                                            <Select
+                                                className={styles.addShopSelect}
+                                                options={iotTypeOptions}
+                                                value={sensor.iotType}
+                                                onChange={(selectedOption) => updateSensor(sensor.id, { iotType: selectedOption })}
+                                                placeholder="Select Sensor Type"
+                                                isClearable={true}
+                                                menuPortalTarget={document.body}
+                                                menuPosition="fixed"
+                                                styles={selectMenuStyles}
+                                            />
+                                        </div>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>Device ID</label>
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                placeholder="Device ID"
+                                                className={styles.inputField}
+                                                value={sensor.deviceId}
+                                                onChange={(e) => updateSensor(sensor.id, { deviceId: e.target.value })}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className={styles.row}>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>Installation Date</label>
+                                            <input
+                                                type="date"
+                                                className={styles.inputField}
+                                                value={sensor.iotInstDate}
+                                                onChange={(e) => updateSensor(sensor.id, { iotInstDate: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>Connection</label>
+                                            <Select
+                                                className={styles.addShopSelect}
+                                                options={connectionTypeOptions}
+                                                value={sensor.connectionType}
+                                                onChange={(selectedOption) => updateSensor(sensor.id, { ...emptyConnection, connectionType: selectedOption })}
+                                                placeholder="Select Connection Type"
+                                                isClearable={true}
+                                                menuPortalTarget={document.body}
+                                                menuPosition="fixed"
+                                                styles={selectMenuStyles}
+                                            />
+                                        </div>
+                                    </div>
+                                    {sensor.connectionType?.value === 'WiFi' && (
+                                        <>
+                                    <div className={styles.row}>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>WiFi ID</label>
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                placeholder="WiFi ID"
+                                                className={styles.inputField}
+                                                value={sensor.wifiId}
+                                                onChange={(e) => updateSensor(sensor.id, { wifiId: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>WiFi Provider</label>
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                placeholder="WiFi Provider"
+                                                className={styles.inputField}
+                                                value={sensor.wifiProvide}
+                                                onChange={(e) => updateSensor(sensor.id, { wifiProvide: e.target.value })}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className={styles.row}>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>MAC Address</label>
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                placeholder="MAC Address"
+                                                className={styles.inputField}
+                                                value={sensor.macAddress}
+                                                onChange={(e) => updateSensor(sensor.id, { macAddress: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className={styles.addShopInputContainer}></div>
+                                    </div>
+                                        </>
+                                    )}
+                                    {sensor.connectionType?.value === 'Sim' && (
+                                        <>
+                                    <div className={styles.row}>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>SIM Provider</label>
+                                            <Select
+                                                className={styles.addShopSelect}
+                                                options={simProviderOptions}
+                                                value={sensor.simProvider}
+                                                onChange={(selectedOption) => updateSensor(sensor.id, { simProvider: selectedOption })}
+                                                placeholder="Select SIM Provider"
+                                                isClearable={true}
+                                                menuPortalTarget={document.body}
+                                                menuPosition="fixed"
+                                                styles={selectMenuStyles}
+                                            />
+                                        </div>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>SIM Number</label>
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                placeholder="SIM Number"
+                                                className={styles.inputField}
+                                                value={sensor.simNumber}
+                                                onChange={(e) => updateSensor(sensor.id, { simNumber: e.target.value })}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className={styles.row}>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>SIM ICCID</label>
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                placeholder="SIM ICCID"
+                                                className={styles.inputField}
+                                                value={sensor.sim}
+                                                onChange={(e) => updateSensor(sensor.id, { sim: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>IMEI</label>
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                placeholder="IMEI"
+                                                className={styles.inputField}
+                                                value={sensor.imei}
+                                                onChange={(e) => updateSensor(sensor.id, { imei: e.target.value })}
+                                            />
+                                        </div>
+                                    </div>
+                                        </>
+                                    )}
+                                    {sensor.connectionType?.value === 'Ethernet' && (
+                                        <>
+                                    <div className={styles.row}>
+                                        <div className={styles.addShopInputContainer}>
+                                            <label className={styles.addShopLabel}>MAC Address</label>
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                placeholder="MAC Address"
+                                                className={styles.inputField}
+                                                value={sensor.macAddress}
+                                                onChange={(e) => updateSensor(sensor.id, { macAddress: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className={styles.addShopInputContainer}></div>
+                                    </div>
+                                        </>
+                                    )}
+                            </div>
+                        ))}
                     </div>
 
                     <div className={styles.formSectionBlock}>

@@ -71,7 +71,7 @@ const StationDetails = () => {
         station_name   : 'Station Name',
         station_type   : 'Station Type',
         no_of_chargers : 'No of Chargers',
-        revenue        : 'Total Revenue',
+        current_revenue        : 'Current Month Revenue',
     };
 
     const content = {
@@ -79,7 +79,8 @@ const StationDetails = () => {
         station_name   : display(fields.station_name),
         station_type   : display(fields.station_type),
         no_of_chargers : display(fields.no_of_chargers),
-        revenue        : display(fields.revenue),
+        // revenue        : display(fields.revenue),
+        current_revenue        : display(fields.current_revenue),
     };
 
     const parkingIsFree = fields.parking_free === 'Yes';
@@ -132,6 +133,10 @@ const StationDetails = () => {
     };
 
     const sectionTitles5 = {
+        country : 'country',
+        state : 'state',
+        city : 'city',
+        postalCode : 'postalCode',
         emirate : 'Emirates',
         lat     : 'Latitude',
         long    : 'Longitude',
@@ -139,6 +144,10 @@ const StationDetails = () => {
     };
 
     const sectionContent5 = {
+        country : display(fields.country),
+        state : display(fields.state),
+        city : display(fields.city),
+        postalCode : display(fields.postalCode),
         emirate : display(fields.emirate),
         lat     : display(fields.lat),
         long    : display(fields.long),
