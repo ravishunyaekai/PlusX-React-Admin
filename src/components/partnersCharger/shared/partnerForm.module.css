@@ -1,0 +1,85 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.gridThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.unitWrap {
+  position: relative;
+}
+
+.unitWrap input {
+  padding-right: 84px;
+}
+
+.unit {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9a9a9a;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: #9a9a9a;
+}
+
+.dateInput {
+  color-scheme: dark;
+}
+
+.disabledSelect {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+  padding: 18px;
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+}
+
+.entryHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 26px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.entryTag {
+  margin-left: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #bdbdbd;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+@media (max-width: 767px) {
+  .grid,
+  .gridThree {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

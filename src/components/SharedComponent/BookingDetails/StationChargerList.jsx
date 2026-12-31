@@ -10,6 +10,7 @@ import Loader from '../Loader/Loader';
 import { postRequestWithToken } from '../../../api/Requests';
 import Eye from '../../../assets/images/ViewEye.svg';
 import Edit from '../../../assets/images/Pen.svg';
+import { formatChargingModeLabel } from '../../../utils/partnerChargerFormHelpers';
 
 const display = (value) => (value == null || value === '' ? '—' : value);
 
@@ -20,12 +21,7 @@ const searchTerm = [
         type: 'text',
     },
 ];
-const addButtonProps = {
-    heading : "Add Charger",
-    link    : "/partners/add-charger"
-};
-
-const tableHeaders = ['Charger ID', 'Type', 'Connector Type', 'Connectors', 'Rated Power', 'Charging Type', 'Unit Price', 'Status', 'Action'];
+const tableHeaders = ['Charger ID', 'Type', 'Connector Type', 'Guns', 'Rated Power', 'Charging Type', 'Charging Mode', 'Unit Price', 'Status', 'Action'];
 
 const StationChargerList = ({ stationId }) => {
     const userDetails = JSON.parse(sessionStorage.getItem('userDetails'));
@@ -59,6 +55,7 @@ const StationChargerList = ({ stationId }) => {
                     connectors     : display(row.connector_count ?? row.no_of_connector ?? row.number_of_connectors ?? row.connectors),
                     rated_power    : display(row.rated_power_kw ?? row.rated_power),
                     charging_type  : display(row.charging_type),
+                    charging_mode  : display(formatChargingModeLabel(row.charging_mode)),
                     unit_price     : display(row.unit_price),
                     status         : display(row.charger_status ?? row.status),
                     raw_id         : row.charger_id ?? row.id,
@@ -96,9 +93,10 @@ const StationChargerList = ({ stationId }) => {
         { key: 'charger_id', label: 'Charger ID' },
         { key: 'type', label: 'Type' },
         { key: 'connector_type', label: 'Connector Type' },
-        { key: 'connectors', label: 'Connectors' },
+        { key: 'connectors', label: 'Guns' },
         { key: 'rated_power', label: 'Rated Power' },
         { key: 'charging_type', label: 'Charging Type' },
+        { key: 'charging_mode', label: 'Charging Mode' },
         { key: 'unit_price', label: 'Unit Price' },
         { key: 'status', label: 'Status' },
         {
@@ -120,6 +118,11 @@ const StationChargerList = ({ stationId }) => {
             ),
         },
     ];
+
+    const addButtonProps = {
+        heading : "Add Charger",
+        link    : `/partners/add-charger?station_id=${encodeURIComponent(String(stationId ?? '').trim())}`,
+    };
 
     return (
         <>

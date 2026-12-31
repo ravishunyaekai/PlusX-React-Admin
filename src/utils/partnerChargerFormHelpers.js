@@ -162,6 +162,21 @@ export const readPartnerChargerDetails = (data = {}) => ({
     unitPrice          : data.unit_price ?? '',
     overstayCharges    : data.overstay_charge_per_min ?? '',
     overstayStart      : data.overstay_starts_in ?? '',
+    paidKwhLimit       : data.per_session_kwh_limit ?? '',
+    paidTimeLimit      : data.per_session_time_limit ?? '',
+    freeAccessOverstayStart : data.free_access_overstay_starts_in
+        ?? (String(data.charging_type ?? '').toLowerCase() === 'paid' ? data.overstay_starts_in : null) ?? '',
+    freeAccessOverstayCharge : data.free_access_overstay_charge_per_min
+        ?? (String(data.charging_type ?? '').toLowerCase() === 'paid' ? data.overstay_charge_per_min : null) ?? '',
+    freeAccessKwhLimit : data.kw_limit ?? '',
+    freeAccessTimeLimit : data.time_limit ?? '',
+    simProvider        : data.sim_provider ?? '',
+    simNumber          : data.sim_number ?? '',
+    iotSensors         : Array.isArray(data.iot_sensors) && data.iot_sensors.length
+        ? data.iot_sensors
+        : (data.iot_type || data.iot_device_id
+            ? [{ iot_type: data.iot_type, device_id: data.iot_device_id, installation_date: data.iot_installation_date }]
+            : []),
     chargingMode       : data.charging_mode ?? '',
     latitude           : data.latitude ?? data.lat ?? '',
     longitude          : data.longitude ?? data.long ?? '',
@@ -192,7 +207,7 @@ export const buildPartnerChargerSessionHistoryRequest = (userDetails, chargerId,
     search_text  : String(chargerId ?? '').trim(),
 });
 
-const formatChargingModeLabel = (value) => {
+export const formatChargingModeLabel = (value) => {
     const key = String(value ?? '').trim().toLowerCase();
     if (key === 'auto' || key === 'automatic' || key === 'open') return 'Open';
     if (
@@ -569,6 +584,9 @@ export const readPartnerStationDetails = (data = {}) => ({
     show_on_public_list : readYesNo(data.show_on_public_list),
     admin_status     : data.admin_status ?? data.station_status ?? '',
     revenue          : data.revenue ?? data.total_revenue ?? '',
+    current_revenue  : data.current_month_revenue ?? data.current_revenue ?? '',
+    valet_charging_available : readYesNo(data.valet_charging_available),
+    valet_service_price : data.valet_service_price ?? '',
     cover_image      : data.cover_image ?? data.station_image ?? '',
     no_of_chargers   : formatPartnerStationChargerCount(data),
     available_chargers : data.available_chargers ?? data.available_charger_count ?? '',
@@ -591,6 +609,13 @@ export const readPartnerStationDetails = (data = {}) => ({
     created_at       : data.created_at ?? '',
     updated_at       : data.updated_at ?? '',
 });
+
+/** 39 → "AED 39.00" */
+export const formatPartnerAmount = (value) => {
+    if (value == null || value === '') return '—';
+    const num = Number(value);
+    return Number.isFinite(num) ? `AED ${num.toFixed(2)}` : String(value);
+};
 
 export const buildPartnerAlertListRequest = (userDetails, page, appliedFilters = {}) => {
     const payload = {

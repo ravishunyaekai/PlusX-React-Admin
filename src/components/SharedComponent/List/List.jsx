@@ -7,7 +7,7 @@ import Delete from '../../../assets/images/Delete.svg';
 import View from '../../../assets/images/ViewEye.svg'
 import { useNavigate } from 'react-router-dom';
 
-const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteSlot, onEditPackage }) => {
+const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteSlot, onEditPackage, hideActionCell = false }) => {
     const userDetails  = JSON.parse(sessionStorage.getItem('userDetails')); 
     const departmentId = userDetails.departmentId; //  == 1
 
@@ -158,6 +158,9 @@ const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteS
         'Clients' : {
             edit_url : '/partners/edit-client', detail_url : '/partners/client-details', detail_id : 'client_id'
         },
+        'Maintenance' : {
+            edit_url : '/partners/edit-maintenance', detail_url : '/partners/maintenance-details', detail_id : 'ticket_id'
+        },
         'Partner Invoices' : {
             edit_url : '', detail_url : '/partners/invoice-details', detail_id : 'invoice_id'
         },
@@ -206,7 +209,7 @@ const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteS
                                     }
                                 </td>
                             ))}
-                            <td>
+                            {!hideActionCell && <td>
                                 <div className={styles.editContent}>
                                     
                                     { pageHeading === 'Charging Packages List' && departmentId == 1 && (
@@ -234,7 +237,7 @@ const List = ({ list, tableHeaders, listData, keyMapping, pageHeading, onDeleteS
                                         </>
                                     )}
                                 </div>
-                            </td>
+                            </td>}
                         </tr> 
                     ))}
                 </tbody>

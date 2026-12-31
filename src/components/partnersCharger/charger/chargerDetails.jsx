@@ -6,6 +6,7 @@ import detailStyles from '../../SharedComponent/Details/details.module.css';
 import Eye from '../../../assets/images/ViewEye.svg';
 import BookingDetailsHeader from '../../SharedComponent/Details/BookingDetails/BookingDetailsHeader.jsx';
 import DetailsCard from '../../SharedComponent/BookingDetails/CardDetails.jsx';
+import { trimNumber } from '../shared/PartnerFormFields';
 import PartnerChargingSession from '../../SharedComponent/Details/PartnerChargingSession.jsx';
 import Loader from '../../SharedComponent/Loader/Loader';
 import { postRequestWithToken } from '../../../api/Requests.js';
@@ -66,6 +67,41 @@ const normalizeCustomer = (row = {}) => ({
 const formatMetric = (value, unit) => {
     if (value == null || value === '') return '—';
     return `${value} ${unit}`.trim();
+};
+
+const formatLimit = (value, unit) => (trimNumber(value) === '' ? '—' : `${trimNumber(value)} ${unit}`);
+const formatCharge = (value) => (trimNumber(value) === '' ? '—' : `AED ${trimNumber(value)}`);
+
+const CONNECTION_TITLES = {
+    connection    : 'Connection',
+    wifi_id       : 'WiFi ID',
+    wifi_provider : 'WiFi Provider',
+    mac_address   : 'MAC Address',
+    sim_provider  : 'SIM Provider',
+    sim_number    : 'SIM Number',
+    sim_iccid     : 'SIM ICCID',
+    imei          : 'IMEI',
+};
+
+const CONNECTION_KEYS = {
+    wifi     : ['wifi_id', 'wifi_provider', 'mac_address'],
+    sim      : ['sim_provider', 'sim_number', 'sim_iccid', 'imei'],
+    ethernet : ['mac_address'],
+};
+
+const buildConnectionContent = (source = {}) => {
+    const type = String(source.connection_type ?? '').trim();
+    return {
+        connection : display(type),
+        ...Object.fromEntries((CONNECTION_KEYS[type.toLowerCase()] || []).map((key) => [key, display(source[key])])),
+    };
+};
+
+const SENSOR_TITLES = {
+    iot_type          : 'Sensor Type',
+    device_id         : 'Device ID',
+    installation_date : 'Installation Date',
+    ...CONNECTION_TITLES,
 };
 
 const ChargerDetails = () => {
@@ -186,27 +222,49 @@ const ChargerDetails = () => {
 
     const fields = readPartnerChargerDetails(details || {});
     const isPaid = String(fields.chargingType ?? '').trim().toLowerCase() === 'paid';
-    const hasIot = String(fields.iotType ?? '').trim() !== '';
-    const connection = String(fields.connectionType ?? '').trim().toLowerCase();
-    const isWifi = connection === 'wifi';
-    const isSim = connection === 'sim';
-    const isEthernet = connection === 'ethernet';
 
     const topHeaderTitles = {
         charger_id         : 'Charger ID',
         station            : 'Station',
         admin_status       : 'Charger Status',
         charging_type      : 'Charging Type',
-        ...(isPaid ? { unit_price: 'Unit Price' } : {}),
-        overstay_starts_in : 'Overstay Starts In',
-        overstay_charge_per_min : 'Overstay Charge per Min',
+        ...(isPaid ? {
+            unit_price             : 'Unit Price',
+            per_session_kwh_limit  : 'Per Session kWh Limit',
+            per_session_time_limit : 'Per Session Time Limit',
+        } : {
+            overstay_starts_in      : 'Overstay Starts In',
+            overstay_charge_per_min : 'Overstay Charge per Min',
+        }),
         charging_mode      : 'Charging Mode',
         latitude           : 'Latitude',
         longitude          : 'Longitude',
         max_output_voltage : 'Maximum Output Voltage (V)',
     };
 
-    const topHeaderContent = mapPartnerChargerDetailsHeaderContent(fields, display);
+    const topHeaderContent = {
+        ...mapPartnerChargerDetailsHeaderContent(fields, display),
+        unit_price              : formatCharge(fields.unitPrice),
+        overstay_starts_in      : formatLimit(fields.overstayStart, 'min'),
+        overstay_charge_per_min : formatCharge(fields.overstayCharges),
+        // The header capitalizes text, which would turn "kWh" into "KWh".
+        per_session_kwh_limit   : <span style={{ textTransform: 'none' }}>{formatLimit(fields.paidKwhLimit, 'kWh')}</span>,
+        per_session_time_limit  : formatLimit(fields.paidTimeLimit, 'min'),
+    };
+
+    const freeAccessTitles = {
+        overstay_start  : 'Overstay Starts In',
+        overstay_charge : 'Overstay Charge per Min',
+        kwh_limit       : 'Per Session kWh Limit',
+        time_limit      : 'Per Session Time Limit',
+    };
+
+    const freeAccessContent = {
+        overstay_start  : formatLimit(fields.freeAccessOverstayStart, 'min'),
+        overstay_charge : formatCharge(fields.freeAccessOverstayCharge),
+        kwh_limit       : formatLimit(fields.freeAccessKwhLimit, 'kWh'),
+        time_limit      : formatLimit(fields.freeAccessTimeLimit, 'min'),
+    };
 
     const generalTitles = {
         rated_power    : 'Rated Power (kW)',
@@ -230,39 +288,19 @@ const ChargerDetails = () => {
         input_supply   : display(fields.inputSupply),
     };
 
-    const iotTitles = {
-        iot_type : 'IoT Type',
-        ...(hasIot ? { device_id: 'Device ID', iot_installation_date: 'Installation Date' } : {}),
-    };
+    const sensorSections = fields.iotSensors.map((sensor, index) => ({
+        key     : sensor.id ?? index,
+        heading : `Sensor ${index + 1}`,
+        titles  : SENSOR_TITLES,
+        content : {
+            iot_type          : display(sensor.iot_type),
+            device_id         : display(sensor.device_id),
+            installation_date : installationDateFromApi(sensor.installation_date) || '—',
+            ...buildConnectionContent(sensor),
+        },
+    }));
 
-    const iotContent = {
-        iot_type : display(fields.iotType),
-        ...(hasIot ? {
-            device_id             : display(fields.deviceId),
-            iot_installation_date : installationDateFromApi(fields.iotInstDate) || '—',
-        } : {}),
-    };
-
-    const connectionTitles = {
-        connection : 'Connection',
-        ...(isWifi ? { wifi_id: 'WiFi ID', wifi_provider: 'WiFi Provider', mac_address: 'MAC Address' } : {}),
-        ...(isSim ? { sim_iccid: 'SIM ICCID', imei: 'IMEI' } : {}),
-        ...(isEthernet ? { mac_address: 'MAC Address' } : {}),
-    };
-
-    const connectionContent = {
-        connection : display(fields.connectionType),
-        ...(isWifi ? {
-            wifi_id       : display(fields.wifiId),
-            wifi_provider : display(fields.wifiProvide),
-            mac_address   : display(fields.macAddress),
-        } : {}),
-        ...(isSim ? {
-            sim_iccid : display(fields.sim),
-            imei      : display(fields.imei),
-        } : {}),
-        ...(isEthernet ? { mac_address: display(fields.macAddress) } : {}),
-    };
+    const connectionContent = buildConnectionContent({ ...(details || {}), connection_type: fields.connectionType });
 
     const installationTitles = {
         installation_date : 'Installation Date',
@@ -318,8 +356,14 @@ const ChargerDetails = () => {
             />
             <div className={styles.bookingLeftContainer}>
                 <DetailsCard heading="General Information" titles={generalTitles} content={generalContent} />
-                <DetailsCard heading="IoT" titles={iotTitles} content={iotContent} />
-                <DetailsCard heading="Connecting Details" titles={connectionTitles} content={connectionContent} />
+                <DetailsCard heading="Free Access User Details" titles={freeAccessTitles} content={freeAccessContent} />
+                <DetailsCard heading="Charger Connectivity" titles={CONNECTION_TITLES} content={connectionContent} />
+                <DetailsCard
+                    heading="IoT Sensors"
+                    titles={{ iot_type: 'Sensor Type' }}
+                    content={sensorSections.length ? {} : { iot_type: '—' }}
+                    sections={sensorSections}
+                />
                 <DetailsCard heading="Installation Details" titles={installationTitles} content={installationContent} />
                 <div className={detailStyles.addressListContainer}>
                     <div className={detailStyles.bookingHeadCard}>

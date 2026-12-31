@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import Pagination from '../Pagination/Pagination';
 // import GenericTable from './GenericTable';
 import { postRequestWithToken } from '../../../api/Requests';
-import { normalizePartnerSessionListRow } from '../../../utils/partnerChargerFormHelpers';
+import { formatPartnerAmount, normalizePartnerSessionListRow } from '../../../utils/partnerChargerFormHelpers';
 import Eye from '../../../assets/images/ViewEye.svg';
 import List from '../List/List';
 import SubHeader from '../SubHeader/SubHeader';
@@ -58,9 +58,9 @@ const StationSessionList = ({ stationId }) => {
                         start          : display(item.start_time),
                         end            : display(item.end_time),
                         duration       : display(item.duration),
-                        vc             : display(item.vc),
+                        vc             : formatPartnerAmount(item.valet_amount ?? item.vc),
                         kwh            : display(item.kwh ?? item.energy_kwh),
-                        amount         : display(item.amount ?? item.total_amount),
+                        amount         : formatPartnerAmount(item.amount ?? item.total_amount),
                         status         : display(item.status),
                         raw_charger_id : item.charger_id,
                         raw_session_id : item.session_id,
@@ -79,8 +79,7 @@ const StationSessionList = ({ stationId }) => {
     }, [stationId, currentPage, filters]);
 
     // click on Session ID to open the details page
-    const openSession = (sessionId) => {
-        const row = rows.find((item) => item.session_id === sessionId);
+    const openSession = (row) => {
         if (row?.raw_charger_id && row?.raw_session_id) {
             navigate(`/partners/sessions-details/${row.raw_charger_id}/${row.raw_session_id}`);
         }
@@ -91,9 +90,10 @@ const StationSessionList = ({ stationId }) => {
         {
             key    : 'session_id',
             label  : 'Session ID',
-            format : (value) => (
-                <span role="button" tabIndex={0} style={{ cursor: 'pointer', color: '#00ffc3' }} onClick={() => openSession(value)}>
-                    {value}
+            relatedKeys : ['raw_charger_id', 'raw_session_id'],
+            format : (row) => (
+                <span role="button" tabIndex={0} style={{ cursor: 'pointer', color: '#00ffc3' }} onClick={() => openSession(row)}>
+                    {row.session_id}
                 </span>
             ),
         },
@@ -102,25 +102,21 @@ const StationSessionList = ({ stationId }) => {
         { key: 'start', label: 'Start' },
         { key: 'end', label: 'End' },
         { key: 'duration', label: 'Duration' },
-        { key: 'VC', label: 'VC' },
+        { key: 'vc', label: 'VC' },
         { key: 'kwh', label: 'kWh' },
         { key: 'amount', label: 'Amount' },
         { key: 'status', label: 'Status' },
         {
-            key    : 'raw_id',
+            key    : 'raw_session_id',
             label  : 'Action',
-            format : (rawId) => (
+            relatedKeys : ['raw_charger_id'],
+            format : (row) => (
                 <div className={styles.editContent}>
                     <img
                         src={Eye}
-                        alt="View charger"
-                        onClick={() => rawId && navigate(`/partners/session-details/${rawId}`)}
+                        alt="View session"
+                        onClick={() => openSession(row)}
                     />
-                    {/* <img
-                        src={Edit}
-                        alt='edit'
-                        onClick={() => rawId && navigate(`/partners/edit-charger/${rawId}`)}
-                    /> */}
                 </div>
             ),
         },

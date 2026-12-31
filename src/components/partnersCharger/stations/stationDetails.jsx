@@ -9,7 +9,7 @@ import BookingImageSection from '../../SharedComponent/Details/BookingDetails/Bo
 import BookingMultipleImages from '../../SharedComponent/Details/BookingDetails/BookingMultipleImages.jsx';
 import { getBackendErrorMessage } from '../../../utils/mapBackendErrorsToFields';
 import { PARTNER_STATION_IMAGE_BASE } from '../../../utils/partnerChargerFormHelpers';
-import { readPartnerStationDetails } from '../../../utils/partnerChargerFormHelpers';
+import { formatPartnerAmount, readPartnerStationDetails } from '../../../utils/partnerChargerFormHelpers';
 import BookingDetailsButtons from '../../SharedComponent/BookingDetails/PartnerBookingDetailsButtons.jsx';
 import 'react-toastify/dist/ReactToastify.css';
 import CoverStationGallery from '../../SharedComponent/Details/BookingDetails/BookingCoverStationGallery.jsx';
@@ -79,8 +79,7 @@ const StationDetails = () => {
         station_name   : display(fields.station_name),
         station_type   : display(fields.station_type),
         no_of_chargers : display(fields.no_of_chargers),
-        // revenue        : display(fields.revenue),
-        current_revenue        : display(fields.current_revenue),
+        current_revenue        : formatPartnerAmount(fields.current_revenue),
     };
 
     const parkingIsFree = fields.parking_free === 'Yes';
@@ -133,11 +132,10 @@ const StationDetails = () => {
     };
 
     const sectionTitles5 = {
-        country : 'country',
-        state : 'state',
-        city : 'city',
-        postalCode : 'postalCode',
-        emirate : 'Emirates',
+        country : 'Country',
+        emirate : 'State / Emirate',
+        city    : 'City',
+        postal_code : 'Postal Code',
         lat     : 'Latitude',
         long    : 'Longitude',
         address : 'Address',
@@ -145,10 +143,9 @@ const StationDetails = () => {
 
     const sectionContent5 = {
         country : display(fields.country),
-        state : display(fields.state),
-        city : display(fields.city),
-        postalCode : display(fields.postalCode),
         emirate : display(fields.emirate),
+        city    : display(fields.city),
+        postal_code : display(fields.postal_code),
         lat     : display(fields.lat),
         long    : display(fields.long),
         address : display(fields.address),
@@ -162,6 +159,16 @@ const StationDetails = () => {
     const sectionContent6 = {
         operation_hour : display(fields.operation_hour),
         admin_status   : display(fields.admin_status),
+    };
+
+    const hasValet = fields.valet_charging_available === 'Yes';
+    const valetTitles = {
+        valet_charging_available : 'Valet Charging Available',
+        ...(hasValet ? { valet_service_price: 'Valet Service Price' } : {}),
+    };
+    const valetContent = {
+        valet_charging_available : display(fields.valet_charging_available),
+        ...(hasValet ? { valet_service_price: formatPartnerAmount(fields.valet_service_price) } : {}),
     };
 
     const sectionTitles4 = {
@@ -194,7 +201,8 @@ const StationDetails = () => {
                     </div>
                     <div className="col-xl-6">
                         <DetailsCard heading={sectionHeading5} titles={sectionTitles5} content={sectionContent5} />
-                        <DetailsCard heading={sectionHeading6} titles={sectionTitles6} content={sectionContent6} />
+                        <DetailsCard heading={sectionHeading6} titles={sectionTitles6} content={sectionContent6}
+                                     subHeading="Valet Charging" subTitles={valetTitles} subContent={valetContent} />
                         <CoverStationGallery
                             coverImage={fields.cover_image || stationDetails?.station_image || stationDetails?.cover_image || ''}
                             galleryImages={stationDetails?.gallery_data || []} baseUrl={stationDetails?.base_url || PARTNER_STATION_IMAGE_BASE} />

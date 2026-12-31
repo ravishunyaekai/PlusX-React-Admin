@@ -10,20 +10,25 @@ import StationInvoiceList from './StationInvoiceList';
 // import PODOutput from './PODOutput';
 // import PODBatteryData from './PODBatteryData';
 
+const TAB_SECTIONS = {
+    chargers    : 'chargerList',
+    sessions    : 'sessionList',
+    customers   : 'customerList',
+    maintenance : 'maintenance',
+    valet       : 'valetCharging',
+};
+
 const BookingDetailsButtons = ({ stationId }) => {
     const [searchParams] = useSearchParams();
     const requestedTab = searchParams.get('tab');
-    const [activeSection, setActiveSection] = useState(
-        requestedTab === 'sessions' ? 'sessionList'
-            : requestedTab === 'customers' ? 'customerList'
-                : 'chargerList'
-    );
+    const requestedSection = Object.prototype.hasOwnProperty.call(TAB_SECTIONS, requestedTab)
+        ? TAB_SECTIONS[requestedTab]
+        : '';
+    const [activeSection, setActiveSection] = useState(requestedSection || 'chargerList');
 
     useEffect(() => {
-        if (requestedTab === 'chargers') setActiveSection('chargerList');
-        if (requestedTab === 'sessions') setActiveSection('sessionList');
-        if (requestedTab === 'customers') setActiveSection('customerList');
-    }, [requestedTab, stationId]);
+        if (requestedSection) setActiveSection(requestedSection);
+    }, [requestedSection, stationId]);
 
     return (
         <>
@@ -39,7 +44,7 @@ const BookingDetailsButtons = ({ stationId }) => {
                     className={`${styles.iconButton} ${activeSection === 'sessionList' ? styles.active : ''}`}
                     onClick={() => setActiveSection('sessionList')}
                 >
-                    <span>Session</span>
+                    <span>Sessions</span>
                 </button>
                 {/* <button
                     className={`${styles.iconButton} ${activeSection === 'podOutputHistory' ? styles.active : ''}`}
@@ -55,9 +60,9 @@ const BookingDetailsButtons = ({ stationId }) => {
                     <span>Customers</span>
                 </button>
                 <button
-                    className={`${styles.iconButton} ${activeSection === 'Maintenance' ? styles.active : ''
+                    className={`${styles.iconButton} ${activeSection === 'maintenance' ? styles.active : ''
                         }`}
-                    onClick={() => setActiveSection('Maintenance')}
+                    onClick={() => setActiveSection('maintenance')}
                 >
                     <span>Maintenance</span>
                 </button>

@@ -249,6 +249,9 @@ import PartnerChargerDetails  from "../components/partnersCharger/charger/charge
 import PartnerAddCharger from "../components/partnersCharger/charger/addPartnerCharger.jsx";
 import PartnerEditCharger from "../components/partnersCharger/charger/editPartnerCharger.jsx";
 
+import PartnerMaintenanceForm from "../components/partnersCharger/maintenance/maintenanceForm.jsx";
+import PartnerMaintenanceDetails from "../components/partnersCharger/maintenance/maintenanceDetails.jsx";
+
 import PartnerCustomerList from "../components/partnersCharger/customers/customerList.jsx";
 import PartnerCustomerDetails from "../components/partnersCharger/customers/customerDetails.jsx";
 import PartnerCustomerForm from "../components/partnersCharger/customers/customerForm.jsx";
@@ -805,6 +808,18 @@ const router = createBrowserRouter([
                     {
                         path: "edit-charger/:chargerId",
                         element: <PartnerEditCharger />,
+                    },
+                    {
+                        path: "add-maintenance/:stationId",
+                        element: <PartnerMaintenanceForm key="add" mode="add" />,
+                    },
+                    {
+                        path: "edit-maintenance/:ticketId",
+                        element: <PartnerMaintenanceForm key="edit" mode="edit" />,
+                    },
+                    {
+                        path: "maintenance-details/:ticketId",
+                        element: <PartnerMaintenanceDetails />,
                     },
                     {
                         path: "customer-list",
