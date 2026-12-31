@@ -94,16 +94,9 @@ const RoadAssistanceInvoiceList = () => {
                             key: 'invoice_date', 
                             label: 'Invoice Date', 
                             format: (date) => moment(date).format('DD MMM YYYY ') 
-                        } ,
-                        { key: 'invoice_id', label: 'Invoice ID' }, 
-                        // { key: 'riderDetails', label: 'Customer Name' },
-                        { 
-                            key: 'riderDetails', 
-                            label: 'Customer Name',
-                            format: (riderDetails) => {
-                                return riderDetails ? riderDetails.split(',')[0] : '';
-                            }
                         },
+                        { key: 'invoice_id', label: 'Invoice ID' }, 
+                        { key: 'customer_name', label: 'Customer Name' },
                         { 
                             key: 'amount', 
                             label: 'Amount', 
